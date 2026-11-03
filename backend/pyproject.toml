@@ -1,0 +1,212 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "uniprism-backend"
+version = "0.1.0"
+description = "UniPrism — AI-driven college admissions & scholarship matcher (backend)"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Proprietary" }
+authors = [
+    { name = "Shamshodbek Developer", email = "shamshodbekdev@gmail.com" }
+]
+keywords = ["telegram", "bot", "fastapi", "aiogram", "ai", "gemini", "twa"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
+    "Programming Language :: Python :: 3.12",
+    "Private :: Do Not Upload",
+]
+
+dependencies = [
+    # Web framework
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+
+    # Telegram
+    "aiogram>=3.15.0",
+
+    # Database
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30.0",
+    "alembic>=1.14.0",
+
+    # Cache / Queue
+    "redis>=5.2.0",
+
+    # AI
+    "google-genai>=2.29.0",
+
+    # HTTP
+    "httpx>=0.28.0",
+
+    # Auth / Security
+    "pyjwt>=2.10.0",
+    "cryptography>=44.0.0",
+
+    # Utils
+    "python-dotenv>=1.0.1",
+    "structlog>=24.4.0",
+    "tenacity>=9.0.0",
+
+    "google-genai>=2.29.0",
+    "httpx>=0.28.1",
+
+    "python-multipart>=0.0.20",
+
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+    "faker>=33.0.0",
+    "types-redis>=4.6.0",
+    "pre-commit>=4.0.0",
+    "ipython>=8.30.0",
+]
+
+# ============================================================
+# Hatch — wheel target
+# ============================================================
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/app",
+    "/alembic",
+    "/tests",
+    "/pyproject.toml",
+    "/alembic.ini",
+    "/README.md",
+]
+
+# ============================================================
+# Ruff
+# ============================================================
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["app", "tests"]
+exclude = [
+    ".venv",
+    "venv",
+    "__pycache__",
+    "alembic/versions",
+    "build",
+    "dist",
+]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "N", "UP", "B", "C4", "DTZ",
+    "T20", "SIM", "TID", "RUF", "S", "ASYNC", "PTH",
+]
+
+ignore = [
+    "E501",
+    "B008",
+    "S101",
+    "S104",
+    "S105",
+    "B904",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "S105", "S106"]
+"alembic/**/*.py" = ["E501", "I001"]
+"app/integrations/**/*.py" = ["S105", "S106"]
+"app/core/config.py" = ["S104", "S105"]
+"app/schemas/auth.py" = ["S105"]
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+combine-as-imports = true
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+docstring-code-format = true
+
+# ============================================================
+# Mypy
+# ============================================================
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+show_error_codes = true
+pretty = true
+
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["aiogram.*", "google.generativeai.*"]
+ignore_missing_imports = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+# ============================================================
+# Pytest
+# ============================================================
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+asyncio_mode = "auto"
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+]
+markers = [
+    "unit: unit tests",
+    "integration: integration tests",
+    "slow: slow tests",
+]
+
+# ============================================================
+# Coverage
+# ============================================================
+[tool.coverage.run]
+source = ["app"]
+omit = [
+    "*/tests/*",
+    "*/alembic/*",
+    "*/__init__.py",
+    "*/conftest.py",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "@abstractmethod",
+    "if __name__ == .__main__.:",
+]
+
+[project.scripts]
+uniprism-bot = "app.bot.main:main"

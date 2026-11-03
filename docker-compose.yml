@@ -1,0 +1,116 @@
+services:
+  # ============ PostgreSQL ============
+  uniprism-db:
+    image: postgres:16-alpine
+    container_name: uniprism-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: uniprism
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-uniprism_prod_secret_2026}
+      POSTGRES_DB: uniprism
+    volumes:
+      - uniprism_pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U uniprism"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - uniprism-net
+
+  # ============ Redis ============
+  uniprism-redis:
+    image: redis:7-alpine
+    container_name: uniprism-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - uniprism_redisdata:/data
+    ports:
+      - "127.0.0.1:6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - uniprism-net
+
+  # ============ Backend API ============
+  uniprism-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: uniprism-api
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      POSTGRES_HOST: uniprism-db
+      POSTGRES_PORT: 5432
+      REDIS_HOST: uniprism-redis
+      REDIS_PORT: 6379
+    ports:
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - uniprism_uploads:/app/uploads
+    depends_on:
+      uniprism-db:
+        condition: service_healthy
+      uniprism-redis:
+        condition: service_healthy
+    networks:
+      - uniprism-net
+
+  # ============ Telegram Bot ============
+  uniprism-bot:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: uniprism-bot
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      POSTGRES_HOST: uniprism-db
+      POSTGRES_PORT: 5432
+      REDIS_HOST: uniprism-redis
+      REDIS_PORT: 6379
+    command: ["python", "-m", "app.bot.main"]
+    volumes:
+      - uniprism_uploads:/app/uploads
+    depends_on:
+      uniprism-db:
+        condition: service_healthy
+      uniprism-redis:
+        condition: service_healthy
+    networks:
+      - uniprism-net
+
+  # ============ Frontend ============
+  uniprism-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: https://uniprism.hosfer.com
+    container_name: uniprism-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:80"
+    depends_on:
+      - uniprism-api
+    networks:
+      - uniprism-net
+
+volumes:
+  uniprism_pgdata:
+  uniprism_redisdata:
+  uniprism_uploads:
+
+networks:
+  uniprism-net:
+    driver: bridge
