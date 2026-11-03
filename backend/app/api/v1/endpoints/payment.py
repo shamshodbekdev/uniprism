@@ -1,0 +1,137 @@
+"""Manual payment endpoints — submit receipt, admin approve/reject, list."""
+
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Query, status
+
+from app.api.v1.deps import CurrentUser, DBSession
+from app.core.constants import (
+    COIN_PACKAGE_PRICES,
+    COIN_PACKAGE_SIZES,
+    CoinPackage,
+    TransactionReason,
+)
+from app.repositories.payment import PaymentRepository
+from app.repositories.transaction import TransactionRepository
+from app.repositories.user import UserRepository
+from app.schemas.payment import (
+    PaymentApproveRequest,
+    PaymentRejectRequest,
+    PaymentRequestAdminList,
+    PaymentRequestCreate,
+    PaymentRequestPublic,
+)
+
+router = APIRouter()
+
+# For MVP, treat any user with telegram_id in this list as admin.
+# Replace with a proper role check later.
+ADMIN_TELEGRAM_IDS: set[int] = {123456}
+
+
+def _is_admin(telegram_id: int) -> bool:
+    return telegram_id in ADMIN_TELEGRAM_IDS
+
+
+@router.post("", response_model=PaymentRequestPublic, status_code=status.HTTP_201_CREATED)
+async def create_payment_request(
+    payload: PaymentRequestCreate, user: CurrentUser, db: DBSession
+) -> PaymentRequestPublic:
+    pkg = CoinPackage(payload.package_id)
+    amount_som = COIN_PACKAGE_PRICES[pkg]
+    coins = COIN_PACKAGE_SIZES[pkg]
+
+    repo = PaymentRepository(db)
+    pr = await repo.create(
+        telegram_id=user.telegram_id,
+        package_id=pkg.value,
+        amount_som=amount_som,
+        coins=coins,
+        receipt_url=payload.receipt_url,
+    )
+    return PaymentRequestPublic.model_validate(pr)
+
+
+@router.get("/my", response_model=PaymentRequestAdminList)
+async def list_my_requests(
+    user: CurrentUser,
+    db: DBSession,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> PaymentRequestAdminList:
+    repo = PaymentRepository(db)
+    items, total = await repo.list_by_user(user.telegram_id, limit=limit, offset=offset)
+    return PaymentRequestAdminList(
+        items=[PaymentRequestPublic.model_validate(i) for i in items],
+        total=total,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.get("/admin", response_model=PaymentRequestAdminList)
+async def list_all_requests(
+    user: CurrentUser,
+    db: DBSession,
+    status_filter: Annotated[
+        str | None, Query(alias="status", pattern="^(PENDING|APPROVED|REJECTED)$")
+    ] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> PaymentRequestAdminList:
+    if not _is_admin(user.telegram_id):
+        raise HTTPException(status_code=403, detail="Admin only")
+    repo = PaymentRepository(db)
+    items, total = await repo.list_all(status=status_filter, limit=limit, offset=offset)
+    return PaymentRequestAdminList(
+        items=[PaymentRequestPublic.model_validate(i) for i in items],
+        total=total,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.post("/{request_id}/approve", response_model=PaymentRequestPublic)
+async def approve_request(
+    request_id: int, payload: PaymentApproveRequest, user: CurrentUser, db: DBSession
+) -> PaymentRequestPublic:
+    if not _is_admin(user.telegram_id):
+        raise HTTPException(status_code=403, detail="Admin only")
+    repo = PaymentRepository(db)
+    pr = await repo.get_by_id(request_id)
+    if pr is None:
+        raise HTTPException(status_code=404, detail="Payment request not found")
+    if pr.status != "PENDING":
+        raise HTTPException(status_code=409, detail="Already reviewed")
+
+    await repo.update_status(pr, "APPROVED", payload.admin_note, user.telegram_id)
+
+    # Credit coins + audit trail
+    user_repo = UserRepository(db)
+    tx_repo = TransactionRepository(db)
+    target_user = await user_repo.get_by_id(pr.telegram_id)
+    if target_user:
+        await user_repo.add_coins(target_user, pr.coins)
+        await tx_repo.create(
+            telegram_id=pr.telegram_id,
+            amount=pr.coins,
+            reason=TransactionReason(f"PURCHASE_{pr.coins}").value,
+            external_id=f"payment_{pr.id}",
+        )
+    return PaymentRequestPublic.model_validate(pr)
+
+
+@router.post("/{request_id}/reject", response_model=PaymentRequestPublic)
+async def reject_request(
+    request_id: int, payload: PaymentRejectRequest, user: CurrentUser, db: DBSession
+) -> PaymentRequestPublic:
+    if not _is_admin(user.telegram_id):
+        raise HTTPException(status_code=403, detail="Admin only")
+    repo = PaymentRepository(db)
+    pr = await repo.get_by_id(request_id)
+    if pr is None:
+        raise HTTPException(status_code=404, detail="Payment request not found")
+    if pr.status != "PENDING":
+        raise HTTPException(status_code=409, detail="Already reviewed")
+    await repo.update_status(pr, "REJECTED", payload.admin_note, user.telegram_id)
+    return PaymentRequestPublic.model_validate(pr)

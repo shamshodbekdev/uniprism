@@ -1,0 +1,12 @@
+services:
+  livekit:
+    image: livekit/livekit-server:latest
+    # --node-ip: advertise the PUBLIC IP in ICE candidates (otherwise LiveKit
+    # advertises the Docker-internal 172.x IP and remote clients get no media).
+    # Signaling (7880) is exposed to browsers via LiteSpeed TLS -> nginx:8002 -> /livekit/
+    command: --dev --bind 0.0.0.0 --node-ip 66.151.43.183
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "7882:7882/udp"
+    restart: unless-stopped
