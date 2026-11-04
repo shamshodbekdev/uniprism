@@ -7,7 +7,7 @@ No external dependencies, works with our existing async Redis client.
 
 from fastapi import HTTPException, Request, status
 
-from app.db.redis import redis_client
+from app.db import redis as _redis  # read .redis_client at call time; it is set after startup
 
 
 async def rate_limit(
@@ -20,6 +20,7 @@ async def rate_limit(
 
     Raises HTTPException 429 if exceeded.
     """
+    redis_client = _redis.redis_client
     if redis_client is None:
         # Fail open if Redis is unavailable — do not block traffic
         return

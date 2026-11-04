@@ -1,0 +1,5012 @@
+[
+  {
+    "qs_rank": 1,
+    "name": "Massachusetts Institute of Technology (MIT)",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 2,
+    "name": "Imperial College London",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 2,
+    "name": "Stanford University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 4,
+    "name": "University of Oxford",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 5,
+    "name": "Harvard University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 6,
+    "name": "University of Cambridge",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 7,
+    "name": "California Institute of Technology (Caltech)",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 8,
+    "name": "ETH Zurich",
+    "country": "Shveytsariya"
+  },
+  {
+    "qs_rank": 8,
+    "name": "UCL",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 10,
+    "name": "National University of Singapore (NUS)",
+    "country": "Singapur"
+  },
+  {
+    "qs_rank": 11,
+    "name": "The University of Hong Kong",
+    "country": "Gonkong (Xitoy)"
+  },
+  {
+    "qs_rank": 12,
+    "name": "Nanyang Technological University, Singapore (NTU Singapore)",
+    "country": "Singapur"
+  },
+  {
+    "qs_rank": 13,
+    "name": "Peking University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 14,
+    "name": "Tsinghua University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 15,
+    "name": "University of Pennsylvania",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 16,
+    "name": "Cornell University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 16,
+    "name": "Yale University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 18,
+    "name": "The Chinese University of Hong Kong (CUHK)",
+    "country": "Gonkong (Xitoy)"
+  },
+  {
+    "qs_rank": 19,
+    "name": "The University of New South Wales (UNSW Sydney)",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 20,
+    "name": "Johns Hopkins University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 20,
+    "name": "University of California, Berkeley (UCB)",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 22,
+    "name": "EPFL – École polytechnique fédérale de Lausanne",
+    "country": "Shveytsariya"
+  },
+  {
+    "qs_rank": 22,
+    "name": "The University of Melbourne",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 24,
+    "name": "University of Chicago",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 25,
+    "name": "Technical University of Munich",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 26,
+    "name": "Fudan University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 27,
+    "name": "Princeton University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 28,
+    "name": "The University of Sydney",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 29,
+    "name": "Australian National University (ANU)",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 30,
+    "name": "McGill University",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 31,
+    "name": "Monash University",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 32,
+    "name": "University of Toronto",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 33,
+    "name": "The Hong Kong University of Science and Technology",
+    "country": "Gonkong (Xitoy)"
+  },
+  {
+    "qs_rank": 34,
+    "name": "Université PSL",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 35,
+    "name": "The University of Edinburgh",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 36,
+    "name": "Shanghai Jiao Tong University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 37,
+    "name": "King's College London",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 38,
+    "name": "Seoul National University",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 39,
+    "name": "The University of Tokyo",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 40,
+    "name": "The University of Manchester",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 40,
+    "name": "The University of Queensland",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 42,
+    "name": "Yonsei University",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 43,
+    "name": "Columbia University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 43,
+    "name": "Institut Polytechnique de Paris",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 45,
+    "name": "Northwestern University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 45,
+    "name": "University of British Columbia",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 47,
+    "name": "Zhejiang University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 48,
+    "name": "Delft University of Technology",
+    "country": "Niderlandiya"
+  },
+  {
+    "qs_rank": 49,
+    "name": "University of California, Los Angeles (UCLA)",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 50,
+    "name": "The Hong Kong Polytechnic University",
+    "country": "Gonkong (Xitoy)"
+  },
+  {
+    "qs_rank": 51,
+    "name": "University of Michigan-Ann Arbor",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 52,
+    "name": "City University of Hong Kong (CityUHK)",
+    "country": "Gonkong (Xitoy)"
+  },
+  {
+    "qs_rank": 52,
+    "name": "Korea University",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 54,
+    "name": "National Taiwan University (NTU)",
+    "country": "Tayvan"
+  },
+  {
+    "qs_rank": 55,
+    "name": "Carnegie Mellon University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 56,
+    "name": "Universiti Malaya (UM)",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 57,
+    "name": "University of Bristol",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 58,
+    "name": "New York University (NYU)",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 59,
+    "name": "KU Leuven",
+    "country": "Belgiya"
+  },
+  {
+    "qs_rank": 60,
+    "name": "University of Amsterdam",
+    "country": "Niderlandiya"
+  },
+  {
+    "qs_rank": 61,
+    "name": "Ludwig-Maximilians-Universität München",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 62,
+    "name": "The London School of Economics and Political Science (LSE)",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 63,
+    "name": "KFUPM",
+    "country": "Saudiya Arabistoni"
+  },
+  {
+    "qs_rank": 64,
+    "name": "Kyoto University",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 65,
+    "name": "KAIST",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 66,
+    "name": "Brown University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 67,
+    "name": "The University of Auckland",
+    "country": "Yangi Zelandiya"
+  },
+  {
+    "qs_rank": 68,
+    "name": "University of Warwick",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 68,
+    "name": "University of Birmingham",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 70,
+    "name": "Duke University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 71,
+    "name": "Lund University",
+    "country": "Shvetsiya"
+  },
+  {
+    "qs_rank": 72,
+    "name": "University of Texas at Austin",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 73,
+    "name": "Sorbonne University",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 74,
+    "name": "University of Illinois Urbana-Champaign",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 75,
+    "name": "Trinity College Dublin, The University of Dublin",
+    "country": "Irlandiya"
+  },
+  {
+    "qs_rank": 76,
+    "name": "Université Paris-Saclay",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 77,
+    "name": "The University of Western Australia",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 77,
+    "name": "University of Leeds",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 79,
+    "name": "Adelaide University",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 80,
+    "name": "University of Glasgow",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 81,
+    "name": "University of California, San Diego (UCSD)",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 82,
+    "name": "KTH Royal Institute of Technology",
+    "country": "Shvetsiya"
+  },
+  {
+    "qs_rank": 82,
+    "name": "The University of Sheffield",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 84,
+    "name": "Universidad de Buenos Aires (UBA)",
+    "country": "Argentina"
+  },
+  {
+    "qs_rank": 85,
+    "name": "Durham University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 86,
+    "name": "Universität Heidelberg",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 87,
+    "name": "Politecnico di Milano",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 87,
+    "name": "The University of Technology Sydney (UTS)",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 87,
+    "name": "Uppsala University",
+    "country": "Shvetsiya"
+  },
+  {
+    "qs_rank": 90,
+    "name": "Nanjing University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 90,
+    "name": "University of Copenhagen",
+    "country": "Daniya"
+  },
+  {
+    "qs_rank": 92,
+    "name": "Pennsylvania State University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 92,
+    "name": "University of Washington",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 94,
+    "name": "Boston University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 95,
+    "name": "The University of Osaka",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 96,
+    "name": "University of Alberta",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 97,
+    "name": "Institute of Science Tokyo",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 97,
+    "name": "University of Nottingham",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 98,
+    "name": "Freie Universitaet Berlin",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 98,
+    "name": "University of Zurich",
+    "country": "Shveytsariya"
+  },
+  {
+    "qs_rank": 100,
+    "name": "Purdue University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 100,
+    "name": "University College Dublin",
+    "country": "Irlandiya"
+  },
+  {
+    "qs_rank": 102,
+    "name": "Tohoku University",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 103,
+    "name": "Queen Mary University of London",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 104,
+    "name": "RWTH Aachen University",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 105,
+    "name": "Technical University of Denmark",
+    "country": "Daniya"
+  },
+  {
+    "qs_rank": 106,
+    "name": "Pohang University of Science And Technology (POSTECH)",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 107,
+    "name": "King Saud University",
+    "country": "Saudiya Arabistoni"
+  },
+  {
+    "qs_rank": 108,
+    "name": "Sungkyunkwan University (SKKU)",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 109,
+    "name": "Qatar University",
+    "country": "Qatar"
+  },
+  {
+    "qs_rank": 110,
+    "name": "KIT, Karlsruhe Institute of Technology",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 111,
+    "name": "Sapienza University of Rome",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 111,
+    "name": "University of Southampton",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 113,
+    "name": "University of Waterloo",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 113,
+    "name": "Utrecht University",
+    "country": "Niderlandiya"
+  },
+  {
+    "qs_rank": 115,
+    "name": "Lomonosov Moscow State University",
+    "country": "Rossiya"
+  },
+  {
+    "qs_rank": 115,
+    "name": "University of St Andrews",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 118,
+    "name": "Indian Institute of Technology Delhi (IITD)",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 119,
+    "name": "Leiden University",
+    "country": "Niderlandiya"
+  },
+  {
+    "qs_rank": 119,
+    "name": "Pontificia Universidad Católica de Chile (UC)",
+    "country": "Chili"
+  },
+  {
+    "qs_rank": 119,
+    "name": "RMIT University",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 122,
+    "name": "Rice University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 123,
+    "name": "Alma Mater Studiorum - Università di Bologna",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 123,
+    "name": "University of Helsinki",
+    "country": "Finlandiya"
+  },
+  {
+    "qs_rank": 125,
+    "name": "University of Bath",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 126,
+    "name": "Aalto University",
+    "country": "Finlandiya"
+  },
+  {
+    "qs_rank": 126,
+    "name": "Macquarie University (Sydney, Australia)",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 128,
+    "name": "Aarhus University",
+    "country": "Daniya"
+  },
+  {
+    "qs_rank": 128,
+    "name": "Universiti Sains Malaysia (USM)",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 130,
+    "name": "Universiti Kebangsaan Malaysia (UKM)",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 131,
+    "name": "University of Oslo",
+    "country": "Norvegiya"
+  },
+  {
+    "qs_rank": 131,
+    "name": "University of Wisconsin-Madison",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 133,
+    "name": "Universidade de São Paulo",
+    "country": "Braziliya"
+  },
+  {
+    "qs_rank": 134,
+    "name": "Indian Institute of Technology Bombay (IITB)",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 134,
+    "name": "University of Science and Technology of China",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 136,
+    "name": "University of Exeter",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 137,
+    "name": "University of California, Davis",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 138,
+    "name": "Universiti Putra Malaysia (UPM)",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 139,
+    "name": "University of Liverpool",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 140,
+    "name": "Humboldt-Universität zu Berlin",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 140,
+    "name": "University of Vienna",
+    "country": "Avstriya"
+  },
+  {
+    "qs_rank": 142,
+    "name": "Georgia Institute of Technology",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 142,
+    "name": "National Tsing Hua University - NTHU",
+    "country": "Tayvan"
+  },
+  {
+    "qs_rank": 142,
+    "name": "Western University",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 145,
+    "name": "Universidad Nacional Autónoma de México (UNAM)",
+    "country": "Meksika"
+  },
+  {
+    "qs_rank": 146,
+    "name": "Tongji University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 147,
+    "name": "Khalifa University",
+    "country": "BAA"
+  },
+  {
+    "qs_rank": 148,
+    "name": "Erasmus University Rotterdam",
+    "country": "Niderlandiya"
+  },
+  {
+    "qs_rank": 149,
+    "name": "Newcastle University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 150,
+    "name": "Ghent University",
+    "country": "Belgiya"
+  },
+  {
+    "qs_rank": 150,
+    "name": "University of Basel",
+    "country": "Shveytsariya"
+  },
+  {
+    "qs_rank": 152,
+    "name": "Eindhoven University of Technology",
+    "country": "Niderlandiya"
+  },
+  {
+    "qs_rank": 153,
+    "name": "University of Southern California",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 154,
+    "name": "Wageningen University & Research",
+    "country": "Niderlandiya"
+  },
+  {
+    "qs_rank": 155,
+    "name": "Hanyang University",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 156,
+    "name": "Nagoya University",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 157,
+    "name": "University of Groningen",
+    "country": "Niderlandiya"
+  },
+  {
+    "qs_rank": 158,
+    "name": "Technische Universität Berlin (TU Berlin)",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 158,
+    "name": "Universiti Teknologi Malaysia (UTM)",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 158,
+    "name": "University of North Carolina at Chapel Hill",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 158,
+    "name": "University of York",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 162,
+    "name": "Université de Montréal",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 162,
+    "name": "Washington University in St. Louis",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 164,
+    "name": "Lancaster University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 165,
+    "name": "Universitat de Barcelona",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 165,
+    "name": "Wuhan University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 167,
+    "name": "Stockholm University",
+    "country": "Shvetsiya"
+  },
+  {
+    "qs_rank": 168,
+    "name": "University of Geneva",
+    "country": "Shveytsariya"
+  },
+  {
+    "qs_rank": 169,
+    "name": "Texas A&M University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 170,
+    "name": "Indian Institute of Technology Madras (IITM)",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 171,
+    "name": "Kyushu University",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 172,
+    "name": "Arizona State University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 173,
+    "name": "University of California, Santa Barbara (UCSB)",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 174,
+    "name": "Chalmers University of Technology",
+    "country": "Shvetsiya"
+  },
+  {
+    "qs_rank": 174,
+    "name": "McMaster University",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 174,
+    "name": "Queen's University Belfast",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 177,
+    "name": "Farabi University (former Al - Farabi Kazakh National University)",
+    "country": "Qozog‘iston"
+  },
+  {
+    "qs_rank": 177,
+    "name": "National Yang Ming Chiao Tung University (NYCU Taiwan)",
+    "country": "Tayvan"
+  },
+  {
+    "qs_rank": 179,
+    "name": "Cardiff University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 179,
+    "name": "Hokkaido University",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 179,
+    "name": "Queen's University at Kingston",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 182,
+    "name": "Michigan State University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 183,
+    "name": "Emory University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 184,
+    "name": "University of Cape Town",
+    "country": "Janubiy Afrika"
+  },
+  {
+    "qs_rank": 185,
+    "name": "Technische Universität Dresden",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 185,
+    "name": "Universidad de Chile",
+    "country": "Chili"
+  },
+  {
+    "qs_rank": 185,
+    "name": "Vrije Universiteit Amsterdam",
+    "country": "Niderlandiya"
+  },
+  {
+    "qs_rank": 188,
+    "name": "Tecnológico de Monterrey",
+    "country": "Meksika"
+  },
+  {
+    "qs_rank": 189,
+    "name": "Curtin University",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 190,
+    "name": "Harbin Institute of Technology",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 191,
+    "name": "National Cheng Kung University (NCKU)",
+    "country": "Tayvan"
+  },
+  {
+    "qs_rank": 191,
+    "name": "Technische Universität Wien",
+    "country": "Avstriya"
+  },
+  {
+    "qs_rank": 191,
+    "name": "Universitas Indonesia",
+    "country": "Indoneziya"
+  },
+  {
+    "qs_rank": 191,
+    "name": "University of Bern",
+    "country": "Shveytsariya"
+  },
+  {
+    "qs_rank": 195,
+    "name": "University of Wollongong",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 196,
+    "name": "Université catholique de Louvain (UCLouvain)",
+    "country": "Belgiya"
+  },
+  {
+    "qs_rank": 196,
+    "name": "University of Reading",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 198,
+    "name": "University of Otago",
+    "country": "Yangi Zelandiya"
+  },
+  {
+    "qs_rank": 199,
+    "name": "Complutense University of Madrid",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 200,
+    "name": "King Abdulaziz University (KAU)",
+    "country": "Saudiya Arabistoni"
+  },
+  {
+    "qs_rank": 201,
+    "name": "The Ohio State University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 201,
+    "name": "Waseda University",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 203,
+    "name": "Loughborough University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 204,
+    "name": "Università di Padova",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 205,
+    "name": "Indian Institute of Technology Kharagpur (IIT-KGP)",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 206,
+    "name": "Gadjah Mada University",
+    "country": "Indoneziya"
+  },
+  {
+    "qs_rank": 206,
+    "name": "Politecnico di Torino",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 208,
+    "name": "Tel Aviv University",
+    "country": "Isroil"
+  },
+  {
+    "qs_rank": 209,
+    "name": "Rheinische Friedrich-Wilhelms-Universität Bonn",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 209,
+    "name": "Universität Hamburg",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 211,
+    "name": "Universitat Autònoma de Barcelona",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 212,
+    "name": "Chulalongkorn University",
+    "country": "Tailand"
+  },
+  {
+    "qs_rank": 213,
+    "name": "Hamad Bin Khalifa University (HBKU)",
+    "country": "Qatar"
+  },
+  {
+    "qs_rank": 213,
+    "name": "Keio University",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 215,
+    "name": "Massey University",
+    "country": "Yangi Zelandiya"
+  },
+  {
+    "qs_rank": 216,
+    "name": "Hong Kong Baptist University",
+    "country": "Gonkong (Xitoy)"
+  },
+  {
+    "qs_rank": 217,
+    "name": "United Arab Emirates University",
+    "country": "BAA"
+  },
+  {
+    "qs_rank": 218,
+    "name": "Friedrich-Alexander-Universität Erlangen-Nürnberg",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 218,
+    "name": "The Hebrew University of Jerusalem",
+    "country": "Isroil"
+  },
+  {
+    "qs_rank": 220,
+    "name": "University College Cork",
+    "country": "Irlandiya"
+  },
+  {
+    "qs_rank": 221,
+    "name": "Indian Institute of Science (IISc) Bangalore",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 221,
+    "name": "Indian Institute of Technology Kanpur (IITK)",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 223,
+    "name": "American University of Beirut (AUB)",
+    "country": "Livan"
+  },
+  {
+    "qs_rank": 223,
+    "name": "University of Twente",
+    "country": "Niderlandiya"
+  },
+  {
+    "qs_rank": 225,
+    "name": "University of Gothenburg",
+    "country": "Shvetsiya"
+  },
+  {
+    "qs_rank": 226,
+    "name": "Universidad Autónoma de Madrid",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 227,
+    "name": "Deakin University",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 228,
+    "name": "University of Florida",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 228,
+    "name": "University of Ottawa",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 230,
+    "name": "Eberhard Karls Universität Tübingen",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 230,
+    "name": "Griffith University",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 230,
+    "name": "University of Strathclyde",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 233,
+    "name": "Universidad de los Andes - Colombia",
+    "country": "Kolumbiya"
+  },
+  {
+    "qs_rank": 233,
+    "name": "University of Lausanne",
+    "country": "Shveytsariya"
+  },
+  {
+    "qs_rank": 235,
+    "name": "École Normale Supérieure de Lyon",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 235,
+    "name": "Tianjin University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 237,
+    "name": "Beijing Normal University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 237,
+    "name": "University of Lisbon",
+    "country": "Portugaliya"
+  },
+  {
+    "qs_rank": 239,
+    "name": "Central European University",
+    "country": "Avstriya"
+  },
+  {
+    "qs_rank": 240,
+    "name": "Queensland University of Technology (QUT)",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 241,
+    "name": "La Trobe University",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 241,
+    "name": "Victoria University of Wellington",
+    "country": "Yangi Zelandiya"
+  },
+  {
+    "qs_rank": 243,
+    "name": "Beijing Institute of Technology",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 244,
+    "name": "The University of Newcastle, Australia (UON)",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 245,
+    "name": "Albert-Ludwigs-Universitaet Freiburg",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 246,
+    "name": "Université Paris 1 Panthéon-Sorbonne",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 246,
+    "name": "University of Surrey",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 248,
+    "name": "Universite libre de Bruxelles",
+    "country": "Belgiya"
+  },
+  {
+    "qs_rank": 249,
+    "name": "University of Calgary",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 250,
+    "name": "Technical University of Darmstadt",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 251,
+    "name": "University of Rochester",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 252,
+    "name": "University of California, Irvine",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 252,
+    "name": "University of Maryland, College Park",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 254,
+    "name": "Maastricht University",
+    "country": "Niderlandiya"
+  },
+  {
+    "qs_rank": 255,
+    "name": "University of Minnesota (System)",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 255,
+    "name": "University of Porto",
+    "country": "Portugaliya"
+  },
+  {
+    "qs_rank": 257,
+    "name": "University of Canterbury – Te Whare Wānanga o Waitaha",
+    "country": "Yangi Zelandiya"
+  },
+  {
+    "qs_rank": 258,
+    "name": "American University of Sharjah",
+    "country": "BAA"
+  },
+  {
+    "qs_rank": 258,
+    "name": "Sun Yat-sen University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 260,
+    "name": "University of Massachusetts Amherst",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 261,
+    "name": "Universiti Teknologi PETRONAS (UTP)",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 261,
+    "name": "University of Göttingen",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 263,
+    "name": "Universitat Pompeu Fabra (Barcelona)",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 264,
+    "name": "Norwegian University of Science And Technology",
+    "country": "Norvegiya"
+  },
+  {
+    "qs_rank": 265,
+    "name": "Vanderbilt University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 266,
+    "name": "Singapore University of Technology and Design",
+    "country": "Singapur"
+  },
+  {
+    "qs_rank": 267,
+    "name": "University of Macau",
+    "country": "Makao (Xitoy)"
+  },
+  {
+    "qs_rank": 268,
+    "name": "University of Virginia",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 269,
+    "name": "University of Cologne",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 270,
+    "name": "Dartmouth College",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 270,
+    "name": "University of Milan",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 272,
+    "name": "Taylor's University",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 273,
+    "name": "Charles University",
+    "country": "Chexiya"
+  },
+  {
+    "qs_rank": 273,
+    "name": "University of Sussex",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 275,
+    "name": "University of Galway",
+    "country": "Irlandiya"
+  },
+  {
+    "qs_rank": 276,
+    "name": "Universitas Airlangga",
+    "country": "Indoneziya"
+  },
+  {
+    "qs_rank": 277,
+    "name": "Universidade Estadual de Campinas (Unicamp)",
+    "country": "Braziliya"
+  },
+  {
+    "qs_rank": 277,
+    "name": "University of Antwerp",
+    "country": "Belgiya"
+  },
+  {
+    "qs_rank": 279,
+    "name": "Istanbul Technical University",
+    "country": "Turkiya"
+  },
+  {
+    "qs_rank": 279,
+    "name": "University of Navarra",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 279,
+    "name": "University of Pittsburgh",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 282,
+    "name": "UCSI University",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 283,
+    "name": "Radboud University",
+    "country": "Niderlandiya"
+  },
+  {
+    "qs_rank": 283,
+    "name": "University of Bergen",
+    "country": "Norvegiya"
+  },
+  {
+    "qs_rank": 283,
+    "name": "University of Sharjah",
+    "country": "BAA"
+  },
+  {
+    "qs_rank": 283,
+    "name": "University of Southern Denmark (SDU)",
+    "country": "Daniya"
+  },
+  {
+    "qs_rank": 287,
+    "name": "Institut Teknologi Bandung (ITB)",
+    "country": "Indoneziya"
+  },
+  {
+    "qs_rank": 288,
+    "name": "University of Aberdeen",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 289,
+    "name": "Georgetown University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 289,
+    "name": "University of Warsaw",
+    "country": "Polsha"
+  },
+  {
+    "qs_rank": 291,
+    "name": "Swinburne University of Technology",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 292,
+    "name": "University of Johannesburg",
+    "country": "Janubiy Afrika"
+  },
+  {
+    "qs_rank": 293,
+    "name": "Universidad Nacional de Colombia",
+    "country": "Kolumbiya"
+  },
+  {
+    "qs_rank": 293,
+    "name": "University of Waikato",
+    "country": "Yangi Zelandiya"
+  },
+  {
+    "qs_rank": 295,
+    "name": "Vrije Universiteit Brussel (VUB)",
+    "country": "Belgiya"
+  },
+  {
+    "qs_rank": 296,
+    "name": "Stellenbosch University",
+    "country": "Janubiy Afrika"
+  },
+  {
+    "qs_rank": 296,
+    "name": "Xi’an Jiaotong University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 298,
+    "name": "Dalhousie University",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 299,
+    "name": "Ulsan National Institute of Science and Technology (UNIST)",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 300,
+    "name": "Sichuan University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 300,
+    "name": "University of Notre Dame",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 302,
+    "name": "University of Witwatersrand",
+    "country": "Janubiy Afrika"
+  },
+  {
+    "qs_rank": 303,
+    "name": "Université Paris Cité",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 303,
+    "name": "Xiamen University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 305,
+    "name": "Middle East Technical University",
+    "country": "Turkiya"
+  },
+  {
+    "qs_rank": 306,
+    "name": "Sultan Qaboos University",
+    "country": "Ummon"
+  },
+  {
+    "qs_rank": 307,
+    "name": "Huazhong University of Science and Technology",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 308,
+    "name": "Linköping University",
+    "country": "Shvetsiya"
+  },
+  {
+    "qs_rank": 309,
+    "name": "Kyung Hee University",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 309,
+    "name": "Shandong University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 311,
+    "name": "University of Tasmania",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 312,
+    "name": "Simon Fraser University",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 313,
+    "name": "The University of Arizona",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 314,
+    "name": "Rutgers University–New Brunswick",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 314,
+    "name": "Universidad Carlos III de Madrid (UC3M)",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 314,
+    "name": "University of Leicester",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 317,
+    "name": "Southern University of Science and Technology (SUSTech)",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 318,
+    "name": "Bauman Moscow State Technical University",
+    "country": "Rossiya"
+  },
+  {
+    "qs_rank": 318,
+    "name": "Universität Stuttgart",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 320,
+    "name": "North Carolina State University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 320,
+    "name": "University of Colorado Boulder",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 322,
+    "name": "Swansea University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 322,
+    "name": "University of Delhi",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 322,
+    "name": "York University",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 325,
+    "name": "Heriot-Watt University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 326,
+    "name": "Case Western Reserve University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 326,
+    "name": "University of Jordan",
+    "country": "Iordaniya"
+  },
+  {
+    "qs_rank": 326,
+    "name": "University of Pretoria",
+    "country": "Janubiy Afrika"
+  },
+  {
+    "qs_rank": 329,
+    "name": "Aalborg University",
+    "country": "Daniya"
+  },
+  {
+    "qs_rank": 329,
+    "name": "Jagiellonian University",
+    "country": "Polsha"
+  },
+  {
+    "qs_rank": 329,
+    "name": "Koç University",
+    "country": "Turkiya"
+  },
+  {
+    "qs_rank": 329,
+    "name": "Nankai University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 333,
+    "name": "Universität Innsbruck",
+    "country": "Avstriya"
+  },
+  {
+    "qs_rank": 334,
+    "name": "Technion - Israel Institute of Technology",
+    "country": "Isroil"
+  },
+  {
+    "qs_rank": 335,
+    "name": "Indian Institute of Technology Roorkee (IITR)",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 335,
+    "name": "Southeast University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 337,
+    "name": "Universidade Nova de Lisboa",
+    "country": "Portugaliya"
+  },
+  {
+    "qs_rank": 338,
+    "name": "L.N. Gumilyov Eurasian National University (ENU)",
+    "country": "Qozog‘iston"
+  },
+  {
+    "qs_rank": 338,
+    "name": "Tufts University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 338,
+    "name": "University of Miami",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 341,
+    "name": "University of Pisa",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 342,
+    "name": "South China University of Technology",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 342,
+    "name": "University of Coimbra",
+    "country": "Portugaliya"
+  },
+  {
+    "qs_rank": 342,
+    "name": "University of Rome \"Tor Vergata\"",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 345,
+    "name": "Boğaziçi University",
+    "country": "Turkiya"
+  },
+  {
+    "qs_rank": 345,
+    "name": "Mahidol University",
+    "country": "Tailand"
+  },
+  {
+    "qs_rank": 345,
+    "name": "Universiti Brunei Darussalam (UBD)",
+    "country": "Bruney"
+  },
+  {
+    "qs_rank": 348,
+    "name": "Abu Dhabi University",
+    "country": "BAA"
+  },
+  {
+    "qs_rank": 349,
+    "name": "Beihang University (former BUAA)",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 349,
+    "name": "Indian Institute of Technology Guwahati (IITG)",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 351,
+    "name": "Satbayev University",
+    "country": "Qozog‘iston"
+  },
+  {
+    "qs_rank": 351,
+    "name": "University of Tsukuba",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 353,
+    "name": "Brunel University of London",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 354,
+    "name": "Birkbeck, University of London",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 354,
+    "name": "Sciences Po",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 354,
+    "name": "Sunway University",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 357,
+    "name": "Pontificia Universidad Catolica del Peru (PUCP)",
+    "country": "Peru"
+  },
+  {
+    "qs_rank": 357,
+    "name": "Sabanci University",
+    "country": "Turkiya"
+  },
+  {
+    "qs_rank": 359,
+    "name": "RUDN University",
+    "country": "Rossiya"
+  },
+  {
+    "qs_rank": 360,
+    "name": "Indiana University Bloomington",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 360,
+    "name": "University of Chinese Academy of Sciences (UCAS)",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 360,
+    "name": "University of Oulu",
+    "country": "Finlandiya"
+  },
+  {
+    "qs_rank": 361,
+    "name": "City St George’s, University of London",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 363,
+    "name": "Cairo University",
+    "country": "Misr"
+  },
+  {
+    "qs_rank": 364,
+    "name": "Universidad Politécnica de Madrid (UPM)",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 364,
+    "name": "Université de Liège",
+    "country": "Belgiya"
+  },
+  {
+    "qs_rank": 366,
+    "name": "Virginia Polytechnic Institute and State University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 367,
+    "name": "Universidade Federal do Rio de Janeiro",
+    "country": "Braziliya"
+  },
+  {
+    "qs_rank": 367,
+    "name": "University of Tartu",
+    "country": "Estoniya"
+  },
+  {
+    "qs_rank": 367,
+    "name": "University of Tehran",
+    "country": "Eron"
+  },
+  {
+    "qs_rank": 370,
+    "name": "University of Illinois Chicago (UIC)",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 370,
+    "name": "University of Münster",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 370,
+    "name": "University of Victoria (UVic)",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 370,
+    "name": "Western Sydney University",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 374,
+    "name": "Flinders University",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 376,
+    "name": "Goethe-University Frankfurt am Main",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 376,
+    "name": "University of Luxembourg",
+    "country": "Lyuksemburg"
+  },
+  {
+    "qs_rank": 378,
+    "name": "National Technical University of Athens",
+    "country": "Gretsiya"
+  },
+  {
+    "qs_rank": 379,
+    "name": "Gwangju Institute of Science and Technology (GIST)",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 379,
+    "name": "National Taiwan University of Science and Technology (Taiwan Tech)",
+    "country": "Tayvan"
+  },
+  {
+    "qs_rank": 381,
+    "name": "George Washington University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 381,
+    "name": "Quaid-i-Azam University",
+    "country": "Pokiston"
+  },
+  {
+    "qs_rank": 381,
+    "name": "University of East Anglia (UEA)",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 384,
+    "name": "National University of Sciences & Technology (NUST) Islamabad",
+    "country": "Pokiston"
+  },
+  {
+    "qs_rank": 385,
+    "name": "Daegu Gyeongbuk Institute of Science and Technology (DGIST)",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 385,
+    "name": "Northeastern University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 387,
+    "name": "Université Grenoble Alpes",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 388,
+    "name": "Università Cattolica del Sacro Cuore",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 388,
+    "name": "University of Limerick",
+    "country": "Irlandiya"
+  },
+  {
+    "qs_rank": 390,
+    "name": "LUT University",
+    "country": "Finlandiya"
+  },
+  {
+    "qs_rank": 390,
+    "name": "Saint Petersburg State University",
+    "country": "Rossiya"
+  },
+  {
+    "qs_rank": 390,
+    "name": "Sharif University of Technology",
+    "country": "Eron"
+  },
+  {
+    "qs_rank": 390,
+    "name": "The American University in Cairo",
+    "country": "Misr"
+  },
+  {
+    "qs_rank": 394,
+    "name": "East China Normal University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 395,
+    "name": "Pontificia Universidad Javeriana",
+    "country": "Kolumbiya"
+  },
+  {
+    "qs_rank": 395,
+    "name": "Università degli Studi di Pavia",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 397,
+    "name": "Ajman University",
+    "country": "BAA"
+  },
+  {
+    "qs_rank": 397,
+    "name": "University of Turin",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 398,
+    "name": "Macau University of Science and Technology",
+    "country": "Makao (Xitoy)"
+  },
+  {
+    "qs_rank": 398,
+    "name": "Sejong University",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 398,
+    "name": "University of California, Riverside",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 398,
+    "name": "University of Turku",
+    "country": "Finlandiya"
+  },
+  {
+    "qs_rank": 401,
+    "name": "University of Naples - Federico II",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 402,
+    "name": "National and Kapodistrian University of Athens",
+    "country": "Gretsiya"
+  },
+  {
+    "qs_rank": 402,
+    "name": "Ruhr-Universität Bochum",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 402,
+    "name": "University of the Philippines",
+    "country": "Filippin"
+  },
+  {
+    "qs_rank": 406,
+    "name": "INTI International University",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 406,
+    "name": "The Education University of Hong Kong",
+    "country": "Gonkong (Xitoy)"
+  },
+  {
+    "qs_rank": 408,
+    "name": "Dublin City University",
+    "country": "Irlandiya"
+  },
+  {
+    "qs_rank": 409,
+    "name": "Graz University of Technology",
+    "country": "Avstriya"
+  },
+  {
+    "qs_rank": 409,
+    "name": "University of Florence",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 411,
+    "name": "Oxford Brookes University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 411,
+    "name": "Singapore Management University",
+    "country": "Singapur"
+  },
+  {
+    "qs_rank": 411,
+    "name": "University of Saskatchewan",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 411,
+    "name": "University of Southern Queensland",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 415,
+    "name": "University of Kent",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 416,
+    "name": "Aston University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 416,
+    "name": "Shenzhen University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 416,
+    "name": "University at Buffalo SUNY",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 419,
+    "name": "IPB University (aka Bogor Agricultural University)",
+    "country": "Indoneziya"
+  },
+  {
+    "qs_rank": 419,
+    "name": "Lincoln University",
+    "country": "Yangi Zelandiya"
+  },
+  {
+    "qs_rank": 421,
+    "name": "Prince Mohammad Bin Fahd university",
+    "country": "Saudiya Arabistoni"
+  },
+  {
+    "qs_rank": 422,
+    "name": "Murdoch University",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 423,
+    "name": "HSE University",
+    "country": "Rossiya"
+  },
+  {
+    "qs_rank": 423,
+    "name": "National Taiwan Normal University (NTNU)",
+    "country": "Tayvan"
+  },
+  {
+    "qs_rank": 425,
+    "name": "Northwestern Polytechnical University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 425,
+    "name": "Universität Konstanz",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 425,
+    "name": "Universität Mannheim",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 425,
+    "name": "University of Aveiro",
+    "country": "Portugaliya"
+  },
+  {
+    "qs_rank": 429,
+    "name": "Tilburg University",
+    "country": "Niderlandiya"
+  },
+  {
+    "qs_rank": 430,
+    "name": "Julius-Maximilians-Universität Würzburg",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 431,
+    "name": "Auckland University of Technology (AUT)",
+    "country": "Yangi Zelandiya"
+  },
+  {
+    "qs_rank": 432,
+    "name": "Chung-Ang University (CAU)",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 432,
+    "name": "Czech Technical University in Prague",
+    "country": "Chexiya"
+  },
+  {
+    "qs_rank": 434,
+    "name": "Universitat Politècnica de Catalunya - BarcelonaTech (UPC)",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 434,
+    "name": "Universitat Politecnica de Valencia",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 436,
+    "name": "Central Queensland University (CQUniversity Australia)",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 436,
+    "name": "Tampere University",
+    "country": "Finlandiya"
+  },
+  {
+    "qs_rank": 438,
+    "name": "Essex, University of",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 438,
+    "name": "James Cook University",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 438,
+    "name": "National Sun Yat-sen University (NSYSU)",
+    "country": "Tayvan"
+  },
+  {
+    "qs_rank": 438,
+    "name": "Umea University",
+    "country": "Shvetsiya"
+  },
+  {
+    "qs_rank": 438,
+    "name": "University of Trento",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 443,
+    "name": "Aix-Marseille University",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 443,
+    "name": "Shanghai University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 443,
+    "name": "University of Science and Technology Beijing",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 446,
+    "name": "IE University",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 447,
+    "name": "University of Dundee",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 447,
+    "name": "University of Granada",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 449,
+    "name": "Jordan University of Science & Technology",
+    "country": "Iordaniya"
+  },
+  {
+    "qs_rank": 449,
+    "name": "Pusan National University",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 449,
+    "name": "Universitat de Valencia",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 452,
+    "name": "Central South University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 452,
+    "name": "Shoolini University of Biotechnology and Management Sciences",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 454,
+    "name": "Bilkent University",
+    "country": "Turkiya"
+  },
+  {
+    "qs_rank": 454,
+    "name": "Masaryk University",
+    "country": "Chexiya"
+  },
+  {
+    "qs_rank": 456,
+    "name": "Université de Strasbourg",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 456,
+    "name": "USI - Università della Svizzera italiana",
+    "country": "Shveytsariya"
+  },
+  {
+    "qs_rank": 458,
+    "name": "Johannes Kepler University Linz",
+    "country": "Avstriya"
+  },
+  {
+    "qs_rank": 458,
+    "name": "SOAS University of London",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 458,
+    "name": "Tashkent Institute of Irrigation and Agricultural Mechanization Engineers - National Research University (TIIAME-NRU)",
+    "country": "O‘zbekiston"
+  },
+  {
+    "qs_rank": 458,
+    "name": "University of California, Santa Cruz",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 458,
+    "name": "University of Connecticut",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 463,
+    "name": "Dalian University of Technology",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 463,
+    "name": "Universidad de Costa Rica",
+    "country": "Kosta-Rika"
+  },
+  {
+    "qs_rank": 465,
+    "name": "Chongqing University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 465,
+    "name": "Università Vita-Salute San Raffaele",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 465,
+    "name": "Vilnius University",
+    "country": "Litva"
+  },
+  {
+    "qs_rank": 468,
+    "name": "Kazan (Volga region) Federal University",
+    "country": "Rossiya"
+  },
+  {
+    "qs_rank": 468,
+    "name": "Stony Brook University, State University of New York",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 470,
+    "name": "Anna University",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 470,
+    "name": "Leibniz University Hannover",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 472,
+    "name": "University of Bayreuth",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 473,
+    "name": "Université de Montpellier",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 474,
+    "name": "Imam Abdulrahman Bin Faisal University (IAU)",
+    "country": "Saudiya Arabistoni"
+  },
+  {
+    "qs_rank": 474,
+    "name": "Universidad Nacional de La Plata (UNLP)",
+    "country": "Argentina"
+  },
+  {
+    "qs_rank": 474,
+    "name": "Universitat Ramon Llull",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 477,
+    "name": "China Agricultural University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 477,
+    "name": "Hunan University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 477,
+    "name": "Lebanese American University",
+    "country": "Livan"
+  },
+  {
+    "qs_rank": 477,
+    "name": "University of Canberra",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 481,
+    "name": "Hiroshima University",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 481,
+    "name": "Kyungpook National University",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 483,
+    "name": "Amirkabir University of Technology",
+    "country": "Eron"
+  },
+  {
+    "qs_rank": 483,
+    "name": "Jinan University (China)",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 485,
+    "name": "Royal Holloway, University of London",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 485,
+    "name": "Universidad de Sevilla",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 485,
+    "name": "University of Bordeaux",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 488,
+    "name": "Ewha Womans University",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 488,
+    "name": "Jilin University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 488,
+    "name": "Novosibirsk State University",
+    "country": "Rossiya"
+  },
+  {
+    "qs_rank": 488,
+    "name": "Prince Sultan University",
+    "country": "Saudiya Arabistoni"
+  },
+  {
+    "qs_rank": 488,
+    "name": "University of Electronic Science and Technology of China",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 494,
+    "name": "National Taipei University of Technology",
+    "country": "Tayvan"
+  },
+  {
+    "qs_rank": 494,
+    "name": "Sogang University",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 496,
+    "name": "Universitas Padjadjaran (UNPAD)",
+    "country": "Indoneziya"
+  },
+  {
+    "qs_rank": 497,
+    "name": "Concordia University",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 497,
+    "name": "Institut Teknologi Sepuluh Nopember (ITS Surabaya)",
+    "country": "Indoneziya"
+  },
+  {
+    "qs_rank": 497,
+    "name": "University of Bradford",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 500,
+    "name": "Johannes Gutenberg Universität Mainz",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 500,
+    "name": "Universität Potsdam",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 502,
+    "name": "Aristotle University of Thessaloniki",
+    "country": "Gretsiya"
+  },
+  {
+    "qs_rank": 502,
+    "name": "University of Genoa",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 504,
+    "name": "Duy Tan University",
+    "country": "Vyetnam"
+  },
+  {
+    "qs_rank": 504,
+    "name": "Iran University of Science and Technology",
+    "country": "Eron"
+  },
+  {
+    "qs_rank": 504,
+    "name": "Kobe University",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 504,
+    "name": "Moscow Institute of Physics and Technology (MIPT / Moscow Phystech)",
+    "country": "Rossiya"
+  },
+  {
+    "qs_rank": 504,
+    "name": "Ural Federal University - UrFU",
+    "country": "Rossiya"
+  },
+  {
+    "qs_rank": 504,
+    "name": "Warsaw University of Technology",
+    "country": "Polsha"
+  },
+  {
+    "qs_rank": 510,
+    "name": "Indian Institute of Technology BHU Varanasi (IIT BHU Varanasi)",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 510,
+    "name": "Tomsk State University",
+    "country": "Rossiya"
+  },
+  {
+    "qs_rank": 510,
+    "name": "Washington State University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 513,
+    "name": "UNESP",
+    "country": "Braziliya"
+  },
+  {
+    "qs_rank": 514,
+    "name": "King Khalid University",
+    "country": "Saudiya Arabistoni"
+  },
+  {
+    "qs_rank": 515,
+    "name": "China Medical University",
+    "country": "Tayvan"
+  },
+  {
+    "qs_rank": 515,
+    "name": "Conservatoire National des Arts et Métiers (CNAM)",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 515,
+    "name": "University of Kansas",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 518,
+    "name": "Bond University",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 518,
+    "name": "Universiti Tenaga Nasional (UNITEN)",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 520,
+    "name": "Dongguk University",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 521,
+    "name": "Justus-Liebig-University Giessen",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 521,
+    "name": "Renmin (People's) University of China",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 521,
+    "name": "University of Huddersfield",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 521,
+    "name": "University of Jyväskylä",
+    "country": "Finlandiya"
+  },
+  {
+    "qs_rank": 525,
+    "name": "University of Cyprus (UCY)",
+    "country": "Kipr"
+  },
+  {
+    "qs_rank": 526,
+    "name": "Chandigarh University (Punjab)",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 526,
+    "name": "Université Laval",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 528,
+    "name": "Asia Pacific University of Technology and Innovation (APU) Malaysia",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 528,
+    "name": "Northumbria University QAHE- London campus",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 530,
+    "name": "Pontificia Universidad Católica Argentina",
+    "country": "Argentina"
+  },
+  {
+    "qs_rank": 530,
+    "name": "Universidad Austral",
+    "country": "Argentina"
+  },
+  {
+    "qs_rank": 530,
+    "name": "University of Ljubljana",
+    "country": "Sloveniya"
+  },
+  {
+    "qs_rank": 533,
+    "name": "Belarusian State University",
+    "country": "Belarus"
+  },
+  {
+    "qs_rank": 533,
+    "name": "Ben-Gurion University of The Negev",
+    "country": "Isroil"
+  },
+  {
+    "qs_rank": 533,
+    "name": "University of Utah",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 536,
+    "name": "The University of Georgia",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 537,
+    "name": "Saint Joseph University of Beirut (USJ)",
+    "country": "Livan"
+  },
+  {
+    "qs_rank": 537,
+    "name": "University of Iceland",
+    "country": "Islandiya"
+  },
+  {
+    "qs_rank": 537,
+    "name": "University of Windsor",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 540,
+    "name": "Colorado State University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 540,
+    "name": "Iowa State University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 540,
+    "name": "Universität Leipzig",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 540,
+    "name": "Universiti Utara Malaysia (UUM)",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 544,
+    "name": "University of Milano-Bicocca",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 545,
+    "name": "Edith Cowan University",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 546,
+    "name": "Florida State University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 546,
+    "name": "Indian Institute of Technology Indore",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 546,
+    "name": "University of Guelph",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 549,
+    "name": "Boston College",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 549,
+    "name": "Universiti Teknologi MARA - UiTM",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 551,
+    "name": "Ain Shams University in Cairo (ASU, Cairo)",
+    "country": "Misr"
+  },
+  {
+    "qs_rank": 551,
+    "name": "Charles Darwin University",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 551,
+    "name": "Universidad de Santiago de Chile (USACH)",
+    "country": "Chili"
+  },
+  {
+    "qs_rank": 551,
+    "name": "University of Houston",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 555,
+    "name": "Chiang Mai University",
+    "country": "Tailand"
+  },
+  {
+    "qs_rank": 555,
+    "name": "Inha University",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 555,
+    "name": "Jawaharlal Nehru University",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 555,
+    "name": "Thammasat University",
+    "country": "Tailand"
+  },
+  {
+    "qs_rank": 559,
+    "name": "Al Ain University",
+    "country": "BAA"
+  },
+  {
+    "qs_rank": 560,
+    "name": "Pakistan Institute of Engineering and Applied Sciences (PIEAS)",
+    "country": "Pokiston"
+  },
+  {
+    "qs_rank": 560,
+    "name": "University of Manitoba",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 560,
+    "name": "University of Salamanca",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 560,
+    "name": "University of Stirling",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 560,
+    "name": "Zhejiang University of Technology",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 565,
+    "name": "Baku State University",
+    "country": "Ozarbayjon"
+  },
+  {
+    "qs_rank": 565,
+    "name": "Université Paul Sabatier Toulouse III",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 567,
+    "name": "Bangor University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 567,
+    "name": "King Faisal University",
+    "country": "Saudiya Arabistoni"
+  },
+  {
+    "qs_rank": 567,
+    "name": "Universität Jena",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 570,
+    "name": "Ajou University",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 570,
+    "name": "Hacettepe University",
+    "country": "Turkiya"
+  },
+  {
+    "qs_rank": 572,
+    "name": "Paris Lodron University of Salzburg",
+    "country": "Avstriya"
+  },
+  {
+    "qs_rank": 572,
+    "name": "University of Minho",
+    "country": "Portugaliya"
+  },
+  {
+    "qs_rank": 572,
+    "name": "University of Siena",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 575,
+    "name": "Birla Institute of Technology and Science, Pilani",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 575,
+    "name": "Colorado School of Mines",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 575,
+    "name": "Hitotsubashi University",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 575,
+    "name": "Ulm University",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 575,
+    "name": "University of Delaware",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 575,
+    "name": "University of Hull",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 581,
+    "name": "Ateneo de Manila University",
+    "country": "Filippin"
+  },
+  {
+    "qs_rank": 581,
+    "name": "Coventry University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 581,
+    "name": "Lingnan University, Hong Kong",
+    "country": "Gonkong (Xitoy)"
+  },
+  {
+    "qs_rank": 581,
+    "name": "Rensselaer Polytechnic Institute",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 581,
+    "name": "Universität Bremen",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 581,
+    "name": "University of Brescia",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 581,
+    "name": "Zhengzhou University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 588,
+    "name": "Brno University of Technology",
+    "country": "Chexiya"
+  },
+  {
+    "qs_rank": 588,
+    "name": "Indian Institute of Technology Hyderabad (IITH)",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 588,
+    "name": "Saarland University",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 588,
+    "name": "Universiti Malaysia Pahang Al-Sultan Abdullah (UMPSA)",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 588,
+    "name": "University of the Punjab",
+    "country": "Pokiston"
+  },
+  {
+    "qs_rank": 588,
+    "name": "Zayed University",
+    "country": "BAA"
+  },
+  {
+    "qs_rank": 594,
+    "name": "Technische Universität Bergakademie Freiberg",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 595,
+    "name": "Eötvös Loránd University",
+    "country": "Vengriya"
+  },
+  {
+    "qs_rank": 595,
+    "name": "Ulster University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 597,
+    "name": "Tulane University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 597,
+    "name": "University of Iowa",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 597,
+    "name": "Vellore Institute of Technology (VIT), Vellore, India",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 600,
+    "name": "Ca' Foscari University of Venice",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 600,
+    "name": "China University of Petroleum, Beijing",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 600,
+    "name": "Federal University of Minas Gerais (UFMG)",
+    "country": "Braziliya"
+  },
+  {
+    "qs_rank": 600,
+    "name": "Manchester Metropolitan University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 600,
+    "name": "Tallinn University of Technology (TalTech)",
+    "country": "Estoniya"
+  },
+  {
+    "qs_rank": 600,
+    "name": "University of Debrecen",
+    "country": "Vengriya"
+  },
+  {
+    "qs_rank": 600,
+    "name": "University of Dhaka",
+    "country": "Bangladesh"
+  },
+  {
+    "qs_rank": 600,
+    "name": "University of Kwazulu-Natal",
+    "country": "Janubiy Afrika"
+  },
+  {
+    "qs_rank": 608,
+    "name": "American University of Ras Al Khaimah",
+    "country": "BAA"
+  },
+  {
+    "qs_rank": 608,
+    "name": "Free University of Bozen-Bolzano",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 608,
+    "name": "Lahore University of Management Sciences (LUMS)",
+    "country": "Pokiston"
+  },
+  {
+    "qs_rank": 608,
+    "name": "Management and Science University",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 608,
+    "name": "Taipei Medical University (TMU)",
+    "country": "Tayvan"
+  },
+  {
+    "qs_rank": 613,
+    "name": "National Chengchi University",
+    "country": "Tayvan"
+  },
+  {
+    "qs_rank": 613,
+    "name": "Université Claude Bernard Lyon 1",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 613,
+    "name": "Universiti Teknologi Brunei",
+    "country": "Bruney"
+  },
+  {
+    "qs_rank": 616,
+    "name": "American University of the Middle East",
+    "country": "Quvayt"
+  },
+  {
+    "qs_rank": 616,
+    "name": "Canadian University Dubai",
+    "country": "BAA"
+  },
+  {
+    "qs_rank": 616,
+    "name": "Universitas Brawijaya",
+    "country": "Indoneziya"
+  },
+  {
+    "qs_rank": 619,
+    "name": "Peter the Great St. Petersburg Polytechnic University",
+    "country": "Rossiya"
+  },
+  {
+    "qs_rank": 620,
+    "name": "American University in Dubai",
+    "country": "BAA"
+  },
+  {
+    "qs_rank": 620,
+    "name": "Christian-Albrechts-University zu Kiel",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 620,
+    "name": "HUFS - Hankuk (Korea) University of Foreign Studies",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 620,
+    "name": "Illinois Institute of Technology",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 620,
+    "name": "Isfahan University of Technology",
+    "country": "Eron"
+  },
+  {
+    "qs_rank": 620,
+    "name": "Pontifícia Universidade Católica do Rio de Janeiro",
+    "country": "Braziliya"
+  },
+  {
+    "qs_rank": 626,
+    "name": "Lebanese University",
+    "country": "Livan"
+  },
+  {
+    "qs_rank": 626,
+    "name": "National Research Nuclear University MEPhI (Moscow Engineering Physics Institute)",
+    "country": "Rossiya"
+  },
+  {
+    "qs_rank": 626,
+    "name": "University of Eastern Finland",
+    "country": "Finlandiya"
+  },
+  {
+    "qs_rank": 629,
+    "name": "Istanbul University",
+    "country": "Turkiya"
+  },
+  {
+    "qs_rank": 629,
+    "name": "Universidade de Santiago de Compostela",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 629,
+    "name": "University of Agriculture, Faisalabad",
+    "country": "Pokiston"
+  },
+  {
+    "qs_rank": 629,
+    "name": "University of Tromsø The Arctic University of Norway",
+    "country": "Norvegiya"
+  },
+  {
+    "qs_rank": 633,
+    "name": "University of Szeged",
+    "country": "Vengriya"
+  },
+  {
+    "qs_rank": 634,
+    "name": "Abai Kazakh National Pedagogical University (Abai University)",
+    "country": "Qozog‘iston"
+  },
+  {
+    "qs_rank": 634,
+    "name": "Azerbaijan State University of Economics (UNEC)",
+    "country": "Ozarbayjon"
+  },
+  {
+    "qs_rank": 634,
+    "name": "National Chung Hsing University",
+    "country": "Tayvan"
+  },
+  {
+    "qs_rank": 634,
+    "name": "Southern Cross University",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 634,
+    "name": "Yildiz Technical University",
+    "country": "Turkiya"
+  },
+  {
+    "qs_rank": 639,
+    "name": "COMSATS University Islamabad",
+    "country": "Pokiston"
+  },
+  {
+    "qs_rank": 639,
+    "name": "Hasselt University",
+    "country": "Belgiya"
+  },
+  {
+    "qs_rank": 639,
+    "name": "MGIMO University",
+    "country": "Rossiya"
+  },
+  {
+    "qs_rank": 639,
+    "name": "Nottingham Trent University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 643,
+    "name": "Al-Ahliyya Amman University",
+    "country": "Iordaniya"
+  },
+  {
+    "qs_rank": 643,
+    "name": "Comillas Pontifical University",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 643,
+    "name": "University of Hawaiʻi at Mānoa",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 646,
+    "name": "American University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 646,
+    "name": "Institut National Polytechnique de Toulouse",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 646,
+    "name": "Otto-von-Guericke-Universität Magdeburg",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 649,
+    "name": "Asia University Taiwan",
+    "country": "Tayvan"
+  },
+  {
+    "qs_rank": 649,
+    "name": "Beijing University of Chemical Technology",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 649,
+    "name": "University of Crete",
+    "country": "Gretsiya"
+  },
+  {
+    "qs_rank": 652,
+    "name": "The Catholic University of Korea (CUK)",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 652,
+    "name": "Universidad de la República (Udelar)",
+    "country": "Urugvay"
+  },
+  {
+    "qs_rank": 652,
+    "name": "University of Chemistry and Technology, Prague",
+    "country": "Chexiya"
+  },
+  {
+    "qs_rank": 655,
+    "name": "Applied Science University - Bahrain",
+    "country": "Bahrayn"
+  },
+  {
+    "qs_rank": 655,
+    "name": "Symbiosis International (Deemed University)",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 655,
+    "name": "Universidad Adolfo Ibáñez",
+    "country": "Chili"
+  },
+  {
+    "qs_rank": 655,
+    "name": "Université de Tunis El Manar",
+    "country": "Tunis"
+  },
+  {
+    "qs_rank": 659,
+    "name": "China University of Mining and Technology",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 659,
+    "name": "Florida International University (FIU)",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 659,
+    "name": "National Central University",
+    "country": "Tayvan"
+  },
+  {
+    "qs_rank": 662,
+    "name": "Chang Gung University",
+    "country": "Tayvan"
+  },
+  {
+    "qs_rank": 662,
+    "name": "Comenius University Bratislava",
+    "country": "Slovakiya"
+  },
+  {
+    "qs_rank": 662,
+    "name": "Diponegoro University",
+    "country": "Indoneziya"
+  },
+  {
+    "qs_rank": 662,
+    "name": "Universidad de Concepción",
+    "country": "Chili"
+  },
+  {
+    "qs_rank": 662,
+    "name": "Universita' Politecnica delle Marche",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 662,
+    "name": "University of Portsmouth",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 668,
+    "name": "École Centrale de Lyon",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 669,
+    "name": "Toronto Metropolitan University (formerly Ryerson University)",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 670,
+    "name": "Abo Akademi University",
+    "country": "Finlandiya"
+  },
+  {
+    "qs_rank": 670,
+    "name": "Beirut Arab University",
+    "country": "Livan"
+  },
+  {
+    "qs_rank": 670,
+    "name": "East China University of Science and Technology",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 670,
+    "name": "Lehigh University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 670,
+    "name": "University of Fribourg",
+    "country": "Shveytsariya"
+  },
+  {
+    "qs_rank": 675,
+    "name": "Nanjing University of Science and Technology",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 675,
+    "name": "Stevens Institute of Technology",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 677,
+    "name": "China University of Geosciences",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 677,
+    "name": "City University of New York",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 677,
+    "name": "Jeonbuk National University",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 677,
+    "name": "Prince Sattam Bin Abdulaziz University",
+    "country": "Saudiya Arabistoni"
+  },
+  {
+    "qs_rank": 677,
+    "name": "University of New Brunswick",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 677,
+    "name": "University of the Basque Country",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 683,
+    "name": "Konkuk University",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 683,
+    "name": "Ritsumeikan University",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 683,
+    "name": "University of Klagenfurt",
+    "country": "Avstriya"
+  },
+  {
+    "qs_rank": 686,
+    "name": "Jamia Millia Islamia",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 686,
+    "name": "Kingston University, London",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 686,
+    "name": "Université de Lille",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 686,
+    "name": "University of Tabriz",
+    "country": "Eron"
+  },
+  {
+    "qs_rank": 686,
+    "name": "University of Texas at Dallas",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 691,
+    "name": "Eastern Mediterranean University",
+    "country": "Shimoliy Kipr"
+  },
+  {
+    "qs_rank": 691,
+    "name": "Government College University, Faisalabad",
+    "country": "Pokiston"
+  },
+  {
+    "qs_rank": 691,
+    "name": "International Islamic University Malaysia (IIUM)",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 691,
+    "name": "TU Dortmund University",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 691,
+    "name": "University of Plymouth",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 696,
+    "name": "Karl-Franzens-Universität Graz",
+    "country": "Avstriya"
+  },
+  {
+    "qs_rank": 696,
+    "name": "Kaunas University of Technology",
+    "country": "Litva"
+  },
+  {
+    "qs_rank": 696,
+    "name": "Universität Regensburg",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 696,
+    "name": "University of Malta",
+    "country": "Malta"
+  },
+  {
+    "qs_rank": 696,
+    "name": "Victoria University",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 701,
+    "name": "Cyprus University of Technology",
+    "country": "Kipr"
+  },
+  {
+    "qs_rank": 701,
+    "name": "Goldsmiths, University of London",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 701,
+    "name": "Indian Institute of Technology (Indian School of Mines), Dhanbad",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 701,
+    "name": "Jiangsu University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 701,
+    "name": "Lincoln University College",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 701,
+    "name": "SEGi UNIVERSITY",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 701,
+    "name": "Thapar Institute of Engineering & Technology",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 701,
+    "name": "The University of Tennessee, Knoxville",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 701,
+    "name": "Universidad de Zaragoza",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 701,
+    "name": "Universiti Malaysia Terengganu (UMT)",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 711,
+    "name": "Ahlia University",
+    "country": "Bahrayn"
+  },
+  {
+    "qs_rank": 711,
+    "name": "Azerbaijan State Oil and Industry University",
+    "country": "Ozarbayjon"
+  },
+  {
+    "qs_rank": 711,
+    "name": "Bangladesh University of Engineering and Technology",
+    "country": "Bangladesh"
+  },
+  {
+    "qs_rank": 711,
+    "name": "Bar-Ilan University",
+    "country": "Isroil"
+  },
+  {
+    "qs_rank": 711,
+    "name": "Bharathiar University",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 711,
+    "name": "Oregon State University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 711,
+    "name": "Palacký University Olomouc",
+    "country": "Chexiya"
+  },
+  {
+    "qs_rank": 711,
+    "name": "Soochow University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 711,
+    "name": "Universidad Panamericana (UP)",
+    "country": "Meksika"
+  },
+  {
+    "qs_rank": 711,
+    "name": "Université Côte d'Azur",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 711,
+    "name": "University of Nicosia",
+    "country": "Kipr"
+  },
+  {
+    "qs_rank": 711,
+    "name": "University of Oregon",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 711,
+    "name": "University of South Carolina",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 721,
+    "name": "Jadavpur University",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 721,
+    "name": "Kasetsart University",
+    "country": "Tailand"
+  },
+  {
+    "qs_rank": 721,
+    "name": "Lanzhou University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 721,
+    "name": "Maynooth University",
+    "country": "Irlandiya"
+  },
+  {
+    "qs_rank": 721,
+    "name": "Memorial University of Newfoundland",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 721,
+    "name": "Nanjing University of Aeronautics and Astronautics",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 721,
+    "name": "National Institute of Technology, Tiruchirappalli",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 721,
+    "name": "Plekhanov Russian University of Economics",
+    "country": "Rossiya"
+  },
+  {
+    "qs_rank": 721,
+    "name": "TUHH Hamburg University of Technology",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 721,
+    "name": "University of Missouri, Columbia",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 721,
+    "name": "University of Zagreb",
+    "country": "Xorvatiya"
+  },
+  {
+    "qs_rank": 731,
+    "name": "Adam Mickiewicz University, Poznań",
+    "country": "Polsha"
+  },
+  {
+    "qs_rank": 731,
+    "name": "Ankara Üniversitesi",
+    "country": "Turkiya"
+  },
+  {
+    "qs_rank": 731,
+    "name": "Beijing Forestry University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 731,
+    "name": "Beijing University of Technology",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 731,
+    "name": "Czech University of Life Sciences in Prague",
+    "country": "Chexiya"
+  },
+  {
+    "qs_rank": 731,
+    "name": "Northwest Agriculture and Forestry University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 731,
+    "name": "Syracuse University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 731,
+    "name": "Universidad de Alcalá (Madrid)",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 731,
+    "name": "Université de Rennes",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 731,
+    "name": "University of Central Florida",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 741,
+    "name": "Far Eastern Federal University",
+    "country": "Rossiya"
+  },
+  {
+    "qs_rank": 741,
+    "name": "National Research Tomsk Polytechnic University",
+    "country": "Rossiya"
+  },
+  {
+    "qs_rank": 741,
+    "name": "New Jersey Institute of Technology (NJIT)",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 741,
+    "name": "Umm Al-Qura University",
+    "country": "Saudiya Arabistoni"
+  },
+  {
+    "qs_rank": 741,
+    "name": "Universidade Federal do Rio Grande Do Sul",
+    "country": "Braziliya"
+  },
+  {
+    "qs_rank": 741,
+    "name": "University of Bari",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 741,
+    "name": "University of Cincinnati",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 751,
+    "name": "Brandeis University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 751,
+    "name": "Budapest University of Technology and Economics",
+    "country": "Vengriya"
+  },
+  {
+    "qs_rank": 751,
+    "name": "De La Salle University",
+    "country": "Filippin"
+  },
+  {
+    "qs_rank": 751,
+    "name": "Instituto Tecnológico Autónomo de México (ITAM)",
+    "country": "Meksika"
+  },
+  {
+    "qs_rank": 751,
+    "name": "Missouri University of Science and Technology",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 751,
+    "name": "O.P. Jindal Global University (JGU)",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 751,
+    "name": "Riga Technical University",
+    "country": "Latviya"
+  },
+  {
+    "qs_rank": 751,
+    "name": "Sofia University \"St. Kliment Ohridski\"",
+    "country": "Bolgariya"
+  },
+  {
+    "qs_rank": 751,
+    "name": "Temple University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 751,
+    "name": "Vietnam National University, Hanoi",
+    "country": "Vyetnam"
+  },
+  {
+    "qs_rank": 751,
+    "name": "Vytautas Magnus University",
+    "country": "Litva"
+  },
+  {
+    "qs_rank": 761,
+    "name": "AGH University of Krakow",
+    "country": "Polsha"
+  },
+  {
+    "qs_rank": 761,
+    "name": "Applied Science Private University - Jordan",
+    "country": "Iordaniya"
+  },
+  {
+    "qs_rank": 761,
+    "name": "Holy Spirit University of Kaslik",
+    "country": "Livan"
+  },
+  {
+    "qs_rank": 761,
+    "name": "Norwegian University of Life Sciences",
+    "country": "Norvegiya"
+  },
+  {
+    "qs_rank": 761,
+    "name": "Texas Tech University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 761,
+    "name": "University of Messina (UniME)",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 761,
+    "name": "University of South Florida",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 761,
+    "name": "University of Trieste",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 761,
+    "name": "UWE Bristol (University of the West of England)",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 771,
+    "name": "Beijing Jiaotong University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 771,
+    "name": "Drexel University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 771,
+    "name": "Jiangnan University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 771,
+    "name": "Multimedia University (MMU)",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 771,
+    "name": "Universidad San Francisco de Quito USFQ",
+    "country": "Ekvador"
+  },
+  {
+    "qs_rank": 771,
+    "name": "University of Hohenheim",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 771,
+    "name": "University of New Mexico",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 771,
+    "name": "University of Oklahoma",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 771,
+    "name": "University of Patras",
+    "country": "Gretsiya"
+  },
+  {
+    "qs_rank": 781,
+    "name": "Auezov South Kazakhstan University (SKU)",
+    "country": "Qozog‘iston"
+  },
+  {
+    "qs_rank": 781,
+    "name": "Chonnam National University",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 781,
+    "name": "German Jordanian University",
+    "country": "Iordaniya"
+  },
+  {
+    "qs_rank": 781,
+    "name": "Hong Kong Metropolitan University",
+    "country": "Gonkong (Xitoy)"
+  },
+  {
+    "qs_rank": 781,
+    "name": "Kazakh National Agrarian Research University (KazNARU)",
+    "country": "Qozog‘iston"
+  },
+  {
+    "qs_rank": 781,
+    "name": "Qassim University",
+    "country": "Saudiya Arabistoni"
+  },
+  {
+    "qs_rank": 781,
+    "name": "Shahid Beheshti University (SBU)",
+    "country": "Eron"
+  },
+  {
+    "qs_rank": 781,
+    "name": "Technische Universität Braunschweig",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 781,
+    "name": "Universidad de Palermo (UP)",
+    "country": "Argentina"
+  },
+  {
+    "qs_rank": 781,
+    "name": "University of Dubai",
+    "country": "BAA"
+  },
+  {
+    "qs_rank": 781,
+    "name": "University of Latvia",
+    "country": "Latviya"
+  },
+  {
+    "qs_rank": 781,
+    "name": "Verona University",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 791,
+    "name": "Imam Mohammad Ibn Saud Islamic University – IMSIU",
+    "country": "Saudiya Arabistoni"
+  },
+  {
+    "qs_rank": 791,
+    "name": "Lovely Professional University (LPU)",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 791,
+    "name": "Near East University",
+    "country": "Shimoliy Kipr"
+  },
+  {
+    "qs_rank": 791,
+    "name": "Savitribai Phule Pune University",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 791,
+    "name": "Shiraz University",
+    "country": "Eron"
+  },
+  {
+    "qs_rank": 791,
+    "name": "Taras Shevchenko National University of Kyiv",
+    "country": "Ukraina"
+  },
+  {
+    "qs_rank": 791,
+    "name": "Technological University Dublin",
+    "country": "Irlandiya"
+  },
+  {
+    "qs_rank": 791,
+    "name": "Universidade Católica Portuguesa",
+    "country": "Portugaliya"
+  },
+  {
+    "qs_rank": 791,
+    "name": "University of Engineering & Technology (UET) Lahore",
+    "country": "Pokiston"
+  },
+  {
+    "qs_rank": 791,
+    "name": "University of Greenwich",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 791,
+    "name": "University of Pecs",
+    "country": "Vengriya"
+  },
+  {
+    "qs_rank": 791,
+    "name": "VILNIUS TECH (Vilnius Gediminas Technical University)",
+    "country": "Litva"
+  },
+  {
+    "qs_rank": 791,
+    "name": "Yeungnam University",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Aberystwyth University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Alexandria University",
+    "country": "Misr"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Alfaisal University",
+    "country": "Saudiya Arabistoni"
+  },
+  {
+    "qs_rank": 801,
+    "name": "American University of Central Asia",
+    "country": "Qirg‘iziston"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Azerbaijan Technical University",
+    "country": "Ozarbayjon"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Bournemouth University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Carleton University",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Chungnam National University",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Edinburgh Napier University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Egypt Japan University of Science & Technology",
+    "country": "Misr"
+  },
+  {
+    "qs_rank": 801,
+    "name": "El Colegio de México, A.C.",
+    "country": "Meksika"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Gdańsk University of Technology",
+    "country": "Polsha"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Georgia State University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 801,
+    "name": "ITMO University",
+    "country": "Rossiya"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Keele University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Khazar University",
+    "country": "Ozarbayjon"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Martin-Luther-Universität Halle-Wittenberg",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 801,
+    "name": "National University of Uzbekistan named after Mirzo Ulugbek",
+    "country": "O‘zbekiston"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Ocean University of China",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Princess Nourah bint Abdulrahman University",
+    "country": "Saudiya Arabistoni"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Rutgers University–Newark",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Saveetha Institute of Medical And Technical Sciences (SIMATS), Tamil Nadu, India",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 801,
+    "name": "The National University of Science and Technology MISIS",
+    "country": "Rossiya"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Ton Duc Thang University",
+    "country": "Vyetnam"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Universidad Católica del Uruguay (UCU)",
+    "country": "Urugvay"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Universidad Central de Venezuela",
+    "country": "Venesuela"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Universidad Nacional de Córdoba - UNC",
+    "country": "Argentina"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Universidade de Vigo",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Universidade Federal de São Paulo",
+    "country": "Braziliya"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Universität Duisburg-Essen",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Université de Lorraine",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Universiti Tunku Abdul Rahman (UTAR)",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 801,
+    "name": "University of Baghdad",
+    "country": "Iroq"
+  },
+  {
+    "qs_rank": 801,
+    "name": "University of Belgrade",
+    "country": "Serbiya"
+  },
+  {
+    "qs_rank": 801,
+    "name": "University of Bucharest",
+    "country": "Ruminiya"
+  },
+  {
+    "qs_rank": 801,
+    "name": "University of Haifa",
+    "country": "Isroil"
+  },
+  {
+    "qs_rank": 801,
+    "name": "University of Maryland, Baltimore",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 801,
+    "name": "University of Maryland, Baltimore County",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 801,
+    "name": "University of Modena and Reggio Emilia",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 801,
+    "name": "University of Mons",
+    "country": "Belgiya"
+  },
+  {
+    "qs_rank": 801,
+    "name": "University of Namur",
+    "country": "Belgiya"
+  },
+  {
+    "qs_rank": 801,
+    "name": "University of Nebraska - Lincoln",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 801,
+    "name": "University of Palermo",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Viet Nam National University Ho Chi Minh City (VNU-HCM)",
+    "country": "Vyetnam"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Wake Forest University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 801,
+    "name": "Wayne State University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Auburn University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Australian Catholic University",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Babes-Bolyai University",
+    "country": "Ruminiya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Baku Engineering University",
+    "country": "Ozarbayjon"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Catania University",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Chiba University",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "De Montfort University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Donghua University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Gebze Technical University (GTU)",
+    "country": "Turkiya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Indian Institute of Technology Gandhinagar (IITGN)",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Iscte - University Institute of Lisbon",
+    "country": "Portugaliya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Khoja Akhmet Yassawi International Kazakh-Turkish University",
+    "country": "Qozog‘iston"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Kuwait University",
+    "country": "Quvayt"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Liverpool John Moores University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Manipal Academy of Higher Education, Manipal, Karnataka, India",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Montanuniversität Leoben",
+    "country": "Avstriya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "National Technical University of Ukraine \"Igor Sikorsky Kyiv Polytechnic Institute\"",
+    "country": "Ukraina"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Pontificia Universidad Católica de Valparaíso",
+    "country": "Chili"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Prince of Songkla University",
+    "country": "Tailand"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Sechenov University",
+    "country": "Rossiya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Southwest Jiaotong University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Taif University",
+    "country": "Saudiya Arabistoni"
+  },
+  {
+    "qs_rank": 851,
+    "name": "The New School, New York City and Paris",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Tokyo University of Science",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Universidad de Antioquia",
+    "country": "Kolumbiya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Universidad de La Habana",
+    "country": "Kuba"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Universidad de Montevideo (UM)",
+    "country": "Urugvay"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Universidad Iberoamericana Ciudad de México - IBERO",
+    "country": "Meksika"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Universidade de Brasília",
+    "country": "Braziliya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Università degli Studi della Tuscia (University of Tuscia)",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Università degli studi Roma Tre",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Universitas Hasanuddin",
+    "country": "Indoneziya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Universitat Rovira i Virgili",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Universiti Pendidikan Sultan Idris (UPSI)",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "University of Alicante",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "University of Calabria",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "University of Colorado Denver – Anschutz Medical Campus",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 851,
+    "name": "University of Ghana",
+    "country": "Gana"
+  },
+  {
+    "qs_rank": 851,
+    "name": "University of Hertfordshire",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "University of Hyderabad",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 851,
+    "name": "University of Lincoln",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "University of Salerno",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "University of Seoul",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "University of Stavanger",
+    "country": "Norvegiya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "University of the Arts London",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "University of the Sunshine Coast",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "University of Ulsan",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "University of Westminster",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 851,
+    "name": "University of Wroclaw",
+    "country": "Polsha"
+  },
+  {
+    "qs_rank": 851,
+    "name": "V. N. Karazin Kharkiv National University",
+    "country": "Ukraina"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Williams College",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Xidian University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 851,
+    "name": "Zurich University of Applied Sciences (ZHAW)",
+    "country": "Shveytsariya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Al-Quds University",
+    "country": "Falastin"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Altai State University",
+    "country": "Rossiya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Amity University",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Belarusian National Technical University (BNTU)",
+    "country": "Belarus"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Bina Nusantara University (BINUS)",
+    "country": "Indoneziya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "CY Cergy Paris University",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Dhofar University",
+    "country": "Ummon"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Effat University",
+    "country": "Saudiya Arabistoni"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Escuela Superior Politécnica del Litoral (ESPOL)",
+    "country": "Ekvador"
+  },
+  {
+    "qs_rank": 901,
+    "name": "European University of Lefke",
+    "country": "Shimoliy Kipr"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Gachon University",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Instituto Politécnico Nacional (IPN)",
+    "country": "Meksika"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Kaohsiung Medical University",
+    "country": "Tayvan"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Khon Kaen University",
+    "country": "Tailand"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Kyrgyz Russian Slavic University",
+    "country": "Qirg‘iziston"
+  },
+  {
+    "qs_rank": 901,
+    "name": "London South Bank University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Louisiana State University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Middlesex University",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Nanjing Agricultural University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Nanjing Normal University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Nantes Université",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "North South University",
+    "country": "Bangladesh"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Oklahoma State University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Osaka Metropolitan University",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Rhodes University",
+    "country": "Janubiy Afrika"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Tallinn University",
+    "country": "Estoniya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Universidad de los Andes - Chile",
+    "country": "Chili"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Universidad de Oviedo",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Universidad del Rosario",
+    "country": "Kolumbiya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Universidad Espíritu Santo (UEES), Ecuador",
+    "country": "Ekvador"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Universidad Europea",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Universidade Federal de Santa Catarina",
+    "country": "Braziliya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Universita' degli Studi di Ferrara",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Universitat Internacional de Catalunya",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Universität Rostock",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Université Paris-Est Créteil Val de Marne",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Université Sorbonne Paris Nord",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "University of Beira Interior",
+    "country": "Portugaliya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "University of Brighton",
+    "country": "Buyuk Britaniya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "University of Calcutta",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 901,
+    "name": "University of Gdańsk",
+    "country": "Polsha"
+  },
+  {
+    "qs_rank": 901,
+    "name": "University of Kentucky",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 901,
+    "name": "University of Maribor",
+    "country": "Sloveniya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "University of Mumbai",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 901,
+    "name": "University of Nizwa",
+    "country": "Ummon"
+  },
+  {
+    "qs_rank": 901,
+    "name": "UPES",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Worcester Polytechnic Institute",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Wroclaw University of Science and Technology (Wrocław Tech)",
+    "country": "Polsha"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Yarmouk University",
+    "country": "Iordaniya"
+  },
+  {
+    "qs_rank": 901,
+    "name": "Yeshiva University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Addis Ababa University",
+    "country": "Efiopiya"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Aga Khan University",
+    "country": "Pokiston"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Azerbaijan University of Architecture and Construction (AzUAC)",
+    "country": "Ozarbayjon"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Banaras Hindu University",
+    "country": "Hindiston"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Charles Sturt University",
+    "country": "Avstraliya"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Chungbuk National University",
+    "country": "Janubiy Koreya"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Clark University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Clemson University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Future University in Egypt",
+    "country": "Misr"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Gulf University for Science and Technology",
+    "country": "Quvayt"
+  },
+  {
+    "qs_rank": 951,
+    "name": "IMU University",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Jouf University",
+    "country": "Saudiya Arabistoni"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Kanazawa University",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Macao Polytechnic University",
+    "country": "Makao (Xitoy)"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Mendel University in Brno",
+    "country": "Chexiya"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Nagasaki University",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Buketov Karaganda National Research University",
+    "country": "Qozog‘iston"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Philipps-Universität Marburg",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Politecnico di Bari",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Princess Sumaya University for Technology",
+    "country": "Iordaniya"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Rochester Institute of Technology (RIT)",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Slovak University of Technology in Bratislava",
+    "country": "Slovakiya"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Sohar University",
+    "country": "Ummon"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Sophia University",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 951,
+    "name": "South Ural State University (National Research University)",
+    "country": "Rossiya"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Southwest University",
+    "country": "Xitoy"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Tokyo University of Agriculture and Technology",
+    "country": "Yaponiya"
+  },
+  {
+    "qs_rank": 951,
+    "name": "The University of Lahore",
+    "country": "Pokiston"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Universidad Anáhuac México",
+    "country": "Meksika"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Universidad de Córdoba",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Universidad de Valladolid",
+    "country": "Ispaniya"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Universidad Nacional Mayor de San Marcos",
+    "country": "Peru"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Università degli Studi della Campania Luigi Vanvitelli",
+    "country": "Italiya"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Universitas Sebelas Maret (UNS)",
+    "country": "Indoneziya"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Université de Franche-Comté",
+    "country": "Fransiya"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Université de Sherbrooke",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Université du Québec",
+    "country": "Kanada"
+  },
+  {
+    "qs_rank": 951,
+    "name": "University at Albany - State University of New York",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 951,
+    "name": "University Duesseldorf",
+    "country": "Germaniya"
+  },
+  {
+    "qs_rank": 951,
+    "name": "University of Alabama at Birmingham",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 951,
+    "name": "University of Alaska Fairbanks",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 951,
+    "name": "University of Bahrain",
+    "country": "Bahrayn"
+  },
+  {
+    "qs_rank": 951,
+    "name": "University of Cyberjaya",
+    "country": "Malayziya"
+  },
+  {
+    "qs_rank": 951,
+    "name": "University of Peshawar",
+    "country": "Pokiston"
+  },
+  {
+    "qs_rank": 951,
+    "name": "University of Santo Tomas",
+    "country": "Filippin"
+  },
+  {
+    "qs_rank": 951,
+    "name": "University of South Africa",
+    "country": "Janubiy Afrika"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Virginia Commonwealth University",
+    "country": "AQSH"
+  },
+  {
+    "qs_rank": 951,
+    "name": "Wuhan University of Technology",
+    "country": "Xitoy"
+  }
+]

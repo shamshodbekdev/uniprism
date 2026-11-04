@@ -56,18 +56,24 @@ api.interceptors.response.use(
         console.error("[API] Auto-relogin failed:", e);
       }
     }
-    const detail = error.response?.data?.detail;
+    const detail: unknown = error.response?.data?.detail;
     // FastAPI validation errors: detail = [{ msg: "Value error, …" }, …]
+    // Structured errors: detail = { message: "…", … }
     const detailText = Array.isArray(detail)
-      ? detail[0]?.msg?.replace(/^Value error,\s*/, "")
-      : detail;
+      ? (detail[0] as { msg?: string })?.msg?.replace(/^Value error,\s*/, "")
+      : detail && typeof detail === "object"
+      ? (detail as { message?: string }).message
+      : (detail as string | undefined);
     const message =
       detailText ??
       error.response?.data?.message ??
       error.message ??
       "Unknown error";
     console.error("[API]", message);
-    return Promise.reject(new Error(message));
+    // Keep status + raw detail so callers can branch on them (e.g. 429 cooldown).
+    return Promise.reject(
+      Object.assign(new Error(message), { status: error.response?.status, detail }),
+    );
   },
 );
 
