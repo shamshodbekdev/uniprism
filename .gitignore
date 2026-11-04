@@ -108,3 +108,6 @@ tsconfig.app.tsbuildinfo
 tsconfig.node.tsbuildinfo
 # ===== Local DB dumps & working-tree backups (never commit) =====
 backups/
+
+# Editor / manual backups
+*.bak

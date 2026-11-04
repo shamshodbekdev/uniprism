@@ -17,7 +17,7 @@ to universities worldwide, and meet other students on the same path.
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![LiveKit](https://img.shields.io/badge/LiveKit-WebRTC-FF6352?logo=webrtc&logoColor=white)
-![License](https://img.shields.io/badge/License-Proprietary-lightgrey)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 [Live app](https://uniprism.hosfer.com) · [Telegram bot](https://t.me/UniPrismBot) · [Channel](https://t.me/uni_prism)
 
@@ -392,7 +392,7 @@ setup, commit conventions, and the review checklist.
 
 ## License
 
-Copyright © 2026 Shamshodbek Developer. All rights reserved. See [LICENSE](LICENSE).
+Released under the [MIT License](LICENSE). Copyright © 2026 Shamshodbek Developer.
 
 <div align="center">
 <sub>Built for students who aim high.</sub>
