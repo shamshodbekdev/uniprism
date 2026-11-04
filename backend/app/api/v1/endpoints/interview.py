@@ -33,7 +33,7 @@ async def list_questions(category: str = "any", limit: int = 5) -> InterviewQues
 
 
 @router.post("/generate")
-async def generate_custom_questions(payload: dict) -> dict:
+async def generate_custom_questions(payload: dict, _user: CurrentUser) -> dict:
     university = payload.get("university", "MIT")
     major = payload.get("major", "Computer Science")
     service = InterviewService()
@@ -47,14 +47,14 @@ class EvaluateFullRequest(BaseModel):
 
 
 @router.post("/evaluate-full")
-async def evaluate_full(payload: EvaluateFullRequest):
+async def evaluate_full(payload: EvaluateFullRequest, _user: CurrentUser):
     service = InterviewService()
     result = await service.evaluate_full_interview(payload.questions, payload.answers)
     return result
 
 
 @router.post("/transcribe")
-async def transcribe_audio(file: UploadFile = File(...)) -> dict:
+async def transcribe_audio(_user: CurrentUser, file: UploadFile = File(...)) -> dict:
     service = InterviewService()
     with tempfile.NamedTemporaryFile(delete=False, suffix=".webm") as temp_audio:
         content = await file.read()

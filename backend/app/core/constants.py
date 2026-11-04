@@ -71,8 +71,8 @@ COST_FACULTY_CONNECT = 0  # free
 # Coin packages (coins → som)
 COIN_PACKAGE_PRICES: dict[CoinPackage, int] = {
     CoinPackage.PACK_10: 10_000,
-    CoinPackage.PACK_50: 50_000,
-    CoinPackage.PACK_100: 100_000,
+    CoinPackage.PACK_50: 40_000,
+    CoinPackage.PACK_100: 75_000,
 }
 
 # Package sizes (coins)
