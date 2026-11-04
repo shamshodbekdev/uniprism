@@ -6,6 +6,7 @@ import { Icon } from "@/components/icons";
 import { ScoreRing } from "@/components/ui/ScoreRing";
 import { ScoreBar } from "@/components/ui/ScoreBar";
 import { useToastStore } from "@/store/toastStore";
+import api from "@/services/api";
 
 type Stage = "setup" | "interview" | "evaluating" | "result";
 
@@ -40,10 +41,7 @@ export default function Interview() {
 
   const startInterview = async () => {
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000"}/api/v1/interview/generate`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ university, major })
-      });
-      const data = await res.json();
+      const { data } = await api.post("/interview/generate", { university, major });
       if (data.questions && data.questions.length > 0) {
         setQuestions(data.questions);
         setAnswers(new Array(data.questions.length).fill(""));
@@ -62,11 +60,7 @@ export default function Interview() {
     if (timerRef.current) clearInterval(timerRef.current);
     setStage("evaluating");
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000"}/api/v1/interview/evaluate-full`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ questions, answers })
-      });
-      const data = await res.json();
+      const { data } = await api.post("/interview/evaluate-full", { questions, answers });
       setResult(data);
       setStage("result");
     } catch {
@@ -128,14 +122,9 @@ export default function Interview() {
           const formData = new FormData();
           formData.append("file", audioBlob, "recording.webm");
 
-          const res = await fetch(`${import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000"}/api/v1/interview/transcribe`, {
-            method: "POST",
-            body: formData,
+          const { data } = await api.post("/interview/transcribe", formData, {
+            headers: { "Content-Type": "multipart/form-data" },
           });
-
-          if (!res.ok) throw new Error("Transcription failed");
-          
-          const data = await res.json();
           
           setAnswers((prev) => {
             const newAns = [...prev];

@@ -12,12 +12,12 @@ import type { CoinPackage, PaymentRequestPublic } from "@/types/payment";
 
 const PACKAGES: CoinPackage[] = [
   { id: "pack_10", coins: 10, price: 10_000, label: "STARTER", tier: "starter" },
-  { id: "pack_50", coins: 50, price: 50_000, label: "PRO", tier: "pro", bestseller: true },
-  { id: "pack_100", coins: 100, price: 100_000, label: "MAX", tier: "max" },
+  { id: "pack_50", coins: 50, price: 40_000, label: "PRO", tier: "pro", bestseller: true },
+  { id: "pack_100", coins: 100, price: 75_000, label: "MAX", tier: "max" },
 ];
 
 const CARD_NUMBER = "6262 9102 3866 3363";
-const CARD_HOLDER = "SH.M";
+const CARD_HOLDER = "Islomov Alibek";
 const CARD_TYPE = "Uzcard / Humo · Xalq Banki";
 
 type ModalStage = "instructions" | "uploading" | "submitted";
