@@ -1,80 +1,81 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/icons";
-import { useUserStore } from "@/store/userStore";
-import { useToastStore } from "@/store/toastStore";
-import { scholarshipService } from "@/services/scholarship";
-import type { ScholarshipMatchResponse } from "@/types";
+import { scholarshipService, type University, type Portfolio } from "@/services/scholarship";
 
-const COST = 20;
-type Stage = "input" | "loading" | "result";
+type Stage = "list" | "detail";
 
-const LEVELS = [
-  { id: "bachelor", label: "Bachelor" },
-  { id: "master", label: "Master" },
-  { id: "phd", label: "PhD" },
-  { id: "any", label: "Any" },
-] as const;
+const PAGE_SIZE = 20;
 
 export default function Scholarships() {
-  const user = useUserStore((s) => s.user);
-  const updateBalance = useUserStore((s) => s.updateBalance);
-  const showToast = useToastStore((s) => s.show);
-
-  const [stage, setStage] = useState<Stage>("input");
-  const [level, setLevel] = useState<"bachelor" | "master" | "phd" | "any">("bachelor");
-  const [gpa, setGpa] = useState("");
-  const [ielts, setIelts] = useState("");
-  const [sat, setSat] = useState("");
-  const [field, setField] = useState("");
-  const [result, setResult] = useState<ScholarshipMatchResponse | null>(null);
+  const [stage, setStage] = useState<Stage>("list");
+  const [universities, setUniversities] = useState<University[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [query, setQuery] = useState("");
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selected, setSelected] = useState<University | null>(null);
+  const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
+  const [portfoliosLoading, setPortfoliosLoading] = useState(false);
 
-  const hasEnoughCoins = (user?.coin_balance ?? 0) >= COST;
-  const canSearch = gpa.trim() !== "" && hasEnoughCoins;
-
-  const search = async () => {
-    if (!canSearch) return;
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
     setError(null);
-    setStage("loading");
+    scholarshipService
+      .listUniversities({ page, page_size: PAGE_SIZE, search: query || undefined })
+      .then((res) => {
+        if (cancelled) return;
+        setUniversities(res.universities);
+        setTotal(res.total);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.error(err);
+        setError("Could not load universities. Please try again.");
+      })
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [page, query]);
 
+  const submitSearch = () => {
+    setPage(1);
+    setQuery(search.trim());
+  };
+
+  const openUniversity = async (uni: University) => {
+    setSelected(uni);
+    window.scrollTo({ top: 0 });
+    setStage("detail");
+    setPortfoliosLoading(true);
     try {
-      const res = await scholarshipService.match({
-        level,
-        gpa: parseFloat(gpa),
-        ielts: ielts ? parseFloat(ielts) : null,
-        sat_total: sat ? parseInt(sat) : null,
-        field: field.trim() || "any",
-      });
-      setResult(res);
-      updateBalance(-res.coins_spent);
-      setStage("result");
-      showToast({
-        type: "success",
-        title: "Scholarships matched!",
-        message: `${res.matches.length} results · −${res.coins_spent} coins`,
-      });
+      const res = await scholarshipService.listPortfolios(uni.id);
+      setPortfolios(res.portfolios);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Unknown error";
-      setError(msg);
-      setStage("input");
-      showToast({ type: "error", title: "Failed", message: msg });
+      console.error(err);
+      setPortfolios([]);
+    } finally {
+      setPortfoliosLoading(false);
     }
   };
 
-  const reset = () => {
-    setStage("input");
-    setResult(null);
-    setError(null);
+  const back = () => {
+    setStage("list");
+    setSelected(null);
+    setPortfolios([]);
   };
 
-  // INPUT
-  if (stage === "input") {
+  // LIST
+  if (stage === "list") {
     return (
-      <div className="space-y-4">
+      <div className="space-y-4 pb-6">
         <Card>
           <div className="flex items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft text-accent">
@@ -82,214 +83,286 @@ export default function Scholarships() {
             </div>
             <div>
               <h1 className="text-base font-semibold text-content-primary">
-                Scholarship Matcher
+                Top Universities
               </h1>
               <p className="mt-0.5 text-xs text-content-muted">
-                Find the best grants for your profile from 50+ programs.
+                QS World Rankings{total > 0 && ` · ${total} universities`} · Free
               </p>
             </div>
           </div>
         </Card>
 
-        <Card>
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs uppercase tracking-wider text-content-faint">
-                Balance
-              </p>
-              <p className={`mt-1 text-lg font-bold ${hasEnoughCoins ? "text-gold" : "text-danger"}`}>
-                {user?.coin_balance ?? 0}
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="text-xs uppercase tracking-wider text-content-faint">
-                Cost
-              </p>
-              <p className="mt-1 text-lg font-bold text-content-primary">{COST}</p>
-            </div>
-          </div>
-        </Card>
+        <div className="flex gap-2">
+          <input
+            type="text"
+            placeholder="Search university..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && submitSearch()}
+            className="flex-1 rounded-xl border border-border bg-surface px-4 py-2 text-sm"
+          />
+          <Button onClick={submitSearch}>
+            <Icon name="search" size={16} />
+          </Button>
+        </div>
 
-        {/* Level */}
-        <Card>
-          <p className="text-sm font-medium text-content-primary">Degree level</p>
-          <div className="mt-2 grid grid-cols-4 gap-2">
-            {LEVELS.map((l) => (
-              <button
-                key={l.id}
-                type="button"
-                onClick={() => setLevel(l.id)}
-                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
-                  level === l.id
-                    ? "border-accent bg-accent-soft text-accent"
-                    : "border-border bg-surface-subtle text-content-muted"
-                }`}
+        {loading ? (
+          <Card>
+            <div className="flex justify-center py-12">
+              <div className="h-8 w-8 animate-spin rounded-full border-4 border-accent border-t-transparent" />
+            </div>
+          </Card>
+        ) : error ? (
+          <Card>
+            <p className="py-6 text-center text-sm text-content-muted">{error}</p>
+          </Card>
+        ) : universities.length === 0 ? (
+          <Card>
+            <p className="py-6 text-center text-sm text-content-muted">
+              {query ? `No universities match "${query}".` : "No universities yet."}
+            </p>
+          </Card>
+        ) : (
+          <div className="space-y-2">
+            {universities.map((uni) => (
+              <motion.button
+                key={uni.id}
+                onClick={() => openUniversity(uni)}
+                whileTap={{ scale: 0.98 }}
+                className="w-full rounded-2xl border border-border bg-surface-elevated p-4 text-left transition-all hover:border-accent/50"
               >
-                {l.label}
-              </button>
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
+                    #{uni.qs_rank ?? "—"}
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-semibold text-content-primary">
+                      {uni.name}
+                    </p>
+                    <p className="text-xs text-content-muted">{uni.country}</p>
+                  </div>
+                  <Icon name="chevron-right" size={16} className="text-content-faint" />
+                </div>
+              </motion.button>
             ))}
           </div>
-        </Card>
-
-        {/* Profile */}
-        <Card>
-          <p className="text-sm font-medium text-content-primary">Your profile</p>
-          <div className="mt-3 space-y-3">
-            <input
-              type="number"
-              value={gpa}
-              onChange={(e) => setGpa(e.target.value)}
-              placeholder="GPA (0-4.0) *"
-              step="0.01"
-              className="input-base"
-            />
-            <input
-              type="number"
-              value={ielts}
-              onChange={(e) => setIelts(e.target.value)}
-              placeholder="IELTS (0-9) — optional"
-              step="0.5"
-              className="input-base"
-            />
-            <input
-              type="number"
-              value={sat}
-              onChange={(e) => setSat(e.target.value)}
-              placeholder="SAT total — optional"
-              className="input-base"
-            />
-            <input
-              type="text"
-              value={field}
-              onChange={(e) => setField(e.target.value)}
-              placeholder="Field (e.g. Computer Science, Medicine)"
-              className="input-base"
-            />
-          </div>
-        </Card>
-
-        {error && (
-          <Card>
-            <p className="text-xs text-danger">{error}</p>
-          </Card>
         )}
 
-        <Button fullWidth disabled={!canSearch} onClick={search}>
-          <Icon name="sparkles" size={16} />
-          {hasEnoughCoins ? `Find Scholarships (${COST} coins)` : `Need ${COST - (user?.coin_balance ?? 0)} more`}
-        </Button>
-      </div>
-    );
-  }
-
-  // LOADING
-  if (stage === "loading") {
-    return (
-      <div className="space-y-4">
-        <Card>
-          <div className="flex flex-col items-center gap-4 py-10 text-center">
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-              className="relative h-16 w-16"
+        {total > PAGE_SIZE && (
+          <div className="flex justify-center gap-2">
+            <Button
+              variant="ghost"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page === 1}
             >
-              <div className="absolute inset-0 rounded-full border-2 border-accent/30" />
-              <div className="absolute inset-0 rounded-full border-t-2 border-accent" />
-            </motion.div>
-            <p className="text-base font-semibold text-content-primary">
-              Matching scholarships...
-            </p>
-            <p className="max-w-xs text-sm text-content-muted">
-              Comparing your profile to 50+ programs.
-            </p>
+              ← Prev
+            </Button>
+            <span className="self-center text-sm text-content-muted">
+              {page} / {Math.ceil(total / PAGE_SIZE)}
+            </span>
+            <Button
+              variant="ghost"
+              onClick={() => setPage((p) => p + 1)}
+              disabled={page * PAGE_SIZE >= total}
+            >
+              Next →
+            </Button>
           </div>
-        </Card>
+        )}
       </div>
     );
   }
 
-  // RESULT
-  if (stage === "result" && result) {
+  // DETAIL
+  if (stage === "detail" && selected) {
+    const hasDetails = !!selected.famous_for || !!selected.admission_requirements;
+
     return (
-      <div className="space-y-4">
-        <Card variant="glow">
+      <div className="space-y-4 pb-6">
+        <Button variant="ghost" onClick={back}>
+          ← Back to universities
+        </Button>
+
+        {/* Images gallery */}
+        {selected.images && selected.images.length > 0 && (
+          <div className="grid grid-cols-2 gap-2">
+            {selected.images.slice(0, 4).map((img, i) => (
+              <div
+                key={i}
+                className="aspect-video overflow-hidden rounded-xl bg-surface-subtle"
+              >
+                <img
+                  src={`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(img)}?width=800`}
+                  alt={`${selected.name} ${i + 1}`}
+                  className="h-full w-full object-cover"
+                  loading="lazy"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).style.display = "none";
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Header */}
+        <Card>
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-success/20 text-success">
-              <Icon name="success" size={20} strokeWidth={2} />
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-lg font-bold text-accent">
+              #{selected.qs_rank ?? "—"}
             </div>
             <div>
-              <p className="text-sm font-semibold text-content-primary">
-                {result.matches.length} scholarships found
-              </p>
-              <p className="text-xs text-content-muted">
-                From {result.total_candidates} candidates
+              <h1 className="text-lg font-bold text-content-primary">
+                {selected.name}
+              </h1>
+              <p className="text-sm text-content-muted">
+                {selected.city && `${selected.city}, `}
+                {selected.country}
+                {selected.founded && ` · Founded ${selected.founded}`}
               </p>
             </div>
           </div>
         </Card>
 
-        {result.matches.map((m, i) => (
-          <motion.div
-            key={m.id}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.05 }}
-          >
-            <Card>
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-sm font-semibold text-content-primary">
-                    {m.name}
-                  </h3>
-                  <p className="mt-0.5 text-xs text-content-muted">
-                    {m.country} · {m.level}
+        {/* Key info */}
+        <Card>
+          <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-content-muted">
+            Key Information
+          </h2>
+          {!hasDetails ? (
+            <p className="py-4 text-center text-sm text-content-muted">
+              Detailed information for this university is coming soon.
+            </p>
+          ) : (
+            <div className="space-y-3 text-sm">
+              {selected.famous_for && (
+                <div>
+                  <p className="font-semibold text-content-primary">Famous for</p>
+                  <p className="text-content-muted">{selected.famous_for}</p>
+                </div>
+              )}
+              {selected.fields && (
+                <div>
+                  <p className="font-semibold text-content-primary">Fields</p>
+                  <p className="text-content-muted">{selected.fields}</p>
+                </div>
+              )}
+              {selected.admission_requirements && (
+                <div>
+                  <p className="font-semibold text-content-primary">Admission</p>
+                  <p className="whitespace-pre-line text-content-muted">
+                    {selected.admission_requirements}
                   </p>
                 </div>
-                <div className="text-right shrink-0">
-                  <p className="text-lg font-bold text-gold">{m.match_score}</p>
-                  <p className="text-[10px] uppercase tracking-wider text-content-faint">
-                    Match
+              )}
+              {selected.language_requirements && (
+                <div>
+                  <p className="font-semibold text-content-primary">Language</p>
+                  <p className="text-content-muted">{selected.language_requirements}</p>
+                </div>
+              )}
+              {selected.tuition && (
+                <div>
+                  <p className="font-semibold text-content-primary">Tuition</p>
+                  <p className="text-content-muted">{selected.tuition}</p>
+                </div>
+              )}
+              {selected.financial_aid && (
+                <div>
+                  <p className="font-semibold text-content-primary">Financial Aid</p>
+                  <p className="text-content-muted">{selected.financial_aid}</p>
+                </div>
+              )}
+              {selected.international_opportunities && (
+                <div>
+                  <p className="font-semibold text-content-primary">
+                    International Opportunities
+                  </p>
+                  <p className="text-content-muted">
+                    {selected.international_opportunities}
                   </p>
                 </div>
-              </div>
+              )}
+              {selected.additional && (
+                <div>
+                  <p className="font-semibold text-content-primary">Additional</p>
+                  <p className="text-content-muted">{selected.additional}</p>
+                </div>
+              )}
+              {selected.website && (
+                <div>
+                  <a
+                    href={selected.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-accent underline"
+                  >
+                    Visit official website →
+                  </a>
+                </div>
+              )}
+            </div>
+          )}
+        </Card>
 
-              <p className="mt-2 text-xs text-content-muted">{m.description}</p>
+        {/* Portfolios */}
+        <h2 className="text-sm font-bold uppercase tracking-wider text-content-muted">
+          Real Portfolios ({portfolios.length})
+        </h2>
 
-              <div className="mt-3 flex flex-wrap gap-2 text-xs">
-                <span className="rounded-full bg-gold-soft px-2 py-0.5 text-gold">
-                  {typeof m.amount_usd === "number" ? `$${m.amount_usd.toLocaleString()}` : "Full funding"}
-                </span>
-                <span className="rounded-full bg-surface-subtle px-2 py-0.5 text-content-muted">
-                  Deadline: {m.deadline}
-                </span>
-                {m.eligible && (
-                  <span className="rounded-full bg-success/20 px-2 py-0.5 text-success">
-                    ✓ Eligible
-                  </span>
-                )}
-              </div>
-
-              <p className="mt-2 text-xs italic text-content-faint">
-                {m.reason}
-              </p>
-
-              <a
-                href={m.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
-              >
-                Apply now
-                <Icon name="arrow-right" size={12} />
-              </a>
-            </Card>
-          </motion.div>
-        ))}
-
-        <Button variant="secondary" fullWidth onClick={reset}>
-          <Icon name="arrow-left" size={16} />
-          New Search
-        </Button>
+        {portfoliosLoading ? (
+          <Card>
+            <div className="flex justify-center py-8">
+              <div className="h-8 w-8 animate-spin rounded-full border-4 border-accent border-t-transparent" />
+            </div>
+          </Card>
+        ) : portfolios.length === 0 ? (
+          <Card>
+            <p className="py-6 text-center text-sm text-content-muted">
+              No portfolios yet for this university.
+            </p>
+          </Card>
+        ) : (
+          <div className="space-y-3">
+            {portfolios.map((p) => (
+              <Card key={p.id}>
+                <div className="flex items-start gap-3">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold-soft text-sm font-bold text-gold">
+                    {p.student_name.charAt(0)}
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-semibold text-content-primary">
+                      {p.student_name}
+                    </p>
+                    <p className="text-xs text-content-muted">
+                      {p.major} · {p.degree_level}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-2 text-xs">
+                      {p.gpa && <span className="rounded bg-surface-subtle px-2 py-0.5">GPA {p.gpa}</span>}
+                      {p.sat_total && <span className="rounded bg-surface-subtle px-2 py-0.5">SAT {p.sat_total}</span>}
+                      {p.ielts && <span className="rounded bg-surface-subtle px-2 py-0.5">IELTS {p.ielts}</span>}
+                    </div>
+                    {p.scholarship_name && (
+                      <p className="mt-2 text-xs font-semibold text-gold">
+                        🎓 {p.scholarship_name} — ${p.scholarship_amount?.toLocaleString()}
+                      </p>
+                    )}
+                    {p.essay_excerpt && (
+                      <p className="mt-2 text-xs italic text-content-muted">
+                        "{p.essay_excerpt}"
+                      </p>
+                    )}
+                    {p.advice && (
+                      <p className="mt-2 text-xs text-accent">
+                        💡 {p.advice}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
     );
   }

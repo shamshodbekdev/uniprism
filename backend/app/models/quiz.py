@@ -2,7 +2,7 @@
 Quiz models — daily SAT question + user attempts.
 """
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import (
     BigInteger,
@@ -81,6 +81,12 @@ class QuizAttempt(Base, TimestampMixin):
 
     # Reward if winner
     reward_granted: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+    last_attempt_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=False),  # naive UTC
+        default=lambda: datetime.now(UTC).replace(tzinfo=None),
+        nullable=False,
+    )
 
     def __repr__(self) -> str:
         return (
