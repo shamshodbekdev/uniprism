@@ -1,0 +1,110 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+/lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+.python-version
+
+# Testing
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.hypothesis/
+coverage/
+
+# Type checkers
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pytype/
+.ruff_cache/
+
+# ===== Node / Frontend =====
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+.npm/
+.pnpm-store/
+.yarn/
+.pnp
+.pnp.js
+
+# ===== Environment =====
+.env
+.env.*
+!.env.example
+*.env.local
+
+# ===== IDE =====
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json.example
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ===== Logs =====
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ===== Docker =====
+.docker/
+docker-compose.override.yml
+
+# ===== Secrets / Keys =====
+*.pem
+*.key
+*.crt
+secrets/
+credentials.json
+service-account*.json
+
+# ===== Project-specific =====
+uploads/
+tmp/
+.cache/
+*.sqlite3
+*.db
+
+# ===== TypeScript =====
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+tsconfig.app.tsbuildinfo
+tsconfig.node.tsbuildinfo
+# ===== Local DB dumps & working-tree backups (never commit) =====
+backups/
