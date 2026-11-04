@@ -8,6 +8,9 @@ Orchestrates:
 4. Gemini: draft a personalized cold email
 """
 
+import asyncio
+import hashlib
+import json
 from typing import Any
 
 import structlog
@@ -29,6 +32,54 @@ from app.schemas.faculty import (
 
 logger = structlog.get_logger(__name__)
 
+# Candidate filter: established researchers with a known institution
+MIN_WORKS = 20
+MIN_CITATIONS = 200
+MAX_AUTHORS_CHECKED = 100  # 2 batched OpenAlex requests
+MAX_CANDIDATES = 10
+# Per professor (two sequential Gemini calls); slow ones are dropped, not awaited
+MATCH_TIMEOUT_SECONDS = 70
+CANDIDATE_CACHE_PREFIX = "faculty:candidates:"
+CANDIDATE_CACHE_TTL = 6 * 3600
+
+
+def _slim_work(work: dict[str, Any]) -> dict[str, Any]:
+    """Keep only the paper fields the service uses (smaller cache entries)."""
+    return {
+        "id": work.get("id"),
+        "title": work.get("title"),
+        "publication_year": work.get("publication_year"),
+        "abstract_inverted_index": work.get("abstract_inverted_index"),
+    }
+
+
+def _redis():
+    from app.db import redis as redis_module
+
+    return redis_module.redis_client
+
+
+async def _cache_get(key: str) -> Any:
+    client = _redis()
+    if client is None:
+        return None
+    try:
+        raw = await client.get(key)
+        return json.loads(raw) if raw else None
+    except Exception as exc:  # cache is best-effort
+        logger.warning("faculty_cache_read_failed", error=str(exc))
+        return None
+
+
+async def _cache_set(key: str, value: Any) -> None:
+    client = _redis()
+    if client is None:
+        return
+    try:
+        await client.set(key, json.dumps(value), ex=CANDIDATE_CACHE_TTL)
+    except Exception as exc:
+        logger.warning("faculty_cache_write_failed", error=str(exc))
+
 
 class FacultyServiceError(Exception):
     """Raised when Faculty Connect flow fails."""
@@ -48,52 +99,97 @@ class FacultyService:
         """
         Main flow: topic + student info -> list of FacultyMatch.
 
-        For each professor:
-        - Fetch their latest paper on the topic
-        - AI-summarize the paper
-        - AI-draft a cold email
+        1. Find candidate professors + their latest paper on the topic
+           (OpenAlex; cached per topic).
+        2. For each of the top professors, in parallel: AI-summarize the
+           paper, then AI-draft a cold email.
         """
-        # Step 1: Find experts
-        experts = await self._openalex.find_experts_by_topic(
-            topic=request.topic,
-            max_experts=request.max_results,
-        )
-        if not experts:
+        candidates = await self._find_candidates(request.topic)
+        if not candidates:
             raise FacultyServiceError(f"No professors found for topic: {request.topic}")
 
-        # Step 2: For each expert, build a full match
-        matches: list[FacultyMatch] = []
-        for expert in experts:
-            try:
-                match = await self._build_match(expert, request)
-                matches.append(match)
-            except Exception as exc:
-                logger.warning(
-                    "faculty_match_failed",
-                    author=expert.get("display_name"),
-                    error=str(exc),
-                )
-                continue
-
+        picked = candidates[: request.max_results]
+        results = await asyncio.gather(
+            *(self._build_match_safe(author, work, request) for author, work in picked)
+        )
+        matches = [m for m in results if m is not None]
         if not matches:
             raise FacultyServiceError(
                 "Failed to build any professor matches. Try a different topic."
             )
         return matches
 
+    async def _find_candidates(self, topic: str) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+        """
+        Qualified professors working on `topic`, most-cited first, each paired
+        with their most recent paper on it.
+
+        One works search feeds both steps (authors come from the papers'
+        authorships), profiles are fetched in batches, and the result is
+        cached in Redis so repeated topics skip OpenAlex entirely.
+        """
+        key = CANDIDATE_CACHE_PREFIX + hashlib.sha256(topic.strip().lower().encode()).hexdigest()
+        cached = await _cache_get(key)
+        if cached is not None:
+            return [(c["author"], c["work"]) for c in cached]
+
+        works = await self._openalex.search_works(query=topic, per_page=50, from_year=2022)
+
+        # Works are newest first, so the first paper seen per author is their latest.
+        latest_work: dict[str, dict[str, Any]] = {}
+        for work in works:
+            for authorship in work.get("authorships", []):
+                author_id = (authorship.get("author") or {}).get("id") or ""
+                if author_id:
+                    latest_work.setdefault(author_id.rsplit("/", 1)[-1], work)
+
+        authors = await self._openalex.get_authors(list(latest_work)[:MAX_AUTHORS_CHECKED])
+        qualified = [
+            a
+            for a in authors
+            if a.get("last_known_institutions")
+            and a.get("works_count", 0) >= MIN_WORKS
+            and a.get("cited_by_count", 0) >= MIN_CITATIONS
+        ]
+        qualified.sort(key=lambda a: a.get("cited_by_count", 0), reverse=True)
+
+        candidates = []
+        for author in qualified[:MAX_CANDIDATES]:
+            work = latest_work.get(author.get("id", "").rsplit("/", 1)[-1])
+            if work is not None:
+                candidates.append((author, _slim_work(work)))
+
+        if candidates:
+            await _cache_set(key, [{"author": a, "work": w} for a, w in candidates])
+        return candidates
+
+    async def _build_match_safe(
+        self,
+        expert: dict[str, Any],
+        paper_raw: dict[str, Any],
+        request: FacultySearchRequest,
+    ) -> FacultyMatch | None:
+        """One professor's match, or None if it fails or exceeds its time budget."""
+        try:
+            return await asyncio.wait_for(
+                self._build_match(expert, paper_raw, request), timeout=MATCH_TIMEOUT_SECONDS
+            )
+        except Exception as exc:  # incl. TimeoutError — skip this professor only
+            logger.warning(
+                "faculty_match_failed",
+                author=expert.get("display_name"),
+                error=str(exc) or type(exc).__name__,
+            )
+            return None
+
     async def _build_match(
         self,
         expert: dict[str, Any],
+        paper_raw: dict[str, Any],
         request: FacultySearchRequest,
     ) -> FacultyMatch:
         """Build one FacultyMatch (professor + paper + email)."""
         professor = self._parse_professor(expert)
-
-        # Get their latest paper on the topic
-        paper_raw = await self._get_latest_paper(expert["id"], request.topic)
-        if paper_raw is None:
-            raise FacultyServiceError(f"No recent paper found for {professor.name}")
-
         paper_summary = await self._summarize_paper(paper_raw, request.student_skills)
         email = await self._draft_email(professor, paper_summary, request)
         match_score = self._compute_match_score(professor, paper_summary)
@@ -122,27 +218,6 @@ class FacultyService:
             homepage_url=raw.get("homepage_url"),
             top_topics=[t.get("display_name", "") for t in topics[:5]],
         )
-
-    async def _get_latest_paper(
-        self,
-        author_id: str,
-        topic: str,
-    ) -> dict[str, Any] | None:
-        """Find author's most recent work matching the topic."""
-        works = await self._openalex.search_works(
-            query=topic,
-            per_page=50,
-            from_year=2022,
-        )
-        # Filter works by this author
-        author_raw_id = author_id.rsplit("/", 1)[-1]
-        for work in works:
-            for authorship in work.get("authorships", []):
-                a = authorship.get("author", {})
-                author_full_id = a.get("id") or ""
-                if author_full_id.endswith(author_raw_id):
-                    return work
-        return None
 
     async def _summarize_paper(
         self,

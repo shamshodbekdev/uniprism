@@ -6,11 +6,12 @@ import { ScoreBar } from "@/components/ui/ScoreBar";
 import { ScoreRing } from "@/components/ui/ScoreRing";
 import { Icon } from "@/components/icons";
 import { useUserStore } from "@/store/userStore";
+import { FEATURE_COSTS, spentSuffix } from "@/lib/constants";
 import { useToastStore } from "@/store/toastStore";
 import { essayService } from "@/services/essay";
 import type { EssayAuditResponse } from "@/types";
 
-const COST = 50;
+const COST = FEATURE_COSTS.ESSAY_AUDIT;
 type Stage = "input" | "analyzing" | "result";
 
 function scoreColor(score: number): string {
@@ -54,7 +55,7 @@ export default function EssayAudit() {
       showToast({
         type: "success",
         title: "Analysis complete!",
-        message: `Score: ${audit.overall_score}/100 · −${audit.coins_spent} coins`,
+        message: `Score: ${audit.overall_score}/100${spentSuffix(audit.coins_spent)}`,
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Unknown error";

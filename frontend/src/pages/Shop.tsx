@@ -16,9 +16,9 @@ const PACKAGES: CoinPackage[] = [
   { id: "pack_100", coins: 100, price: 100_000, label: "MAX", tier: "max" },
 ];
 
-const CARD_NUMBER = "8600 1234 5678 9012";
-const CARD_HOLDER = "SH. M";
-const CARD_TYPE = "Uzcard / Humo";
+const CARD_NUMBER = "6262 9102 3866 3363";
+const CARD_HOLDER = "SH.M";
+const CARD_TYPE = "Uzcard / Humo · Xalq Banki";
 
 type ModalStage = "instructions" | "uploading" | "submitted";
 

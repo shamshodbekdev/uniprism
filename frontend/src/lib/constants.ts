@@ -35,6 +35,29 @@ export const ROUTES = {
   REFERRAL: "/referral",
 } as const;
 
+/**
+ * Coin cost per feature — keep in sync with backend app/core/constants.py.
+ * 0 means free: the UI shows "Free" and never blocks on balance.
+ */
+export const FEATURE_COSTS = {
+  ESSAY_AUDIT: 25,
+  MATCH_RATE: 15,
+  FACULTY_CONNECT: 0,
+  SCHOLARSHIP_MATCH: 0,
+  EXTRACURRICULAR: 0,
+  INTERVIEW: 0,
+} as const;
+
+/** "25 coins" for paid features, "Free" for free ones. */
+export function costLabel(cost: number): string {
+  return cost > 0 ? `${cost} coins` : "Free";
+}
+
+/** Toast suffix like " · −25 coins" (empty for free features). */
+export function spentSuffix(coinsSpent: number): string {
+  return coinsSpent > 0 ? ` · −${coinsSpent} coins` : "";
+}
+
 export const COLORS = {
   terracotta: "#C65D3B",
   cream: "#FAF7F2",

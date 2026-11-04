@@ -5,11 +5,12 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/icons";
 import { useUserStore } from "@/store/userStore";
+import { FEATURE_COSTS, costLabel, spentSuffix } from "@/lib/constants";
 import { useToastStore } from "@/store/toastStore";
 import { extracurricularService } from "@/services/extracurricular";
 import type { ExtracurricularResponse } from "@/types";
 
-const COST = 15;
+const COST = FEATURE_COSTS.EXTRACURRICULAR;
 type Stage = "input" | "loading" | "result";
 
 const BUDGETS = [
@@ -64,7 +65,7 @@ export default function Activities() {
       showToast({
         type: "success",
         title: "Projects ready!",
-        message: `${res.projects.length} ideas · −${res.coins_spent} coins`,
+        message: `${res.projects.length} ideas${spentSuffix(res.coins_spent)}`,
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Unknown error";
@@ -191,7 +192,11 @@ export default function Activities() {
 
         <Button fullWidth disabled={!canDesign} onClick={design}>
           <Icon name="sparkles" size={16} />
-          {hasEnoughCoins ? `Design Projects (${COST} coins)` : `Need ${COST - (user?.coin_balance ?? 0)} more`}
+          {!hasEnoughCoins
+            ? `Need ${COST - (user?.coin_balance ?? 0)} more`
+            : COST > 0
+              ? `Design Projects (${costLabel(COST)})`
+              : "Design Projects · Free"}
         </Button>
       </div>
     );

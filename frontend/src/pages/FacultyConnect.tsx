@@ -1,15 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/icons";
 import { useUserStore } from "@/store/userStore";
+import { FEATURE_COSTS, costLabel, spentSuffix } from "@/lib/constants";
 import { useToastStore } from "@/store/toastStore";
 import { facultyService } from "@/services/faculty";
 import type { FacultyMatch, FacultySearchResponse } from "@/types";
 
-const COST = 30;
+const COST = FEATURE_COSTS.FACULTY_CONNECT;
 type Stage = "input" | "loading" | "results";
 
 const SUGGESTED_TOPICS = [
@@ -18,6 +19,37 @@ const SUGGESTED_TOPICS = [
   "Cancer Biology",
   "Climate Science",
 ];
+
+const SEARCH_STEPS: { after: number; text: string }[] = [
+  { after: 0, text: "Finding researchers working on your topic…" },
+  { after: 5, text: "Reading their latest papers…" },
+  { after: 12, text: "Drafting your personalized emails…" },
+];
+
+/** Live feedback while the search runs (it can take up to ~1 minute). */
+function SearchProgress() {
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    const started = Date.now();
+    const id = window.setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const step = [...SEARCH_STEPS].reverse().find((s) => elapsed >= s.after) ?? SEARCH_STEPS[0];
+
+  return (
+    <>
+      <p className="text-base font-semibold text-content-primary">Searching… {elapsed}s</p>
+      <p className="max-w-xs text-sm text-content-muted">{step.text}</p>
+      <p className="max-w-xs text-xs text-content-faint">
+        {elapsed < 40
+          ? "This may take up to 1 minute — please keep the app open."
+          : "Almost there — finishing the last emails. Thanks for your patience!"}
+      </p>
+    </>
+  );
+}
 
 export default function FacultyConnect() {
   const user = useUserStore((s) => s.user);
@@ -56,7 +88,7 @@ export default function FacultyConnect() {
       showToast({
         type: "success",
         title: "Matches ready!",
-        message: `${result.matches.length} professors found · −${result.coins_spent} coins`,
+        message: `${result.matches.length} professors found${spentSuffix(result.coins_spent)}`,
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Unknown error";
@@ -125,12 +157,16 @@ export default function FacultyConnect() {
               <p className="text-xs uppercase tracking-wider text-content-faint">
                 Cost
               </p>
-              <div className="mt-1 flex items-center justify-end gap-1.5">
-                <p className="text-lg font-bold text-content-primary">
-                  {COST}
-                </p>
-                <Icon name="coin" size={16} className="text-gold" />
-              </div>
+              {COST > 0 ? (
+                <div className="mt-1 flex items-center justify-end gap-1.5">
+                  <p className="text-lg font-bold text-content-primary">
+                    {COST}
+                  </p>
+                  <Icon name="coin" size={16} className="text-gold" />
+                </div>
+              ) : (
+                <p className="mt-1 text-lg font-bold text-success">Free</p>
+              )}
             </div>
           </div>
         </Card>
@@ -231,7 +267,7 @@ export default function FacultyConnect() {
           ) : (
             <>
               <Icon name="sparkles" size={16} />
-              Find Professors ({COST} coins)
+              Find Professors{COST > 0 ? ` (${costLabel(COST)})` : " · Free"}
             </>
           )}
         </Button>
@@ -259,13 +295,7 @@ export default function FacultyConnect() {
               <div className="absolute inset-0 rounded-full border-2 border-accent/30" />
               <div className="absolute inset-0 rounded-full border-t-2 border-accent" />
             </motion.div>
-            <p className="text-base font-semibold text-content-primary">
-              Searching for professors...
-            </p>
-            <p className="max-w-xs text-sm text-content-muted">
-              Querying OpenAlex, analyzing papers with Gemini, and drafting
-              personalized emails. This takes 30-60 seconds.
-            </p>
+            <SearchProgress />
           </div>
         </Card>
 

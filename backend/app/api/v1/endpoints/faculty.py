@@ -9,12 +9,11 @@ from fastapi import APIRouter, HTTPException, status
 
 from app.api.v1.deps import CurrentUser, DBSession
 from app.core.constants import COST_FACULTY_CONNECT
-from app.repositories.transaction import TransactionRepository
-from app.repositories.user import UserRepository
 from app.schemas.faculty import (
     FacultySearchRequest,
     FacultySearchResponse,
 )
+from app.services.billing import charge, ensure_affordable
 from app.services.faculty_service import FacultyService, FacultyServiceError
 
 logger = structlog.get_logger(__name__)
@@ -36,14 +35,10 @@ async def search_faculty(
     """
     Find professors working on a topic and generate cold emails.
 
-    Costs COST_FACULTY_CONNECT coins per search.
+    Costs COST_FACULTY_CONNECT coins per search (currently free).
     """
     # 1. Check balance
-    if user.coin_balance < COST_FACULTY_CONNECT:
-        raise HTTPException(
-            status_code=status.HTTP_402_PAYMENT_REQUIRED,
-            detail=(f"Insufficient coins. Need {COST_FACULTY_CONNECT}, have {user.coin_balance}."),
-        )
+    ensure_affordable(user, COST_FACULTY_CONNECT)
 
     # 2. Run service
     try:
@@ -63,12 +58,10 @@ async def search_faculty(
         ) from exc
 
     # 3. Charge coins
-    user_repo = UserRepository(db)
-    tx_repo = TransactionRepository(db)
-    await user_repo.add_coins(user, -COST_FACULTY_CONNECT)
-    await tx_repo.create(
-        telegram_id=user.telegram_id,
-        amount=-COST_FACULTY_CONNECT,
+    await charge(
+        db,
+        user,
+        COST_FACULTY_CONNECT,
         reason="FACULTY_CONNECT",
         external_id=f"faculty_{payload.topic[:32]}",
     )

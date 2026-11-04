@@ -68,11 +68,11 @@ backed by a single **FastAPI** service. The interface is bilingual (Uzbek / Engl
 
 | Feature | What it does | Cost |
 | --- | --- | --- |
-| **Essay Audit** | Structured, rubric-style feedback on application essays; results are saved to the user's history. | 50 coins |
-| **Match Assessment** | Evaluates profile strength against target universities. Explicitly framed as a strength assessment, not an admission probability. | 30 coins |
-| **Scholarship Matcher** | Pre-filters a curated scholarship database by level and country eligibility, then has Gemini rank the top candidates with reasons. | 20 coins |
-| **Faculty Connect** | Finds professors working on a topic via OpenAlex, summarizes their latest paper, and drafts a personalized cold email. | 30 coins |
-| **Extracurricular Architect** | Generates a tailored extracurricular activity plan. | 15 coins |
+| **Essay Audit** | Structured, rubric-style feedback on application essays; results are saved to the user's history. | 25 coins |
+| **Match Assessment** | Evaluates profile strength against target universities. Explicitly framed as a strength assessment, not an admission probability. | 15 coins |
+| **Scholarship Matcher** | Pre-filters a curated scholarship database by level and country eligibility, then has Gemini rank the top candidates with reasons. | Free |
+| **Faculty Connect** | Finds professors working on a topic via OpenAlex, summarizes their latest paper, and drafts a personalized cold email. | Free |
+| **Extracurricular Architect** | Generates a tailored extracurricular activity plan. | Free |
 | **Interview Simulator** | Question bank plus AI-generated questions, voice answers with speech-to-text, and AI evaluation of the whole session. | Free |
 | **AI Admissions Chat** | Conversational assistant with topic guardrails that refuses off-topic requests before they reach the model. | Free |
 

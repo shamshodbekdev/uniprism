@@ -13,7 +13,9 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { to: ROUTES.HOME, label: "Home", icon: "home" },
   { to: ROUTES.ESSAY_AUDIT, label: "Essay", icon: "essay" },
-  { to: ROUTES.MATCH_RATE, label: "Match", icon: "match" },
+  // Scholarships in the main nav (Match Rate is still on the Home grid).
+  // "Grants": "Scholarships" doesn't fit a 6-item bar on small phones.
+  { to: ROUTES.SCHOLARSHIPS, label: "Grants", icon: "scholarship" },
   { to: ROUTES.LIVE_CHAT, label: "Chat", icon: "chat" },
   { to: ROUTES.REFERRAL, label: "Invite", icon: "gift" },
   { to: ROUTES.PROFILE, label: "Profile", icon: "profile" },

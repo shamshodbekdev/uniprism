@@ -50,10 +50,10 @@ class LeadInterestType(StrEnum):
     GENERAL = "GENERAL"
 
 
-# Coin costs
-COST_ESSAY_AUDIT = 50
-COST_MATCH_RATE = 30
-COST_GRANT_LIST = 20
+# Coin costs (0 = free). Only Essay Audit and Match Rate are paid.
+COST_ESSAY_AUDIT = 25
+COST_MATCH_RATE = 15
+COST_GRANT_LIST = 0  # free
 
 # Rewards
 REWARD_REFERRAL = 25
@@ -66,7 +66,7 @@ REFERRAL_APPLY_WINDOW_HOURS = 72
 REFERRAL_DAILY_REWARD_CAP = 30
 REWARD_FLASH_QUIZ = 2
 
-COST_FACULTY_CONNECT = 30  # coins per Faculty Connect search
+COST_FACULTY_CONNECT = 0  # free
 
 # Coin packages (coins → som)
 COIN_PACKAGE_PRICES: dict[CoinPackage, int] = {
@@ -81,10 +81,10 @@ COIN_PACKAGE_SIZES: dict[CoinPackage, int] = {
     CoinPackage.PACK_50: 50,
     CoinPackage.PACK_100: 100,
 }
-COST_MATCH_ASSESSMENT = 30
+COST_MATCH_ASSESSMENT = COST_MATCH_RATE  # Match Rate endpoint
 
-COST_SCHOLARSHIP_MATCH = 20
+COST_SCHOLARSHIP_MATCH = 0  # free
 
-COST_INTERVIEW_EVAL = 10
+COST_INTERVIEW_EVAL = 0  # free
 
-COST_EXTRACURRICULAR = 15
+COST_EXTRACURRICULAR = 0  # free

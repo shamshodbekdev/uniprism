@@ -12,14 +12,13 @@ from sqlalchemy import desc, select
 from app.api.v1.deps import CurrentUser, DBSession
 from app.core.constants import COST_ESSAY_AUDIT
 from app.models.essay import EssayAudit
-from app.repositories.transaction import TransactionRepository
-from app.repositories.user import UserRepository
 from app.schemas.essay import (
     EssayAuditRequest,
     EssayAuditResponse,
     EssayHistoryItem,
     EssayHistoryResponse,
 )
+from app.services.billing import charge, ensure_affordable
 from app.services.essay_service import EssayService, EssayServiceError
 
 logger = structlog.get_logger(__name__)
@@ -39,11 +38,7 @@ async def audit_essay(
     db: DBSession,
 ) -> EssayAuditResponse:
     """Analyze an essay. Costs 50 coins."""
-    if user.coin_balance < COST_ESSAY_AUDIT:
-        raise HTTPException(
-            status_code=status.HTTP_402_PAYMENT_REQUIRED,
-            detail=(f"Insufficient coins. Need {COST_ESSAY_AUDIT}, have {user.coin_balance}."),
-        )
+    ensure_affordable(user, COST_ESSAY_AUDIT)
 
     service = EssayService()
 
@@ -62,15 +57,7 @@ async def audit_essay(
     await db.refresh(audit)
 
     # Deduct coins
-    user_repo = UserRepository(db)
-    tx_repo = TransactionRepository(db)
-    await user_repo.add_coins(user, -COST_ESSAY_AUDIT)
-    await tx_repo.create(
-        telegram_id=user.telegram_id,
-        amount=-COST_ESSAY_AUDIT,
-        reason="ESSAY_AUDIT",
-        external_id=f"essay_{audit.id}",
-    )
+    await charge(db, user, COST_ESSAY_AUDIT, reason="ESSAY_AUDIT", external_id=f"essay_{audit.id}")
 
     return EssayAuditResponse(
         id=str(audit.id),
