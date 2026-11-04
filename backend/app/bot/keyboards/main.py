@@ -1,91 +1,105 @@
-"""Main menu and back keyboards with color styling."""
+"""User-facing keyboards: main menu, per-command WebApp shortcuts, subscription gate."""
 
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
-from aiogram.types import (
-    InlineKeyboardButton,
-    InlineKeyboardMarkup,
-    WebAppInfo,
-)
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 
+from app.bot.callbacks import Nav
 from app.core.config import settings
+
+
+def webapp_url(path: str = "/") -> str:
+    base = settings.twa_url.rstrip("/")
+    return base if path in ("", "/") else f"{base}{path}"
+
+
+def btn(
+    text: str,
+    *,
+    cb: str | None = None,
+    url: str | None = None,
+    web: str | None = None,
+    style: str | None = None,
+) -> InlineKeyboardButton:
+    """Button factory. `web` is a Mini App path ("/wallet"); `style` is a Bot API colour."""
+    kwargs: dict = {"text": text}
+    if cb is not None:
+        kwargs["callback_data"] = cb
+    elif url is not None:
+        kwargs["url"] = url
+    elif web is not None:
+        kwargs["web_app"] = WebAppInfo(url=webapp_url(web))
+    if style:
+        kwargs["style"] = style
+    return InlineKeyboardButton(**kwargs)
+
+
+def kb(*rows: list[InlineKeyboardButton]) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[list(r) for r in rows if r])
 
 
 def main_menu_keyboard(ref_code: str | None = None) -> InlineKeyboardMarkup:
     """
-    Main menu with all WebApp buttons + help.
-
-    `ref_code` (e.g. "ref_123") is forwarded to the Mini App as `?ref=` so it
-    can confirm the applied invite to the new user.
+    Main menu. `ref_code` (e.g. "ref_123") is forwarded to the Mini App as
+    `?ref=` so it can confirm the applied invite to the new user.
     """
-    webapp_url = settings.twa_url.rstrip("/")
-    open_url = f"{webapp_url}/?{urlencode({'ref': ref_code})}" if ref_code else webapp_url
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [
-                InlineKeyboardButton(
-                    text="🚀 Open UniPrism",
-                    web_app=WebAppInfo(url=open_url),
-                    style="primary",
-                ),
-            ],
-            [
-                InlineKeyboardButton(
-                    text="📝 Essay Audit",
-                    web_app=WebAppInfo(url=f"{webapp_url}/essay-audit"),
-                    style="success",
-                ),
-                InlineKeyboardButton(
-                    text="🎯 Match Rate",
-                    web_app=WebAppInfo(url=f"{webapp_url}/match-rate"),
-                    style="primary",
-                ),
-            ],
-            [
-                InlineKeyboardButton(
-                    text="🎓 Scholarships",
-                    web_app=WebAppInfo(url=f"{webapp_url}/scholarships"),
-                    style="success",
-                ),
-                InlineKeyboardButton(
-                    text="🧪 Faculty Connect",
-                    web_app=WebAppInfo(url=f"{webapp_url}/faculty-connect"),
-                    style="primary",
-                ),
-            ],
-            [
-                InlineKeyboardButton(
-                    text="💬 Ask AI",
-                    web_app=WebAppInfo(url=f"{webapp_url}/ai-chat"),
-                    style="primary",
-                ),
-                InlineKeyboardButton(
-                    text="💰 Wallet",
-                    web_app=WebAppInfo(url=f"{webapp_url}/wallet"),
-                    style="success",
-                ),
-            ],
-            [
-                InlineKeyboardButton(
-                    text="❓ Help",
-                    callback_data="help",
-                    style="primary",
-                ),
-            ],
-        ]
+    open_path = f"/?{urlencode({'ref': ref_code})}" if ref_code else "/"
+    return kb(
+        [btn("🚀 Open UniPrism", web=open_path, style="primary")],
+        [
+            btn("📝 Essay Audit", web="/essay-audit"),
+            btn("🎯 Match Rate", web="/match-rate"),
+        ],
+        [
+            btn("🎓 Scholarships", web="/scholarships"),
+            btn("🧪 Faculty Connect", web="/faculty-connect"),
+        ],
+        [
+            btn("💬 Ask AI", web="/ai-chat"),
+            btn("🎤 Interview Prep", web="/interview"),
+        ],
+        [
+            btn("👛 Wallet", web="/wallet", style="success"),
+            btn("🎁 Invite Friends", web="/referral", style="success"),
+        ],
+        [btn("❓ Help", cb=Nav(to="help").pack())],
     )
 
 
-def back_keyboard(callback: str = "menu") -> InlineKeyboardMarkup:
-    """Simple back button."""
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [
-                InlineKeyboardButton(
-                    text="⬅️ Back",
-                    callback_data=callback,
-                    style="primary",
-                ),
-            ],
-        ]
+def open_page_keyboard(label: str, path: str) -> InlineKeyboardMarkup:
+    """Single WebApp shortcut used by /profile, /wallet, /live_chat."""
+    return kb(
+        [btn(label, web=path, style="primary")],
+        [btn("🏠 Main menu", cb=Nav(to="menu").pack())],
+    )
+
+
+def invite_keyboard(link: str) -> InlineKeyboardMarkup:
+    share = (
+        "https://t.me/share/url?url="
+        + quote(link, safe="")
+        + "&text="
+        + quote("Join me on UniPrism — your AI admissions assistant 🎓", safe="")
+    )
+    return kb(
+        [btn("📤 Share invite link", url=share, style="primary")],
+        [btn("👥 My referrals", web="/referral", style="success")],
+        [btn("🏠 Main menu", cb=Nav(to="menu").pack())],
+    )
+
+
+def back_to_menu_keyboard() -> InlineKeyboardMarkup:
+    return kb([btn("⬅️ Back to menu", cb=Nav(to="menu").pack())])
+
+
+def subscription_required_keyboard() -> InlineKeyboardMarkup:
+    return kb(
+        [
+            btn(
+                f"📢 Join {settings.telegram_channel_username}",
+                url=settings.telegram_channel_url,
+                style="primary",
+            )
+        ],
+        [btn("✅ I've joined — check", cb=Nav(to="check_sub").pack(), style="success")],
     )

@@ -2,9 +2,10 @@
 User model — Telegram-authenticated students.
 """
 
+from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import BigInteger, Boolean, Integer, String, true, false
+from sqlalchemy import BigInteger, Boolean, DateTime, Integer, String, false, true
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
@@ -53,6 +54,15 @@ class User(Base, TimestampMixin):
     # Rating
     rating_average: Mapped[float] = mapped_column(default=0.0, nullable=False)
     rating_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+
+    # Moderation — banned users are blocked in the bot and the API
+    is_banned: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False, index=True
+    )
+    # Last time the user touched the bot or the Mini App (throttled writes)
+    last_active_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, index=True
+    )
 
     # Relationships (lazy="selectin" avoids async lazy-load issues)
     transactions: Mapped[list["CoinTransaction"]] = relationship(

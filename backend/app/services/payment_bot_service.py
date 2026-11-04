@@ -1,120 +1,138 @@
-"""Bot-side helpers for manual payment approval."""
+"""
+Bot-side payment review: list pending requests, approve (credit coins), reject.
 
+Approve/reject lock the payment row (SELECT ... FOR UPDATE), so two admins
+tapping at the same moment can never credit the same payment twice — the
+second one sees a non-PENDING status and gets `AlreadyReviewedError`.
+"""
+
+from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from sqlalchemy import func, select
 
+from app.core.constants import TransactionReason
 from app.db.session import AsyncSessionLocal
 from app.models.payment import PaymentRequest
+from app.models.transaction import CoinTransaction
 from app.models.user import User
-from app.repositories.transaction import TransactionRepository
 
 
-async def get_pending_payments(limit: int = 5) -> list[PaymentRequest]:
-    """Get pending payments, oldest first."""
-    async with AsyncSessionLocal() as session:
+class AlreadyReviewedError(Exception):
+    def __init__(self, payment: PaymentRequest) -> None:
+        super().__init__(f"Payment #{payment.id} is already {payment.status}")
+        self.payment = payment
+
+
+@dataclass(frozen=True)
+class PendingPage:
+    payment: PaymentRequest | None
+    user: User | None
+    index: int  # 0-based position of `payment` among pending requests
+    total: int
+
+
+async def count_pending() -> int:
+    async with AsyncSessionLocal() as s:
         stmt = (
-            select(PaymentRequest)
+            select(func.count())
+            .select_from(PaymentRequest)
             .where(PaymentRequest.status == "PENDING")
-            .order_by(PaymentRequest.created_at.asc())
-            .limit(limit)
         )
-        result = await session.execute(stmt)
-        return list(result.scalars().all())
+        return int((await s.execute(stmt)).scalar_one())
 
 
-async def get_payment_by_id(request_id: int) -> PaymentRequest | None:
-    async with AsyncSessionLocal() as session:
-        stmt = select(PaymentRequest).where(PaymentRequest.id == request_id)
-        return (await session.execute(stmt)).scalar_one_or_none()
+async def get_pending_page(index: int) -> PendingPage:
+    """The `index`-th pending payment, oldest first (index is clamped)."""
+    from app.services.admin_service import NO_RELATIONS
+
+    async with AsyncSessionLocal() as s:
+        total = int(
+            (
+                await s.execute(
+                    select(func.count())
+                    .select_from(PaymentRequest)
+                    .where(PaymentRequest.status == "PENDING")
+                )
+            ).scalar_one()
+        )
+        if total == 0:
+            return PendingPage(None, None, 0, 0)
+        index = max(0, min(index, total - 1))
+        payment = (
+            await s.execute(
+                select(PaymentRequest)
+                .where(PaymentRequest.status == "PENDING")
+                .order_by(PaymentRequest.created_at.asc(), PaymentRequest.id.asc())
+                .offset(index)
+                .limit(1)
+            )
+        ).scalar_one()
+        user = await s.get(User, payment.telegram_id, options=NO_RELATIONS)
+        return PendingPage(payment, user, index, total)
+
+
+async def get_payment(request_id: int) -> PaymentRequest | None:
+    async with AsyncSessionLocal() as s:
+        return await s.get(PaymentRequest, request_id)
+
+
+async def _lock_pending(s, request_id: int) -> PaymentRequest | None:
+    payment = (
+        await s.execute(
+            select(PaymentRequest).where(PaymentRequest.id == request_id).with_for_update()
+        )
+    ).scalar_one_or_none()
+    if payment is not None and payment.status != "PENDING":
+        raise AlreadyReviewedError(payment)
+    return payment
 
 
 async def approve_payment(request_id: int, admin_id: int) -> PaymentRequest | None:
-    """Approve payment and credit user's coins."""
-    async with AsyncSessionLocal() as session:
-        stmt = select(PaymentRequest).where(PaymentRequest.id == request_id)
-        pr = (await session.execute(stmt)).scalar_one_or_none()
-        if pr is None or pr.status != "PENDING":
+    """Approve and credit coins. None if not found; raises AlreadyReviewedError."""
+    from app.services.admin_service import NO_RELATIONS
+
+    async with AsyncSessionLocal() as s:
+        payment = await _lock_pending(s, request_id)
+        if payment is None:
             return None
-
-        pr.status = "APPROVED"
-        pr.reviewed_by = admin_id
-        pr.reviewed_at = datetime.now(UTC).replace(tzinfo=None)
-
-        user_stmt = select(User).where(User.telegram_id == pr.telegram_id)
-        user = (await session.execute(user_stmt)).scalar_one_or_none()
-        if user:
-            user.coin_balance += pr.coins
-            tx_repo = TransactionRepository(session)
-            await tx_repo.create(
-                telegram_id=pr.telegram_id,
-                amount=pr.coins,
-                reason=f"PURCHASE_{pr.coins}",
-                external_id=f"payment_{pr.id}",
+        user = (
+            await s.execute(
+                select(User)
+                .options(*NO_RELATIONS)
+                .where(User.telegram_id == payment.telegram_id)
+                .with_for_update()
             )
-
-        await session.commit()
-        await session.refresh(pr)
-        return pr
-
-
-async def reject_payment(request_id: int, admin_id: int, note: str) -> PaymentRequest | None:
-    async with AsyncSessionLocal() as session:
-        stmt = select(PaymentRequest).where(PaymentRequest.id == request_id)
-        pr = (await session.execute(stmt)).scalar_one_or_none()
-        if pr is None or pr.status != "PENDING":
-            return None
-
-        pr.status = "REJECTED"
-        pr.admin_note = note
-        pr.reviewed_by = admin_id
-        pr.reviewed_at = datetime.now(UTC).replace(tzinfo=None)
-        await session.commit()
-        await session.refresh(pr)
-        return pr
-
-
-async def get_all_payments_stats() -> dict:
-    """Get admin dashboard stats."""
-    async with AsyncSessionLocal() as session:
-        total_users = (await session.execute(select(func.count()).select_from(User))).scalar_one()
-
-        pending = (
-            await session.execute(
-                select(func.count())
-                .select_from(PaymentRequest)
-                .where(PaymentRequest.status == "PENDING")
-            )
-        ).scalar_one()
-
-        approved = (
-            await session.execute(
-                select(func.count())
-                .select_from(PaymentRequest)
-                .where(PaymentRequest.status == "APPROVED")
-            )
-        ).scalar_one()
-
-        rejected = (
-            await session.execute(
-                select(func.count())
-                .select_from(PaymentRequest)
-                .where(PaymentRequest.status == "REJECTED")
-            )
-        ).scalar_one()
-
-        total_coins = (
-            await session.execute(
-                select(func.coalesce(func.sum(PaymentRequest.coins), 0)).where(
-                    PaymentRequest.status == "APPROVED"
+        ).scalar_one_or_none()
+        payment.status = "APPROVED"
+        payment.reviewed_by = admin_id
+        payment.reviewed_at = datetime.now(UTC).replace(tzinfo=None)
+        if user is not None:
+            user.coin_balance += payment.coins
+            reason = f"PURCHASE_{payment.coins}"
+            if reason not in TransactionReason.__members__:
+                reason = "PURCHASE"
+            s.add(
+                CoinTransaction(
+                    telegram_id=payment.telegram_id,
+                    amount=payment.coins,
+                    reason=reason,
+                    external_id=f"payment_{payment.id}",
                 )
             )
-        ).scalar_one()
+        await s.commit()
+        return payment
 
-        return {
-            "total_users": total_users,
-            "pending_payments": pending,
-            "approved_payments": approved,
-            "rejected_payments": rejected,
-            "total_coins_issued": int(total_coins),
-        }
+
+async def reject_payment(request_id: int, admin_id: int, reason: str) -> PaymentRequest | None:
+    """Reject with a reason. None if not found; raises AlreadyReviewedError."""
+    async with AsyncSessionLocal() as s:
+        payment = await _lock_pending(s, request_id)
+        if payment is None:
+            return None
+        payment.status = "REJECTED"
+        payment.admin_note = reason[:1000]
+        payment.reviewed_by = admin_id
+        payment.reviewed_at = datetime.now(UTC).replace(tzinfo=None)
+        await s.commit()
+        return payment

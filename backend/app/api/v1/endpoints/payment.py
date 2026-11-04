@@ -1,10 +1,13 @@
 """Manual payment endpoints — submit receipt, admin approve/reject, list."""
 
+import re
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, status
 
 from app.api.v1.deps import CurrentUser, DBSession
+from app.core.app_state import is_admin
 from app.core.constants import (
     COIN_PACKAGE_PRICES,
     COIN_PACKAGE_SIZES,
@@ -21,22 +24,40 @@ from app.schemas.payment import (
     PaymentRequestCreate,
     PaymentRequestPublic,
 )
+from app.services.payment_alerts import schedule_payment_alert
 
 router = APIRouter()
 
-# For MVP, treat any user with telegram_id in this list as admin.
-# Replace with a proper role check later.
-ADMIN_TELEGRAM_IDS: set[int] = {123456}
+# Receipts come from POST /upload/receipt, named "<telegram_id>_<hex>.<ext>".
+RECEIPT_URL_RE = re.compile(r"^/uploads/receipts/(\d+)_[0-9a-f]{12}\.(jpg|jpeg|png|webp|pdf)$")
+RECEIPTS_DIR = Path("uploads/receipts")
 
 
 def _is_admin(telegram_id: int) -> bool:
-    return telegram_id in ADMIN_TELEGRAM_IDS
+    return is_admin(telegram_id)
+
+
+def _validate_receipt(receipt_url: str, telegram_id: int) -> None:
+    """Only the caller's own uploaded receipt is accepted."""
+    match = RECEIPT_URL_RE.match(receipt_url)
+    if (
+        match is None
+        or int(match.group(1)) != telegram_id
+        or not (RECEIPTS_DIR / Path(receipt_url).name).is_file()
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid receipt. Please upload the receipt image again.",
+        )
 
 
 @router.post("", response_model=PaymentRequestPublic, status_code=status.HTTP_201_CREATED)
 async def create_payment_request(
-    payload: PaymentRequestCreate, user: CurrentUser, db: DBSession
+    payload: PaymentRequestCreate,
+    user: CurrentUser,
+    db: DBSession,
 ) -> PaymentRequestPublic:
+    _validate_receipt(payload.receipt_url, user.telegram_id)
     pkg = CoinPackage(payload.package_id)
     amount_som = COIN_PACKAGE_PRICES[pkg]
     coins = COIN_PACKAGE_SIZES[pkg]
@@ -49,6 +70,8 @@ async def create_payment_request(
         coins=coins,
         receipt_url=payload.receipt_url,
     )
+    # Detached: waits for get_db() to commit, then alerts the admins.
+    schedule_payment_alert(pr.id)
     return PaymentRequestPublic.model_validate(pr)
 
 

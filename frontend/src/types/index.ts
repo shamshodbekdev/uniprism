@@ -68,7 +68,10 @@ export type TransactionReason =
   | "FLASH_QUIZ"
   | "FACULTY_CONNECT"
   | "INTERVIEW_EVAL"
-  | "EXTRACURRICULAR";
+  | "EXTRACURRICULAR"
+  | "ADMIN_GRANT"
+  | "ADMIN_DEDUCT"
+  | "PROMO_CODE";
 
 // ---------- Essay ----------
 export interface EssayAuditRequest {
