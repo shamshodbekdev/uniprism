@@ -29,7 +29,7 @@ app/
 ├── schemas/             Pydantic request/response models
 ├── core/                config, security (initData + JWT), rate_limit, redis_lock, logging
 ├── integrations/        gemini/ (client + prompts), openalex/, telegram/
-├── bot/                 main.py, handlers/ (/start, /help, /panel), keyboards/
+├── bot/                 main.py, middlewares, broadcast, handlers/ (start, commands, admin /panel), keyboards/
 ├── data/                Curated datasets (scholarships, QS rankings) + seed/ scripts
 └── workers/             Reserved for background jobs
 ```

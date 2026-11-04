@@ -28,6 +28,9 @@ const REASON_META: Record<string, { label: string; icon: IconName; type: TxType 
   EXTRACURRICULAR: { label: "Extracurricular", icon: "activity", type: "spend" },
   MATCH_ASSESSMENT: { label: "Match Assessment", icon: "match", type: "spend" },
   SCHOLARSHIP_MATCH: { label: "Scholarship Match", icon: "scholarship", type: "spend" },
+  ADMIN_GRANT: { label: "Bonus from UniPrism", icon: "coin", type: "earn" },
+  ADMIN_DEDUCT: { label: "Balance adjustment", icon: "coin", type: "spend" },
+  PROMO_CODE: { label: "Promo code", icon: "coin", type: "earn" },
 };
 
 function getReasonMeta(reason: string) {

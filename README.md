@@ -98,8 +98,16 @@ backed by a single **FastAPI** service. The interface is bilingual (Uzbek / Engl
 ### Telegram Bot
 
 - `/start`: onboarding with a mandatory channel subscription check and referral deep-link binding.
+- `/profile`, `/wallet`, `/invite`, `/live_chat`: shortcuts that open the matching Mini App screen (`/invite` also shows a shareable referral link).
+- `/redeem <CODE>`: redeem a promo code for coins.
 - `/help`: usage guide.
-- `/panel`: admin-only payment review (approve / reject receipts, payment stats).
+- `/panel` (admins only, inline keyboard throughout):
+  - **Statistics**: users (total, new, active today/this week, banned), coins issued and in wallets, payments and revenue, referrals, promo codes, universities.
+  - **Payments**: a pending-receipt queue (photo or PDF) with Approve / Reject. Approving credits coins under a row lock, so a payment can't be credited twice. Rejecting asks for a preset or custom reason. The user is notified either way, and admins get an alert with Approve / Reject buttons the moment a receipt is submitted.
+  - **Users**: search by ID, @username or name; profile card; add/remove coins; ban/unban (enforced in the bot and the API); direct message.
+  - **Broadcast**: send any message to all users after a confirmation step, with an optional "Open UniPrism" button, live progress and a stop button.
+  - **Promo codes**: create (coins, usage limit, random or custom code), deactivate, delete.
+  - **Settings**: maintenance mode (the bot shows a notice and the API returns 503 for everyone except admins) and the bot version.
 
 ---
 
@@ -129,7 +137,7 @@ backed by a single **FastAPI** service. The interface is bilingual (Uzbek / Engl
                                 ▼               ▼
 ┌──────────────────────────────────────┐   ┌───────────────────────┐
 │     TLS reverse proxy (host)         │   │   Bot · aiogram 3     │
-│  /        → frontend  (Nginx, SPA)   │   │ /start /help /panel   │
+│  /        → frontend  (Nginx, SPA)   │   │ /start /redeem /panel │
 │  /api/v1  → api       (FastAPI)      │   └──────────┬────────────┘
 │  /livekit → LiveKit signaling (WSS)  │              │
 └──────┬───────────────┬───────────────┘              │

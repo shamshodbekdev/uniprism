@@ -7,6 +7,7 @@ from app.models.essay import EssayAudit
 from app.models.lead import Lead
 from app.models.payment import PaymentRequest
 from app.models.portfolio import Portfolio
+from app.models.promo import PromoCode, PromoRedemption
 from app.models.quiz import QuizAttempt, QuizQuestion
 from app.models.referral import Referral
 from app.models.sample_essay import SampleEssay
@@ -24,6 +25,8 @@ __all__ = [
     "Lead",
     "PaymentRequest",
     "Portfolio",
+    "PromoCode",
+    "PromoRedemption",
     "QuizAttempt",
     "QuizQuestion",
     "Referral",

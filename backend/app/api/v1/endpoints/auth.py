@@ -2,9 +2,11 @@
 Authentication endpoints — Telegram initData verification.
 """
 
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, BackgroundTasks, Request, status
 
-from app.api.v1.deps import DBSession
+from app.api.v1.deps import DBSession, ensure_not_banned
 from app.core.config import settings
 from app.core.rate_limit import client_key, rate_limit
 from app.core.security import (
@@ -74,6 +76,9 @@ async def telegram_login(
         # inviter. Runs after the response (Bot API call must not slow login).
         if await ReferralService(db).has_pending(telegram_id):
             background_tasks.add_task(complete_pending_referral, telegram_id)
+
+    ensure_not_banned(user)
+    user.last_active_at = datetime.now(UTC)
 
     access_token = create_access_token(subject=telegram_id)
     refresh_token = create_refresh_token(subject=telegram_id)

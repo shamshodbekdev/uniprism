@@ -1,5 +1,1 @@
-"""Telegram bot package."""
-
-from app.bot.main import create_bot, create_dispatcher, run_bot
-
-__all__ = ["create_bot", "create_dispatcher", "run_bot"]
+"""Telegram bot package (aiogram 3). Entry point: `python -m app.bot.main`."""
