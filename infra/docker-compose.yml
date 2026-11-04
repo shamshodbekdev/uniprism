@@ -1,0 +1,122 @@
+# ============================================
+# UniPrism — Local Development Stack
+# ============================================
+# Usage:
+#   cd infra
+#   docker compose up -d --build
+#
+# Services:
+#   - postgres  : main database
+#   - redis     : cache, rate limiting, locks
+#   - backend   : FastAPI + Aiogram
+#   - frontend  : Telegram Mini App (Vite dev server)
+#   - nginx     : reverse proxy (optional)
+# ============================================
+
+name: uniprism
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: uniprism-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-uniprism}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-uniprism_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-uniprism}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-uniprism} -d ${POSTGRES_DB:-uniprism}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - uniprism_net
+
+  redis:
+    image: redis:7-alpine
+    container_name: uniprism-redis
+    restart: unless-stopped
+    command: >
+      redis-server
+      --appendonly yes
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - uniprism_net
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: uniprism-backend
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_HOST: redis
+      APP_ENV: development
+      APP_DEBUG: "true"
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      - ../backend:/app:cached
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: >
+      sh -c "
+        alembic upgrade head &&
+        uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+      "
+    networks:
+      - uniprism_net
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+      target: builder
+    container_name: uniprism-frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_BASE_URL: http://backend:8000
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    volumes:
+      - ../frontend:/app:cached
+      - /app/node_modules
+    command: npm run dev -- --host 0.0.0.0
+    depends_on:
+      - backend
+    networks:
+      - uniprism_net
+
+volumes:
+  postgres_data:
+    name: uniprism_postgres_data
+  redis_data:
+    name: uniprism_redis_data
+
+networks:
+  uniprism_net:
+    name: uniprism_net
+    driver: bridge
