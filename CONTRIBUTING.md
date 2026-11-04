@@ -77,3 +77,7 @@ npm run build
 
 - Never commit secrets, `.env` files, or database dumps (they are git-ignored, and gitleaks will block most leaks).
 - Report vulnerabilities privately to the maintainer rather than in a public issue or PR.
+
+## License
+
+By contributing, you agree that your contributions will be licensed under the [MIT License](LICENSE).
