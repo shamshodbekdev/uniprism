@@ -7,11 +7,12 @@ import { Icon, type IconName } from "@/components/icons";
 import { ScoreRing } from "@/components/ui/ScoreRing";
 import { ScoreBar } from "@/components/ui/ScoreBar";
 import { useUserStore } from "@/store/userStore";
+import { FEATURE_COSTS, spentSuffix } from "@/lib/constants";
 import { useToastStore } from "@/store/toastStore";
 import { matchService } from "@/services/match";
 import type { MatchAssessmentResponse } from "@/types";
 
-const COST = 30;
+const COST = FEATURE_COSTS.MATCH_RATE;
 
 interface Project {
   id: string;
@@ -168,7 +169,7 @@ export default function MatchRate() {
       showToast({
         type: "success",
         title: "Assessment ready!",
-        message: `${res.category} · ${res.overall_score}/100 · −${res.coins_spent} coins`,
+        message: `${res.category} · ${res.overall_score}/100${spentSuffix(res.coins_spent)}`,
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Unknown error";

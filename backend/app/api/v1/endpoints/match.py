@@ -5,13 +5,12 @@ from fastapi import APIRouter, HTTPException, status
 
 from app.api.v1.deps import CurrentUser, DBSession
 from app.core.constants import COST_MATCH_ASSESSMENT
-from app.repositories.transaction import TransactionRepository
-from app.repositories.user import UserRepository
 from app.schemas.match import (
     MatchAssessmentRequest,
     MatchAssessmentResponse,
     MatchDimensions,
 )
+from app.services.billing import charge, ensure_affordable
 from app.services.match_service import (
     DISCLAIMER,
     MatchService,
@@ -34,12 +33,8 @@ async def assess_profile(
     user: CurrentUser,
     db: DBSession,
 ) -> MatchAssessmentResponse:
-    """Evaluate profile strength. Costs 30 coins."""
-    if user.coin_balance < COST_MATCH_ASSESSMENT:
-        raise HTTPException(
-            status_code=status.HTTP_402_PAYMENT_REQUIRED,
-            detail=f"Insufficient coins. Need {COST_MATCH_ASSESSMENT}.",
-        )
+    """Evaluate profile strength. Costs COST_MATCH_ASSESSMENT coins."""
+    ensure_affordable(user, COST_MATCH_ASSESSMENT)
 
     service = MatchService()
     try:
@@ -49,12 +44,10 @@ async def assess_profile(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
         ) from exc
 
-    user_repo = UserRepository(db)
-    tx_repo = TransactionRepository(db)
-    await user_repo.add_coins(user, -COST_MATCH_ASSESSMENT)
-    await tx_repo.create(
-        telegram_id=user.telegram_id,
-        amount=-COST_MATCH_ASSESSMENT,
+    await charge(
+        db,
+        user,
+        COST_MATCH_ASSESSMENT,
         reason="MATCH_RATE",
         external_id=f"match_{payload.target_university[:32]}",
     )

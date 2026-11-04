@@ -39,7 +39,7 @@ HELP_TEXT = (
     "/help — this message\n\n"
     "<b>Coins</b>\n"
     "Earn coins by winning Flash Quiz, inviting friends and redeeming promo codes. "
-    "Spend them on Essay Audit, Match Rate, Faculty Connect and more. "
+    "Only Essay Audit and Match Rate cost coins — everything else is free. "
     "Top up any time in the Wallet.\n\n"
     "Questions? Write to @uniprism_support"
 )

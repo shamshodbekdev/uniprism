@@ -15,7 +15,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: "How do coins work?",
-    a: "Premium AI tools cost coins: Essay Audit is 50 coins, Match Rate 30, Faculty Connect 30, Scholarship Match 20, Activities review 15 and Interview evaluation 10.",
+    a: "Only two tools cost coins: Essay Audit (25 coins) and Match Rate (15 coins). Everything else — Scholarships, Faculty Connect, Sample Essays, Interview Prep and Activities — is free.",
   },
   {
     q: "How can I earn free coins?",

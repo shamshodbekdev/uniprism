@@ -10,8 +10,6 @@ from app.api.v1.deps import CurrentUser, DBSession
 from app.core.constants import COST_SCHOLARSHIP_MATCH
 from app.models.portfolio import Portfolio
 from app.models.university import University
-from app.repositories.transaction import TransactionRepository
-from app.repositories.user import UserRepository
 from app.schemas.scholarship import (
     PortfolioListResponse,
     PortfolioOut,
@@ -20,6 +18,7 @@ from app.schemas.scholarship import (
     UniversityListResponse,
     UniversityOut,
 )
+from app.services.billing import charge, ensure_affordable
 from app.services.scholarship_service import (
     ScholarshipService,
     ScholarshipServiceError,
@@ -42,11 +41,7 @@ async def match_scholarships(
     db: DBSession,
 ) -> ScholarshipMatchResponse:
     """Match student profile to scholarships. Costs 20 coins."""
-    if user.coin_balance < COST_SCHOLARSHIP_MATCH:
-        raise HTTPException(
-            status_code=status.HTTP_402_PAYMENT_REQUIRED,
-            detail=f"Insufficient coins. Need {COST_SCHOLARSHIP_MATCH}.",
-        )
+    ensure_affordable(user, COST_SCHOLARSHIP_MATCH)
 
     service = ScholarshipService()
     try:
@@ -56,12 +51,10 @@ async def match_scholarships(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
         ) from exc
 
-    user_repo = UserRepository(db)
-    tx_repo = TransactionRepository(db)
-    await user_repo.add_coins(user, -COST_SCHOLARSHIP_MATCH)
-    await tx_repo.create(
-        telegram_id=user.telegram_id,
-        amount=-COST_SCHOLARSHIP_MATCH,
+    await charge(
+        db,
+        user,
+        COST_SCHOLARSHIP_MATCH,
         reason="GRANT_LIST",
         external_id=f"scholarship_{payload.level}",
     )
@@ -103,14 +96,18 @@ async def list_universities(
         await db.execute(select(func.count()).select_from(University).where(*filters))
     ).scalar_one()
     rows = (
-        await db.execute(
-            select(University)
-            .where(*filters)
-            .order_by(University.qs_rank.asc().nulls_last(), University.name)
-            .offset((page - 1) * page_size)
-            .limit(page_size)
+        (
+            await db.execute(
+                select(University)
+                .where(*filters)
+                .order_by(University.qs_rank.asc().nulls_last(), University.name)
+                .offset((page - 1) * page_size)
+                .limit(page_size)
+            )
         )
-    ).scalars().all()
+        .scalars()
+        .all()
+    )
 
     return UniversityListResponse(
         universities=[UniversityOut.model_validate(u) for u in rows],
@@ -128,21 +125,21 @@ async def get_university(university_id: int, db: DBSession) -> UniversityOut:
     return UniversityOut.model_validate(uni)
 
 
-@router.get(
-    "/universities/{university_id}/portfolios", response_model=PortfolioListResponse
-)
-async def list_university_portfolios(
-    university_id: int, db: DBSession
-) -> PortfolioListResponse:
+@router.get("/universities/{university_id}/portfolios", response_model=PortfolioListResponse)
+async def list_university_portfolios(university_id: int, db: DBSession) -> PortfolioListResponse:
     if await db.get(University, university_id) is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="University not found")
     rows = (
-        await db.execute(
-            select(Portfolio)
-            .where(Portfolio.university_id == university_id)
-            .order_by(Portfolio.id)
+        (
+            await db.execute(
+                select(Portfolio)
+                .where(Portfolio.university_id == university_id)
+                .order_by(Portfolio.id)
+            )
         )
-    ).scalars().all()
+        .scalars()
+        .all()
+    )
     return PortfolioListResponse(
         portfolios=[PortfolioOut.model_validate(p) for p in rows], total=len(rows)
     )

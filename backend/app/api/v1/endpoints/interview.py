@@ -5,13 +5,11 @@ import tempfile
 from pathlib import Path
 
 import structlog
-from fastapi import APIRouter, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, File, HTTPException, UploadFile
 from pydantic import BaseModel
 
 from app.api.v1.deps import CurrentUser, DBSession
 from app.core.constants import COST_INTERVIEW_EVAL
-from app.repositories.transaction import TransactionRepository
-from app.repositories.user import UserRepository
 from app.schemas.interview import (
     InterviewDimensions,
     InterviewEvaluateRequest,
@@ -19,6 +17,7 @@ from app.schemas.interview import (
     InterviewQuestion,
     InterviewQuestionsResponse,
 )
+from app.services.billing import charge, ensure_affordable
 from app.services.interview_service import InterviewService, InterviewServiceError
 
 logger = structlog.get_logger(__name__)
@@ -75,11 +74,7 @@ async def evaluate_answer(
     user: CurrentUser,
     db: DBSession,
 ) -> InterviewEvaluateResponse:
-    if user.coin_balance < COST_INTERVIEW_EVAL:
-        raise HTTPException(
-            status_code=status.HTTP_402_PAYMENT_REQUIRED,
-            detail=f"Insufficient coins. Need {COST_INTERVIEW_EVAL}.",
-        )
+    ensure_affordable(user, COST_INTERVIEW_EVAL)
 
     service = InterviewService()
     try:
@@ -87,12 +82,10 @@ async def evaluate_answer(
     except InterviewServiceError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-    user_repo = UserRepository(db)
-    tx_repo = TransactionRepository(db)
-    await user_repo.add_coins(user, -COST_INTERVIEW_EVAL)
-    await tx_repo.create(
-        telegram_id=user.telegram_id,
-        amount=-COST_INTERVIEW_EVAL,
+    await charge(
+        db,
+        user,
+        COST_INTERVIEW_EVAL,
         reason="INTERVIEW_EVAL",
         external_id=f"interview_{payload.question_id}",
     )

@@ -7,6 +7,7 @@ No API key required. Docs: https://docs.openalex.org/
 We use it to find professors working in a given field and their latest papers.
 """
 
+import asyncio
 from typing import Any
 
 import httpx
@@ -16,6 +17,9 @@ logger = structlog.get_logger(__name__)
 
 OPENALEX_BASE_URL = "https://api.openalex.org"
 DEFAULT_TIMEOUT = 30.0
+# OpenAlex OR-filters accept at most 50 values per request
+AUTHOR_BATCH_SIZE = 50
+AUTHOR_FIELDS = "id,display_name,works_count,cited_by_count,last_known_institutions,orcid,topics"
 # Polite pool — gives faster responses
 USER_AGENT = "UniPrism/1.0 (mailto:shamshodbekdev@gmail.com)"
 
@@ -86,62 +90,34 @@ class OpenAlexClient:
         data = await self._request("/authors", params=params)
         return data.get("results", [])
 
-    async def find_experts_by_topic(
-        self,
-        topic: str,
-        max_experts: int = 5,
-    ) -> list[dict[str, Any]]:
+    async def get_authors(self, author_ids: list[str]) -> list[dict[str, Any]]:
         """
-        Find experts (professors) working on a topic.
-
-        Strategy:
-        1. Search recent works on the topic.
-        2. Extract unique authors from those works.
-        3. Fetch full author profiles (with institution, stats).
-        4. Filter: must have institution, >20 works, >200 citations.
-        5. Return top-N sorted by citation count.
+        Fetch many author profiles in batched requests (50 per call, run
+        concurrently) instead of one request per author. Failed batches are
+        skipped. IDs are raw OpenAlex IDs ("A1234567890").
         """
-        # Step 1: Find top cited works on topic
-        works = await self.search_works(
-            query=topic,
-            per_page=25,
-            from_year=2022,  # recent only
-        )
+        batches = [
+            author_ids[i : i + AUTHOR_BATCH_SIZE]
+            for i in range(0, len(author_ids), AUTHOR_BATCH_SIZE)
+        ]
 
-        # Step 2: Collect unique author IDs
-        author_ids: set[str] = set()
-        for work in works:
-            for authorship in work.get("authorships", []):
-                author = authorship.get("author", {})
-                author_id = author.get("id") or ""
-                if author_id:
-                    # Extract raw ID (e.g. "A1234567890")
-                    raw_id = author_id.rsplit("/", 1)[-1]
-                    author_ids.add(raw_id)
+        async def fetch(batch: list[str]) -> list[dict[str, Any]]:
+            params = {
+                "filter": "openalex:" + "|".join(batch),
+                "per-page": AUTHOR_BATCH_SIZE,
+                "select": AUTHOR_FIELDS,
+            }
+            data = await self._request("/authors", params=params)
+            return data.get("results", [])
 
-        # Step 3: Fetch each author and filter
-        experts: list[dict[str, Any]] = []
-        for author_id in list(author_ids)[:30]:  # limit API calls
-            try:
-                author = await self.get_author(author_id)
-            except OpenAlexError:
+        results = await asyncio.gather(*(fetch(b) for b in batches), return_exceptions=True)
+        authors: list[dict[str, Any]] = []
+        for result in results:
+            if isinstance(result, BaseException):
+                logger.warning("openalex_author_batch_failed", error=str(result))
                 continue
-
-            insts = author.get("last_known_institutions") or []
-            if not insts:
-                continue
-            if author.get("works_count", 0) < 20:
-                continue
-            if author.get("cited_by_count", 0) < 200:
-                continue
-
-            experts.append(author)
-            if len(experts) >= max_experts * 2:
-                break
-
-        # Step 4: Sort by citations, return top-N
-        experts.sort(key=lambda a: a.get("cited_by_count", 0), reverse=True)
-        return experts[:max_experts]
+            authors.extend(result)
+        return authors
 
     async def get_author(self, author_id: str) -> dict[str, Any]:
         """Get detailed author info by OpenAlex ID or ORCID."""

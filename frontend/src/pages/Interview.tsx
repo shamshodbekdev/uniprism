@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/icons";
 import { ScoreRing } from "@/components/ui/ScoreRing";
 import { ScoreBar } from "@/components/ui/ScoreBar";
-import { useUserStore } from "@/store/userStore";
 import { useToastStore } from "@/store/toastStore";
 
 type Stage = "setup" | "interview" | "evaluating" | "result";
@@ -23,7 +22,6 @@ interface InterviewResult {
 }
 
 export default function Interview() {
-  const updateBalance = useUserStore((s) => s.updateBalance);
   const showToast = useToastStore((s) => s.show);
 
   const [stage, setStage] = useState<Stage>("setup");
@@ -70,13 +68,12 @@ export default function Interview() {
       });
       const data = await res.json();
       setResult(data);
-      updateBalance(-10);
       setStage("result");
     } catch {
       showToast({ type: "error", title: "Error", message: "Evaluation failed." });
       setStage("setup");
     }
-  }, [questions, answers, updateBalance, showToast]);
+  }, [questions, answers, showToast]);
 
   const nextQuestion = useCallback(() => {
     if (currentQIndex < questions.length - 1) {
@@ -170,7 +167,7 @@ export default function Interview() {
           <label className="text-sm font-medium text-content-primary mt-3 block">Intended Major</label>
           <input value={major} onChange={(e) => setMajor(e.target.value)} className="input-base mt-1" />
         </Card>
-        <Button fullWidth onClick={startInterview}>Start Interview (10 coins)</Button>
+        <Button fullWidth onClick={startInterview}>Start Interview · Free</Button>
       </div>
     );
   }
