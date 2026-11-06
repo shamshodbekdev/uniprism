@@ -1,40 +1,7 @@
-# Auto-detect text files and normalize line endings
-* text=auto eol=lf
-
-# Explicitly declare text files
-*.py     text eol=lf
-*.ts     text eol=lf
-*.tsx    text eol=lf
-*.js     text eol=lf
-*.jsx    text eol=lf
-*.json   text eol=lf
-*.md     text eol=lf
-*.yml    text eol=lf
-*.yaml   text eol=lf
-*.toml   text eol=lf
-*.sql    text eol=lf
-*.sh     text eol=lf
-*.env    text eol=lf
-
-# Windows scripts
-*.bat    text eol=crlf
-*.cmd    text eol=crlf
-*.ps1    text eol=crlf
-
-# Binary files
-*.png    binary
-*.jpg    binary
-*.jpeg   binary
-*.gif    binary
-*.ico    binary
-*.pdf    binary
-*.woff   binary
-*.woff2  binary
-*.ttf    binary
-*.eot    binary
-
-# Linguist — mark as vendored/generated
-package-lock.json  linguist-generated=true
-pnpm-lock.yaml     linguist-generated=true
-poetry.lock        linguist-generated=true
-alembic/versions/* linguist-generated=true
+﻿* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.py text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.json text eol=lf
