@@ -111,3 +111,6 @@ backups/
 
 # Editor / manual backups
 *.bak
+
+# LiveKit server config (contains API secret)
+livekit.yaml

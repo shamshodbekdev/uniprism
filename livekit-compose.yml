@@ -1,10 +1,16 @@
 services:
   livekit:
     image: livekit/livekit-server:latest
-    # --node-ip: advertise the PUBLIC IP in ICE candidates (otherwise LiveKit
+    # Production mode (no --dev): API key/secret, ports and node IP come from
+    # ./livekit.yaml, which is gitignored because it holds the API secret.
+    # Copy livekit.example.yaml -> livekit.yaml and fill in a strong key pair;
+    # the same pair goes into backend/.env (LIVEKIT_API_KEY / LIVEKIT_API_SECRET).
+    # rtc.node_ip advertises the PUBLIC IP in ICE candidates (otherwise LiveKit
     # advertises the Docker-internal 172.x IP and remote clients get no media).
     # Signaling (7880) is exposed to browsers via LiteSpeed TLS -> nginx:8002 -> /livekit/
-    command: --dev --bind 0.0.0.0 --node-ip 66.151.43.183
+    command: --config /etc/livekit.yaml
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
     ports:
       - "7880:7880"
       - "7881:7881"
