@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   LiveKitRoom,
@@ -29,23 +30,26 @@ import {
 } from "livekit-client";
 
 import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Modal";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { Icon } from "@/components/icons";
 import { Avatar, PostCallModal } from "@/components/social/PostCallModal";
-import api from "@/services/api";
-import { telegramIdFromIdentity } from "@/services/social";
-import type { CallPartner } from "@/types/social";
+import { socialService, telegramIdFromIdentity } from "@/services/social";
+import {
+  STUDY_ROOM_CAPACITY,
+  STUDY_ROOM_ID_RE,
+  studyRoomService,
+  type JoinMode,
+  type StudyInvite,
+  type StudySession,
+} from "@/services/studyRooms";
+import { usePolling } from "@/hooks/usePolling";
+import { useToastStore } from "@/store/toastStore";
+import type { CallPartner, Friend } from "@/types/social";
 
 /* ------------------------------------------------------------------ */
 /* Types & helpers                                                     */
 /* ------------------------------------------------------------------ */
-
-interface LiveKitSession {
-  token: string;
-  url: string;
-  room: string;
-  identity: string;
-  name: string;
-}
 
 type Stage = "idle" | "preparing" | "connected";
 
@@ -169,15 +173,23 @@ async function acquireLocalMedia(): Promise<LocalMedia> {
   return { tracks: [], warning };
 }
 
+
 /* ------------------------------------------------------------------ */
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 
+const INVITE_POLL_MS = 8_000;
+
 export default function LiveChat() {
+  const [params, setParams] = useSearchParams();
+  const linkRoom = params.get("room");
+  const invitedRoom = linkRoom && STUDY_ROOM_ID_RE.test(linkRoom) ? linkRoom : null;
+
   const [stage, setStage] = useState<Stage>("idle");
-  const [session, setSession] = useState<LiveKitSession | null>(null);
+  const [session, setSession] = useState<StudySession | null>(null);
   const [media, setMedia] = useState<LocalMedia>({ tracks: [], warning: null });
   const [error, setError] = useState<string | null>(null);
+  const [invites, setInvites] = useState<StudyInvite[]>([]);
   const cancelledRef = useRef(false);
   const mediaRef = useRef<LocalMedia>(media);
   mediaRef.current = media;
@@ -197,7 +209,16 @@ export default function LiveChat() {
   // Release camera/mic if the page is closed mid-call.
   useEffect(() => stopLocalTracks, [stopLocalTracks]);
 
-  const start = async () => {
+  const loadInvites = useCallback(async () => {
+    try {
+      setInvites(await studyRoomService.listInvites());
+    } catch {
+      /* keep the last list */
+    }
+  }, []);
+  usePolling(loadInvites, INVITE_POLL_MS, stage === "idle");
+
+  const start = async (mode: JoinMode) => {
     cancelledRef.current = false;
     partnersRef.current = new Map();
     setRatingQueue([]);
@@ -207,7 +228,7 @@ export default function LiveChat() {
     try {
       // Must run first, directly from the tap (user-gesture requirement).
       acquired = await acquireLocalMedia();
-      const { data } = await api.get<LiveKitSession>("/live-chat/token");
+      const data = await studyRoomService.getToken(mode);
       if (cancelledRef.current) {
         acquired.tracks.forEach((t) => t.stop());
         return;
@@ -215,13 +236,27 @@ export default function LiveChat() {
       setMedia(acquired);
       setSession(data);
       setStage("connected");
+      if (invitedRoom) setParams({}, { replace: true });
     } catch (err) {
       acquired.tracks.forEach((t) => t.stop());
       if (cancelledRef.current) return;
-      console.error("[LiveChat] token request failed:", err);
-      setError("Could not start video chat. Please close and reopen the app, then try again.");
+      const status = (err as { status?: number }).status;
+      console.error("[StudyTogether] token request failed:", err);
+      setError(
+        status === 404 || status === 409 || status === 429
+          ? (err as Error).message
+          : "Could not start the study room. Please close and reopen the app, then try again.",
+      );
+      if (status === 404 && invitedRoom) setParams({}, { replace: true });
       setStage("idle");
+      void loadInvites();
     }
+  };
+
+  const dismiss = async (roomId: string) => {
+    setInvites((list) => list.filter((i) => i.room_id !== roomId));
+    if (roomId === invitedRoom) setParams({}, { replace: true });
+    await studyRoomService.dismissInvite(roomId).catch(() => {});
   };
 
   const cancel = () => {
@@ -238,8 +273,7 @@ export default function LiveChat() {
       setStage("idle");
       if (reason) setError(reason);
 
-      // Call is over (End Chat, partner/server disconnect, network loss):
-      // ask the user to rate whoever they talked to.
+      // Session is over: ask the user to rate whoever they studied with.
       const met = [...partnersRef.current.values()];
       partnersRef.current = new Map();
       if (met.length > 0) setRatingQueue(met);
@@ -251,8 +285,8 @@ export default function LiveChat() {
     (reason?: DisconnectReason) => {
       if (reason === DisconnectReason.CLIENT_INITIATED || reason === undefined) leave();
       else if (reason === DisconnectReason.DUPLICATE_IDENTITY) leave("You joined from another device or tab.");
-      else if (reason === DisconnectReason.ROOM_DELETED) leave("The chat room was closed.");
-      else leave(`Connection to the video server was lost (${DisconnectReason[reason] ?? reason}). Tap Start to reconnect.`);
+      else if (reason === DisconnectReason.ROOM_DELETED) leave("The study room was closed.");
+      else leave(`Connection to the video server was lost (${DisconnectReason[reason] ?? reason}). Tap Join to reconnect.`);
     },
     [leave],
   );
@@ -260,7 +294,9 @@ export default function LiveChat() {
   const handleError = useCallback(
     (e: Error) => {
       console.error("[LiveKit]", e);
-      leave(`Could not connect to the video server: ${e.message}`);
+      // LiveKit's own max_participants check (two people took the last seat at once).
+      if (/full|max/i.test(e.message)) leave(`Room is full (${STUDY_ROOM_CAPACITY}/${STUDY_ROOM_CAPACITY}).`);
+      else leave(`Could not connect to the video server: ${e.message}`);
     },
     [leave],
   );
@@ -270,9 +306,6 @@ export default function LiveChat() {
   }, []);
 
   const handleEnd = useCallback(() => leave(), [leave]);
-  // The other side pressed End Chat (or dropped): end here too so BOTH users
-  // get the rating modal instead of one of them sitting in an empty room.
-  const handlePartnerLeft = useCallback(() => leave(), [leave]);
 
   if (stage === "connected" && session) {
     return (
@@ -288,16 +321,9 @@ export default function LiveChat() {
         onDisconnected={handleDisconnected}
         onError={handleError}
         onMediaDeviceFailure={handleMediaFailure}
-        className="flex h-screen flex-col bg-surface-primary"
+        className="-mx-4 -mt-4 flex h-[calc(100%+1rem)] min-h-0 flex-col bg-surface-primary"
       >
-        <ConnectedRoom
-          session={session}
-          media={media}
-          onEnd={handleEnd}
-          onFail={leave}
-          onPartnerSeen={trackPartner}
-          onPartnerLeft={handlePartnerLeft}
-        />
+        <ConnectedRoom session={session} media={media} onEnd={handleEnd} onFail={leave} onPartnerSeen={trackPartner} />
         <RoomAudioRenderer />
       </LiveKitRoom>
     );
@@ -325,26 +351,115 @@ export default function LiveChat() {
     );
   }
 
+  // An invite link (bot button) for a room that isn't in the polled list yet.
+  const linkInvite: StudyInvite | null =
+    invitedRoom && !invites.some((i) => i.room_id === invitedRoom)
+      ? { room_id: invitedRoom, from_id: 0, from_name: "", from_photo_url: null, ts: 0, participants: 0, max_participants: STUDY_ROOM_CAPACITY }
+      : null;
+  const shownInvites = linkInvite ? [linkInvite, ...invites] : invites;
+
   return (
-    <div className="flex h-[calc(100vh-8.5rem)] flex-col items-center justify-center bg-surface-primary px-4">
-      <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-[2rem] border border-border bg-surface-elevated shadow-2xl">
-        <Icon name="chat" size={48} strokeWidth={1.5} className="text-accent" />
+    <div className="flex min-h-[calc(100vh-8.5rem)] flex-col items-center justify-center bg-surface-primary px-4 py-6">
+      <div className="mb-5 flex h-24 w-24 items-center justify-center rounded-[2rem] border border-gold/40 bg-surface-elevated shadow-accent-lg">
+        <Icon name="users" size={46} strokeWidth={1.5} className="text-accent" />
       </div>
-      <h1 className="text-3xl font-extrabold text-content-primary">Live Video Chat</h1>
+      <h1 className="text-3xl font-extrabold text-content-primary">Study Together</h1>
       <p className="mt-2 max-w-xs text-center text-sm text-content-muted">
-        Connect with a random student. Real-time video, audio, and text.
+        Study on video with 2–{STUDY_ROOM_CAPACITY} students. Start a room and invite friends, or join an open one.
       </p>
+
+      {shownInvites.length > 0 && (
+        <div className="mt-6 w-full max-w-xs space-y-2" aria-label="Study room invites">
+          {shownInvites.map((inv) => (
+            <InviteCard
+              key={inv.room_id}
+              invite={inv}
+              onJoin={() => start({ roomId: inv.room_id })}
+              onDismiss={() => dismiss(inv.room_id)}
+            />
+          ))}
+        </div>
+      )}
+
       {error && (
         <div className="mt-6 max-w-xs rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-center text-xs text-danger">
           {error}
         </div>
       )}
-      <Button fullWidth onClick={start} className="mt-8 h-14 max-w-xs rounded-2xl bg-accent text-base font-semibold">
-        Start Video Chat
-      </Button>
+
+      <div className="mt-8 flex w-full max-w-xs flex-col gap-2">
+        <Button
+          fullWidth
+          onClick={() => start({ newRoom: true })}
+          leftIcon={<Icon name="plus" size={18} strokeWidth={2.25} />}
+          className="h-14 rounded-2xl text-base"
+        >
+          Start a Study Room
+        </Button>
+        <Button
+          fullWidth
+          variant="secondary"
+          onClick={() => start({ quickMatch: true })}
+          leftIcon={<Icon name="globe" size={18} />}
+          className="h-12 rounded-2xl"
+        >
+          Join an Open Room
+        </Button>
+      </div>
+      <p className="mt-3 max-w-xs text-center text-[11px] text-content-faint">
+        New rooms are private — only friends you invite can join. Open rooms match you with other students.
+      </p>
 
       <PostCallModal partners={ratingQueue} onClose={closeRating} />
     </div>
+  );
+}
+
+function InviteCard({
+  invite,
+  onJoin,
+  onDismiss,
+}: {
+  invite: StudyInvite;
+  onJoin: () => void;
+  onDismiss: () => void;
+}) {
+  const fromLink = invite.from_id === 0;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft/40 p-3"
+    >
+      {fromLink ? (
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-white">
+          <Icon name="users" size={18} />
+        </span>
+      ) : (
+        <Avatar name={invite.from_name} photoUrl={invite.from_photo_url} size="sm" />
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold text-content-primary">
+          {fromLink ? "You're invited to a Study Room" : `${invite.from_name} invited you`}
+        </p>
+        {!fromLink && (
+          <p className="text-[11px] text-content-muted">
+            {invite.participants}/{invite.max_participants} studying now
+          </p>
+        )}
+      </div>
+      <Button size="sm" onClick={onJoin} className="shrink-0">
+        Join
+      </Button>
+      <button
+        type="button"
+        onClick={onDismiss}
+        aria-label="Dismiss invite"
+        className="shrink-0 rounded-lg p-1 text-content-faint hover:text-content-primary"
+      >
+        <Icon name="close" size={16} />
+      </button>
+    </motion.div>
   );
 }
 
@@ -352,25 +467,37 @@ export default function LiveChat() {
 /* In-room UI (must be rendered inside <LiveKitRoom>)                  */
 /* ------------------------------------------------------------------ */
 
+interface SystemNote {
+  id: string;
+  text: string;
+  timestamp: number;
+}
+
+function gridClass(count: number): string {
+  if (count <= 1) return "grid-cols-1 grid-rows-1";
+  if (count === 2) return "grid-cols-1 grid-rows-2";
+  if (count <= 4) return "grid-cols-2 grid-rows-2";
+  return "grid-cols-3 auto-rows-fr";
+}
+
 function ConnectedRoom({
   session,
   media,
   onEnd,
   onFail,
   onPartnerSeen,
-  onPartnerLeft,
 }: {
-  session: LiveKitSession;
+  session: StudySession;
   media: LocalMedia;
   onEnd: () => void;
   onFail: (reason: string) => void;
   onPartnerSeen: (partner: CallPartner) => void;
-  /** Fired when the last real partner leaves the room after a call happened. */
-  onPartnerLeft: () => void;
 }) {
   const room = useRoomContext();
   const connectionState = useConnectionState();
   const publishedRef = useRef(false);
+  const showToast = useToastStore((s) => s.show);
+  const capacity = session.max_participants || STUDY_ROOM_CAPACITY;
 
   // Publish the tracks captured during the user's tap (no second getUserMedia).
   useEffect(() => {
@@ -399,7 +526,7 @@ function ConnectedRoom({
 
   const remoteParticipants = useRemoteParticipants();
 
-  // Remember every partner (by Telegram ID) so we can offer rating after the call.
+  // Remember every partner (by Telegram ID) so we can offer rating after the session.
   const myTelegramId = telegramIdFromIdentity(session.identity);
   useEffect(() => {
     for (const p of remoteParticipants) {
@@ -410,44 +537,64 @@ function ConnectedRoom({
     }
   }, [remoteParticipants, myTelegramId, onPartnerSeen]);
 
-  // A partner disconnecting (End Chat, closed app, lost network) ends the call
-  // on this side as well, once nobody else is left to talk to. LiveKit removes
-  // the participant from room.remoteParticipants before emitting the event.
+  // "Bekzod joined the room" / "… left the room" — LiveKit delivers these
+  // participant events to everyone in the room over its signaling socket.
+  const [notes, setNotes] = useState<SystemNote[]>([]);
   useEffect(() => {
-    const isPartner = (p: RemoteParticipant) => {
-      const id = telegramIdFromIdentity(p.identity);
-      return id !== null && id !== myTelegramId;
+    const note = (p: Participant, verb: "joined" | "left") => {
+      const name = p.name || "A student";
+      const text = `${name} ${verb} the room`;
+      setNotes((list) => [...list, { id: `${p.identity}-${verb}-${Date.now()}`, text, timestamp: Date.now() }]);
+      showToast({ type: verb === "joined" ? "success" : "info", title: text, duration: 2500 });
     };
-    const onParticipantLeft = (left: RemoteParticipant) => {
-      if (!isPartner(left)) return; // e.g. our own second device
-      const stillHere = [...room.remoteParticipants.values()].some((p) => p.identity !== left.identity && isPartner(p));
-      if (!stillHere) onPartnerLeft();
-    };
-    room.on(RoomEvent.ParticipantDisconnected, onParticipantLeft);
+    const onJoin = (p: RemoteParticipant) => note(p, "joined");
+    const onLeft = (p: RemoteParticipant) => note(p, "left");
+    room.on(RoomEvent.ParticipantConnected, onJoin);
+    room.on(RoomEvent.ParticipantDisconnected, onLeft);
     return () => {
-      room.off(RoomEvent.ParticipantDisconnected, onParticipantLeft);
+      room.off(RoomEvent.ParticipantConnected, onJoin);
+      room.off(RoomEvent.ParticipantDisconnected, onLeft);
     };
-  }, [room, myTelegramId, onPartnerLeft]);
+  }, [room, showToast]);
+
   const { localParticipant, isMicrophoneEnabled, isCameraEnabled } = useLocalParticipant();
   const { chatMessages, send, isSending } = useChat();
 
   const cameraTracks = useTracks([{ source: Track.Source.Camera, withPlaceholder: true }], {
     onlySubscribed: false,
   });
-  const localTrack = cameraTracks.find((t) => t.participant.isLocal);
-  const remoteTracks = cameraTracks.filter((t) => !t.participant.isLocal);
+  // You first, then everyone else in join order.
+  const tiles = [...cameraTracks].sort((a, b) => Number(b.participant.isLocal) - Number(a.participant.isLocal));
 
   const [input, setInput] = useState("");
   const [deviceError, setDeviceError] = useState<string | null>(media.warning);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const chatBoxRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const feed = useMemo(
+    () =>
+      [
+        ...chatMessages.map((m) => ({ kind: "chat" as const, id: m.id, timestamp: m.timestamp, msg: m })),
+        ...notes.map((n) => ({ kind: "note" as const, id: n.id, timestamp: n.timestamp, text: n.text })),
+      ].sort((a, b) => a.timestamp - b.timestamp),
+    [chatMessages, notes],
+  );
+
+  // Scroll only the chat box — scrollIntoView would also scroll the page and
+  // push the room header (counter / Invite / Leave) out of view.
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [chatMessages.length]);
+    const box = chatBoxRef.current;
+    if (box) box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
+  }, [feed.length]);
 
   const isLive = connectionState === ConnectionState.Connected;
-  const onlineCount = remoteParticipants.length + 1;
+  const participantCount = remoteParticipants.length + 1;
+  const isFull = participantCount >= capacity;
+  const inRoomIds = useMemo(
+    () => new Set(remoteParticipants.map((p) => telegramIdFromIdentity(p.identity)).filter((id): id is number => id !== null)),
+    [remoteParticipants],
+  );
 
   const toggleMic = async () => {
     try {
@@ -483,70 +630,72 @@ function ConnectedRoom({
   return (
     <>
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-border bg-surface-elevated px-4 py-3">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-2 border-b border-border bg-surface-elevated px-4 py-3">
+        <div className="flex min-w-0 items-center gap-2">
           <span
-            className={`h-2 w-2 rounded-full ${
-              isLive && remoteParticipants.length > 0
-                ? "animate-pulse bg-success"
-                : isLive
-                  ? "bg-warning"
-                  : "bg-danger"
+            className={`h-2 w-2 shrink-0 rounded-full ${
+              isLive && remoteParticipants.length > 0 ? "animate-pulse bg-success" : isLive ? "bg-warning" : "bg-danger"
             }`}
           />
-          <p className="text-sm font-bold">Live Video Chat</p>
-          <span className="text-xs text-content-muted">{onlineCount} online</span>
-        </div>
-        <button onClick={onEnd} className="text-xs font-semibold text-danger">
-          End Chat
-        </button>
-      </div>
-
-      {/* Video area */}
-      <div className="relative flex-1 overflow-hidden bg-black">
-        {remoteTracks.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center gap-3 text-white/80">
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-              className="relative h-12 w-12"
-            >
-              <div className="absolute inset-0 rounded-full border-4 border-white/20" />
-              <div className="absolute inset-0 rounded-full border-t-4 border-accent" />
-            </motion.div>
-            <p className="text-sm">
-              {connectionState === ConnectionState.Connected
-                ? "Waiting for a partner to join..."
-                : connectionState === ConnectionState.Reconnecting
-                  ? "Reconnecting..."
-                  : "Connecting..."}
-            </p>
-          </div>
-        ) : (
-          <div
-            className={`grid h-full w-full gap-1 ${
-              remoteTracks.length === 1 ? "grid-cols-1" : remoteTracks.length <= 4 ? "grid-cols-2" : "grid-cols-3"
+          <p className="truncate text-sm font-bold text-content-primary">Study Room</p>
+          <span
+            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+              isFull ? "bg-gold-soft text-gold" : "bg-surface-subtle text-content-muted"
             }`}
+            aria-label={`${participantCount} of ${capacity} participants`}
           >
-            {remoteTracks.map((t) => (
-              <RemoteTile key={`${t.participant.identity}-${t.source}`} trackRef={t} />
-            ))}
-          </div>
-        )}
-
-        {/* Local preview (picture-in-picture) */}
-        <div className="absolute bottom-4 right-4 h-40 w-28 overflow-hidden rounded-xl border-2 border-accent bg-black shadow-lg">
-          {localTrack && isTrackReference(localTrack) && isCameraEnabled ? (
-            <VideoTrack trackRef={localTrack} className="h-full w-full -scale-x-100 object-cover" />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/80">
-              <Icon name="video-off" size={24} className="text-white" />
-            </div>
-          )}
-          <span className="absolute bottom-1 left-1 max-w-[90%] truncate rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-white">
-            {session.name} (you)
+            {participantCount}/{capacity}
           </span>
         </div>
+        <div className="flex shrink-0 items-center gap-3">
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => setInviteOpen(true)}
+            disabled={isFull || !isLive}
+            leftIcon={<Icon name="user-plus" size={14} />}
+            title={isFull ? `Room is full (${capacity}/${capacity})` : undefined}
+          >
+            {isFull ? `Room is full (${capacity}/${capacity})` : "Invite Friends"}
+          </Button>
+          <button onClick={onEnd} className="text-xs font-semibold text-danger">
+            Leave
+          </button>
+        </div>
+      </div>
+
+      {/* Video grid: 1 → full, 2 → stacked, 3-4 → 2×2 */}
+      <div className="relative min-h-0 flex-1 overflow-hidden bg-black">
+        <div className={`grid h-full w-full gap-1 ${gridClass(tiles.length)}`}>
+          {tiles.map((t) => (
+            <ParticipantTile
+              key={`${t.participant.identity}-${t.source}`}
+              trackRef={t}
+              isLocal={t.participant.isLocal}
+              localCameraOn={isCameraEnabled}
+              localName={session.name}
+            />
+          ))}
+        </div>
+
+        {tiles.length <= 1 && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-12 flex justify-center px-4">
+            <div className="pointer-events-auto flex items-center gap-2 rounded-2xl bg-black/70 px-4 py-2.5 text-xs text-white backdrop-blur">
+              {connectionState === ConnectionState.Connected ? (
+                <>
+                  <span>Waiting for others to join…</span>
+                  <button type="button" onClick={() => setInviteOpen(true)} className="font-semibold text-gold">
+                    Invite Friends
+                  </button>
+                </>
+              ) : connectionState === ConnectionState.Reconnecting ? (
+                "Reconnecting..."
+              ) : (
+                "Connecting..."
+              )}
+            </div>
+          </div>
+        )}
 
         {deviceError && (
           <button
@@ -574,26 +723,33 @@ function ConnectedRoom({
         >
           <Icon name={isCameraEnabled ? "video" : "video-off"} size={20} />
         </button>
-        <button onClick={onEnd} aria-label="End chat" className="rounded-full bg-danger p-3 text-white">
+        <button onClick={onEnd} aria-label="Leave room" className="rounded-full bg-danger p-3 text-white">
           <Icon name="phone-off" size={20} />
         </button>
       </div>
 
-      {/* Chat messages */}
-      <div className="h-48 overflow-y-auto border-t border-border bg-surface-elevated p-3">
-        {chatMessages.length === 0 && (
+      {/* Chat + join/leave notes */}
+      <div ref={chatBoxRef} className="h-28 shrink-0 overflow-y-auto border-t border-border bg-surface-elevated p-3" aria-live="polite">
+        {feed.length === 0 && (
           <p className="text-center text-xs text-content-muted">Say hi! Messages are visible to everyone in the room.</p>
         )}
-        {chatMessages.map((msg) => {
+        {feed.map((item) => {
+          if (item.kind === "note") {
+            return (
+              <p key={item.id} className="my-1 text-center text-[11px] italic text-content-faint">
+                {item.text}
+              </p>
+            );
+          }
+          const msg = item.msg;
           const isMe = msg.from?.identity === session.identity;
           const name = isMe ? "You" : msg.from?.name || msg.from?.identity || "Unknown";
           return (
-            <div key={msg.id} className="mb-1 text-xs text-content-primary">
+            <div key={item.id} className="mb-1 text-xs text-content-primary">
               <b className={isMe ? "text-accent" : undefined}>{name}:</b> {msg.message}
             </div>
           );
         })}
-        <div ref={messagesEndRef} />
       </div>
 
       {/* Chat input */}
@@ -612,27 +768,158 @@ function ConnectedRoom({
           <Icon name="send" size={16} />
         </Button>
       </div>
+
+      <InviteFriendsModal
+        isOpen={inviteOpen}
+        onClose={() => setInviteOpen(false)}
+        roomId={session.room}
+        inRoomIds={inRoomIds}
+        isFull={isFull}
+        capacity={capacity}
+      />
     </>
   );
 }
 
-function RemoteTile({ trackRef }: { trackRef: TrackReferenceOrPlaceholder }) {
-  const name = trackRef.participant.name || trackRef.participant.identity;
-  const hasVideo = isTrackReference(trackRef) && !trackRef.publication.isMuted;
+function ParticipantTile({
+  trackRef,
+  isLocal,
+  localCameraOn,
+  localName,
+}: {
+  trackRef: TrackReferenceOrPlaceholder;
+  isLocal: boolean;
+  localCameraOn: boolean;
+  localName: string;
+}) {
+  const name = isLocal ? `${localName} (you)` : trackRef.participant.name || trackRef.participant.identity;
+  const hasVideo =
+    isTrackReference(trackRef) && !trackRef.publication.isMuted && (!isLocal || localCameraOn);
+  const speaking = trackRef.participant.isSpeaking;
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-black">
+    <div
+      className={`relative h-full w-full overflow-hidden bg-neutral-900 ring-inset transition-shadow ${
+        speaking ? "ring-2 ring-gold" : ""
+      }`}
+      data-testid="participant-tile"
+    >
       {hasVideo && isTrackReference(trackRef) ? (
-        <VideoTrack trackRef={trackRef} className="h-full w-full object-cover" />
+        <VideoTrack trackRef={trackRef} className={`h-full w-full object-cover ${isLocal ? "-scale-x-100" : ""}`} />
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-white/80">
           <Avatar name={name} photoUrl={participantPhotoUrl(trackRef.participant)} size="lg" />
           <Icon name="video-off" size={18} />
         </div>
       )}
-      <span className="absolute left-2 top-2 max-w-[80%] truncate rounded bg-black/60 px-2 py-0.5 text-xs text-white">
-        {name}
+      <span className="absolute bottom-2 left-2 flex max-w-[85%] items-center gap-1 truncate rounded-md bg-black/60 px-2 py-0.5 text-xs text-white">
+        {!trackRef.participant.isMicrophoneEnabled && <Icon name="mic-off" size={12} className="shrink-0 text-danger" />}
+        <span className="truncate">{name}</span>
       </span>
     </div>
+  );
+}
+
+type InviteState = "sending" | "sent" | "error";
+
+function InviteFriendsModal({
+  isOpen,
+  onClose,
+  roomId,
+  inRoomIds,
+  isFull,
+  capacity,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  roomId: string;
+  inRoomIds: Set<number>;
+  isFull: boolean;
+  capacity: number;
+}) {
+  const showToast = useToastStore((s) => s.show);
+  const [friends, setFriends] = useState<Friend[] | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [states, setStates] = useState<Record<number, InviteState>>({});
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setLoadError(false);
+    socialService
+      .listFriends()
+      .then(setFriends)
+      .catch(() => setLoadError(true));
+  }, [isOpen]);
+
+  const invite = async (friend: Friend) => {
+    const id = friend.user.telegram_id;
+    setStates((s) => ({ ...s, [id]: "sending" }));
+    try {
+      const res = await studyRoomService.invite(roomId, id);
+      setStates((s) => ({ ...s, [id]: "sent" }));
+      showToast({
+        type: "success",
+        title: res.message,
+        message: res.notified
+          ? `${friend.user.display_name} got a Telegram notification.`
+          : `${friend.user.display_name} will see it next time they open Study Together.`,
+      });
+    } catch (e) {
+      setStates((s) => ({ ...s, [id]: "error" }));
+      showToast({ type: "error", title: "Could not send invite", message: (e as Error).message });
+    }
+  };
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Invite Friends"
+      description={isFull ? `Room is full (${capacity}/${capacity})` : "They'll get a Telegram message with a Join button."}
+      size="sm"
+    >
+      {friends === null && !loadError ? (
+        <div className="space-y-2">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-14 w-full rounded-xl" />
+          ))}
+        </div>
+      ) : loadError ? (
+        <p className="py-6 text-center text-sm text-danger">Could not load your friends.</p>
+      ) : friends && friends.length === 0 ? (
+        <div className="py-6 text-center">
+          <Icon name="users" size={28} className="mx-auto text-content-faint" />
+          <p className="mt-2 text-sm font-semibold text-content-primary">No friends yet</p>
+          <p className="mt-1 text-xs text-content-muted">Add friends by QR code from the Friends page.</p>
+        </div>
+      ) : (
+        <ul className="max-h-[50vh] space-y-2 overflow-y-auto">
+          {friends?.map((f) => {
+            const id = f.user.telegram_id;
+            const here = inRoomIds.has(id);
+            const state = states[id];
+            return (
+              <li key={id} className="flex items-center gap-3 rounded-xl border border-border bg-surface-subtle p-2.5">
+                <Avatar name={f.user.display_name} photoUrl={f.user.photo_url} size="sm" />
+                <p className="min-w-0 flex-1 truncate text-sm font-semibold text-content-primary">{f.user.display_name}</p>
+                {here ? (
+                  <span className="text-xs font-semibold text-success">In room</span>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant={state === "sent" ? "secondary" : "primary"}
+                    isLoading={state === "sending"}
+                    disabled={isFull || state === "sent"}
+                    onClick={() => invite(f)}
+                  >
+                    {state === "sent" ? "Invited" : "Invite"}
+                  </Button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Modal>
   );
 }

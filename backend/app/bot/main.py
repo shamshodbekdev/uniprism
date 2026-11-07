@@ -25,7 +25,7 @@ USER_COMMANDS = [
     BotCommand(command="profile", description="My profile"),
     BotCommand(command="wallet", description="Coins & top-ups"),
     BotCommand(command="invite", description="Invite friends, earn coins"),
-    BotCommand(command="live_chat", description="Live Chat with students"),
+    BotCommand(command="live_chat", description="Study Together on video"),
     BotCommand(command="redeem", description="Redeem a promo code"),
     BotCommand(command="help", description="Help"),
 ]

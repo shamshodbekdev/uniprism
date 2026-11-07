@@ -62,6 +62,24 @@ class FriendRequestOut(BaseModel):
     created_at: datetime
 
 
+class FriendQrOut(BaseModel):
+    """The link encoded in a user's personal "add me" QR code."""
+
+    telegram_id: int
+    # t.me deep link — what the QR encodes; opens the bot from any camera app.
+    url: str
+    # Direct Mini App page (only works inside Telegram).
+    web_url: str
+
+
+class QrFriendResult(BaseModel):
+    """Outcome of adding a friend from a scanned QR code."""
+
+    message: str
+    user: UserCard
+    friendship: FriendshipState
+
+
 class FriendRequestsOut(BaseModel):
     incoming: list[FriendRequestOut]
     outgoing: list[FriendRequestOut]

@@ -4,12 +4,18 @@ User endpoints.
 
 from pathlib import Path
 
-from fastapi import APIRouter, BackgroundTasks, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, status
 
 from app.api.v1.deps import CurrentUser, DBSession
+from app.api.v1.endpoints.social import card as social_card
+from app.core.config import settings
 from app.core.logging import get_logger
 from app.core.rate_limit import rate_limit
+from app.models.social import FriendshipStatus
+from app.repositories.social import SocialRepository, friendship_state
 from app.repositories.user import UserRepository
+from app.schemas.social import FriendQrOut, QrFriendResult
+from app.services.referral_service import friend_link_for
 from app.schemas.user import UserDeleteRequest, UserPublic, UserUpdateMe
 
 router = APIRouter()
@@ -27,6 +33,57 @@ RECEIPTS_DIR = Path("uploads/receipts")
 async def get_me(user: CurrentUser) -> UserPublic:
     """Return the authenticated user's profile."""
     return UserPublic.model_validate(user)
+
+
+@router.get(
+    "/me/qr",
+    response_model=FriendQrOut,
+    summary="Link encoded in the current user's add-friend QR code",
+)
+async def get_my_qr(user: CurrentUser) -> FriendQrOut:
+    base = settings.twa_url.rstrip("/")
+    return FriendQrOut(
+        telegram_id=user.telegram_id,
+        url=friend_link_for(user.telegram_id),
+        web_url=f"{base}/add-friend/{user.telegram_id}",
+    )
+
+
+@router.post(
+    "/add-friend/{telegram_id}",
+    response_model=QrFriendResult,
+    summary="Send a friend request to the owner of a scanned QR code",
+)
+async def add_friend_by_qr(telegram_id: int, user: CurrentUser, db: DBSession) -> QrFriendResult:
+    """
+    Idempotent: scanning the same code twice never creates a second row.
+    If the scanned user had already sent *us* a request, this accepts it
+    (same rule as POST /social/friends).
+    """
+    me = user.telegram_id
+    if telegram_id == me:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "That's your own QR code")
+
+    repo = SocialRepository(db)
+    other = await repo.get_user(telegram_id)
+    if other is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found")
+
+    card = social_card(other)
+    existing = await repo.get_friendship(me, telegram_id)
+    if existing is not None and existing.status == FriendshipStatus.ACCEPTED:
+        return QrFriendResult(message="Already friends", user=card, friendship="friends")
+    if existing is not None and existing.user_id == me:
+        return QrFriendResult(
+            message="Request already sent", user=card, friendship="pending_outgoing"
+        )
+
+    await rate_limit(f"friend:{me}", max_requests=40, window_seconds=3600)
+    f = await repo.request_friend(me, telegram_id)
+    state = friendship_state(me, f)
+    logger.info("friend_request_qr", user=me, other=telegram_id, state=state)
+    message = "You are now friends!" if state == "friends" else "Friend request sent!"
+    return QrFriendResult(message=message, user=card, friendship=state)  # type: ignore[arg-type]
 
 
 @router.patch(

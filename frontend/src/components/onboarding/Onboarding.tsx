@@ -44,9 +44,9 @@ const SLIDES: Slide[] = [
   },
   {
     icon: "chat",
-    title: "Live Chat & AI Assistant",
+    title: "Study Together & AI Assistant",
     description:
-      "Talk to other students or ask our AI any admissions-related question.",
+      "Study on video with up to 3 friends, or ask our AI any admissions-related question.",
     gradient: "bg-success-soft text-success",
   },
 ];

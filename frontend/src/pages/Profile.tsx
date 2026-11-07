@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Card } from "@/components/ui/Card";
 import { Icon, type IconName } from "@/components/icons";
 import { RatingBadge } from "@/components/ui/RatingBadge";
+import { MyQrModal } from "@/components/social/MyQrModal";
 import { useImageFallback } from "@/hooks/useImageFallback";
 import { useUserStore } from "@/store/userStore";
 import { ROUTES } from "@/lib/constants";
@@ -32,6 +33,7 @@ export default function Profile() {
   const setUser = useUserStore((s) => s.setUser);
   const navigate = useNavigate();
   const [unread, setUnread] = useState<UnreadSummary | null>(null);
+  const [qrOpen, setQrOpen] = useState(false);
 
   // Refresh profile (rating changes after other users rate us) + social badges.
   useEffect(() => {
@@ -116,6 +118,21 @@ export default function Profile() {
               </div>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setQrOpen(true)}
+            className="mt-4 flex w-full items-center gap-3 rounded-xl bg-accent-gradient p-3 text-left text-white shadow-accent transition-transform active:scale-[0.99]"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/15">
+              <Icon name="qr-code" size={20} strokeWidth={1.75} />
+            </span>
+            <span className="flex-1">
+              <span className="block text-sm font-semibold">My QR Code</span>
+              <span className="block text-xs text-white/80">Let friends scan it to add you</span>
+            </span>
+            <Icon name="chevron-right" size={18} strokeWidth={2} className="text-white/80" />
+          </button>
 
           <div className="mt-4 grid grid-cols-2 gap-3">
             <div className="rounded-xl border border-border bg-surface-subtle p-3 text-center">
@@ -211,6 +228,8 @@ export default function Profile() {
           ))}
         </div>
       </Card>
+
+      <MyQrModal isOpen={qrOpen} onClose={() => setQrOpen(false)} />
     </div>
   );
 }

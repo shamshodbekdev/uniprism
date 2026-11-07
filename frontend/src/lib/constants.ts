@@ -29,6 +29,7 @@ export const ROUTES = {
   LIVE_CHAT: "/live-chat",
   SETTINGS: "/settings",
   FRIENDS: "/friends",
+  ADD_FRIEND: "/add-friend",
   AI_CHAT: "/ai-chat",
   FACULTY_CONNECT: "/faculty-connect",  // ← YANGI
   SAMPLE_ESSAYS: "/sample-essays",

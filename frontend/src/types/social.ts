@@ -71,9 +71,23 @@ export interface UnreadSummary {
   friend_requests: number;
 }
 
-/** Someone met in a Live Chat call — identity comes from the LiveKit participant. */
+/** Someone met in a Study Together room — identity comes from the LiveKit participant. */
 export interface CallPartner {
   telegramId: number;
   name: string;
   photoUrl?: string | null;
+}
+
+export interface FriendQr {
+  telegram_id: number;
+  /** t.me deep link encoded in the QR — opens from any camera app. */
+  url: string;
+  /** Direct Mini App page (only works inside Telegram). */
+  web_url: string;
+}
+
+export interface QrFriendResult {
+  message: string;
+  user: UserCard;
+  friendship: FriendshipState;
 }

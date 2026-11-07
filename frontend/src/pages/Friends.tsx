@@ -8,7 +8,10 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { RatingBadge } from "@/components/ui/RatingBadge";
 import { Icon, type IconName } from "@/components/icons";
 import { Avatar, PostCallModal } from "@/components/social/PostCallModal";
-import { socialService } from "@/services/social";
+import { MyQrModal } from "@/components/social/MyQrModal";
+import { socialService, telegramIdFromQr } from "@/services/social";
+import { useUserStore } from "@/store/userStore";
+import { telegram } from "@/lib/telegram";
 import { usePolling } from "@/hooks/usePolling";
 import { useToastStore } from "@/store/toastStore";
 import { ROUTES } from "@/lib/constants";
@@ -67,6 +70,9 @@ function FriendsHome({
   const [rateTarget, setRateTarget] = useState<CallPartner[]>([]);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [confirmRemove, setConfirmRemove] = useState<number | null>(null);
+  const [qrOpen, setQrOpen] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const myId = useUserStore((s) => s.user?.telegram_id);
 
   const refresh = useCallback(async () => {
     try {
@@ -112,6 +118,61 @@ function FriendsHome({
     }
   };
 
+  const addScannedFriend = async (targetId: number) => {
+    setScanning(true);
+    try {
+      const res = await socialService.addFriendByQr(targetId);
+      telegram.hapticNotify("success");
+      showToast({
+        type: res.message === "Already friends" ? "info" : "success",
+        title: res.message,
+        message: res.user.display_name,
+      });
+      await refresh();
+      if (res.friendship === "pending_outgoing") setTab("requests");
+    } catch (e) {
+      telegram.hapticNotify("error");
+      const status = (e as { status?: number }).status;
+      showToast({
+        type: "error",
+        title: status === 404 ? "User not found" : "Could not add friend",
+        message: status === 404 ? "This QR code doesn't belong to a UniPrism student." : (e as Error).message,
+      });
+    } finally {
+      setScanning(false);
+    }
+  };
+
+  const startScan = () => {
+    let scanned: number | null = null;
+    let invalid = false;
+    const opened = telegram.scanQr(
+      "Scan a friend's UniPrism QR code",
+      (data) => {
+        const id = telegramIdFromQr(data);
+        if (id === null) invalid = true;
+        else scanned = id;
+        return true;
+      },
+      () => {
+        if (invalid) {
+          showToast({ type: "warning", title: "Not a UniPrism code", message: "Ask your friend to open My QR Code." });
+        } else if (scanned !== null && scanned === myId) {
+          showToast({ type: "info", title: "That's your own code", message: "Share it with a friend instead." });
+        } else if (scanned !== null) {
+          void addScannedFriend(scanned);
+        }
+      },
+    );
+    if (!opened) {
+      showToast({
+        type: "info",
+        title: "Scanner unavailable",
+        message: "Open UniPrism inside the Telegram app to scan QR codes.",
+      });
+    }
+  };
+
   const tabs: { id: Tab; label: string; icon: IconName; badge: number }[] = [
     { id: "friends", label: "Friends", icon: "users", badge: 0 },
     { id: "messages", label: "Messages", icon: "inbox", badge: unreadTotal },
@@ -129,7 +190,7 @@ function FriendsHome({
           <div className="flex-1">
             <h1 className="text-lg font-bold text-content-primary">My Friends</h1>
             <p className="mt-0.5 text-xs text-content-muted">
-              Students you met in Live Chat. Message them anytime.
+              Students you met in Study Together or added by QR. Message them anytime.
             </p>
           </div>
         </div>
@@ -138,7 +199,27 @@ function FriendsHome({
           <Stat label="Unread" value={unreadTotal} className={unreadTotal ? "text-danger" : "text-content-primary"} />
           <Stat label="Requests" value={incomingCount} className={incomingCount ? "text-accent" : "text-content-primary"} />
         </div>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => setQrOpen(true)}
+            leftIcon={<Icon name="qr-code" size={16} className="text-gold" />}
+          >
+            My QR Code
+          </Button>
+          <Button
+            size="sm"
+            onClick={startScan}
+            isLoading={scanning}
+            leftIcon={<Icon name="scan" size={16} strokeWidth={2} />}
+          >
+            Scan QR
+          </Button>
+        </div>
       </Card>
+
+      <MyQrModal isOpen={qrOpen} onClose={() => setQrOpen(false)} />
 
       {/* Tabs */}
       <div role="tablist" className="grid grid-cols-3 gap-1 rounded-2xl border border-border bg-surface-subtle p-1">
@@ -194,10 +275,10 @@ function FriendsHome({
           <EmptyCard
             icon="users"
             title="No friends yet"
-            text='Meet students in Live Chat. When the call ends, tap "Add to Friends".'
+            text="Meet students in Study Together, or scan a classmate's QR code to add them instantly."
             action={
               <Button onClick={() => navigate(ROUTES.LIVE_CHAT)} leftIcon={<Icon name="video" size={16} />}>
-                Start Live Chat
+                Study Together
               </Button>
             }
           />
@@ -312,7 +393,7 @@ function FriendsHome({
           <EmptyCard
             icon="inbox"
             title="No messages yet"
-            text='Open a friend and say hello, or tap "Send Message" after a Live Chat.'
+            text='Open a friend and say hello, or tap "Send Message" after a study session.'
           />
         ) : (
           <Card padding="none" className="divide-y divide-border overflow-hidden">

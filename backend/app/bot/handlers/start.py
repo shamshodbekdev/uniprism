@@ -17,7 +17,11 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message, User as TgUser
 
 from app.bot.callbacks import Nav
-from app.bot.keyboards.main import main_menu_keyboard, subscription_required_keyboard
+from app.bot.keyboards.main import (
+    add_friend_keyboard,
+    main_menu_keyboard,
+    subscription_required_keyboard,
+)
 from app.bot.subscription import is_subscribed
 from app.core.config import settings
 from app.db.session import AsyncSessionLocal
@@ -30,8 +34,10 @@ from app.services.referral_service import (
     ReferralError,
     ReferralService,
     complete_pending_referral,
+    parse_friend_code,
     referral_code_for,
 )
+from app.utils.users import display_name
 
 logger = structlog.get_logger(__name__)
 
@@ -130,6 +136,14 @@ async def cmd_start(message: Message, bot: Bot, command: CommandObject, state: F
         logger.exception("bot_user_register_failed", user_id=tg_user.id, error=str(exc))
 
     payload = (command.args or "").strip()
+
+    friend_id = parse_friend_code(payload)
+    if friend_id is not None:
+        # Scanned an add-friend QR with the phone camera. The Mini App doesn't
+        # require the channel, so send them straight to the add-friend page.
+        await message.answer(**await friend_link_reply(tg_user.id, friend_id))
+        return
+
     ref_code = (
         await bind_referral(tg_user, payload) if payload.startswith(REFERRAL_CODE_PREFIX) else None
     )
@@ -148,6 +162,28 @@ async def cmd_start(message: Message, bot: Bot, command: CommandObject, state: F
     await message.answer(
         welcome_text(tg_user.first_name), reply_markup=main_menu_keyboard(ref_code)
     )
+
+
+async def friend_link_reply(me: int, friend_id: int) -> dict:
+    """Message kwargs for `/start friend_<id>`."""
+    if friend_id == me:
+        return {
+            "text": "🙂 <b>That's your own QR code.</b>\n\nShow it to a friend so they can add you.",
+            "reply_markup": main_menu_keyboard(),
+        }
+    async with AsyncSessionLocal() as db:
+        other = await UserRepository(db).get_by_id(friend_id)
+        name = display_name(other) if other else None
+    if name is None:
+        return {
+            "text": "⚠️ <b>User not found.</b>\n\nThis QR code doesn't belong to a UniPrism student.",
+            "reply_markup": main_menu_keyboard(),
+        }
+    safe = html.escape(name)
+    return {
+        "text": f"🤝 <b>Add {safe} as a friend?</b>\n\nTap the button to send your friend request.",
+        "reply_markup": add_friend_keyboard(f"➕ Add {name}", friend_id),
+    }
 
 
 @router.callback_query(Nav.filter(F.to == "check_sub"))

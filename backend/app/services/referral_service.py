@@ -55,6 +55,24 @@ def referral_link_for(telegram_id: int) -> str:
     return f"https://t.me/{settings.telegram_bot_username}?start={referral_code_for(telegram_id)}"
 
 
+FRIEND_CODE_PREFIX = "friend_"
+_FRIEND_RE = re.compile(r"^friend_(\d{1,20})$")
+
+
+def friend_link_for(telegram_id: int) -> str:
+    """Deep link encoded in a user's add-friend QR code. Works from any camera app."""
+    return f"https://t.me/{settings.telegram_bot_username}?start={FRIEND_CODE_PREFIX}{telegram_id}"
+
+
+def parse_friend_code(raw: str) -> int | None:
+    """telegram_id from a `friend_<id>` /start payload, or None."""
+    match = _FRIEND_RE.match((raw or "").strip())
+    if not match:
+        return None
+    tid = int(match.group(1))
+    return tid if tid > 0 else None
+
+
 def parse_referral_code(raw: str) -> int:
     """Return the inviter's telegram_id encoded in `ref_<id>`."""
     match = _CODE_RE.match((raw or "").strip())

@@ -97,4 +97,6 @@ export type IconName =
   | "file-text"
   | "external-link"
   | "at-sign"
-  | "eraser";
+  | "eraser"
+  | "qr-code"
+  | "scan";

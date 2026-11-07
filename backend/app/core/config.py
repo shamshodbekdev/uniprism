@@ -105,6 +105,8 @@ class Settings(BaseSettings):
     # Public URL the BROWSER connects to (must be wss:// on an https site)
     livekit_public_url: str = "wss://uniprism.hosfer.com/livekit"
     livekit_room: str = "uniprism-live"
+    # Server-side RoomService (create/list rooms). Docker gateway → host:7880.
+    livekit_api_url: str = "http://172.18.0.1:7880"
     livekit_token_ttl_minutes: int = 120
 
     # ---------- Gemini AI ----------

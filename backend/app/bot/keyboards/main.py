@@ -74,6 +74,14 @@ def open_page_keyboard(label: str, path: str) -> InlineKeyboardMarkup:
     )
 
 
+def add_friend_keyboard(label: str, telegram_id: int) -> InlineKeyboardMarkup:
+    """Opens the Mini App's add-friend page for a scanned QR code."""
+    return kb(
+        [btn(label, web=f"/add-friend/{telegram_id}", style="primary")],
+        [btn("🏠 Main menu", cb=Nav(to="menu").pack())],
+    )
+
+
 def invite_keyboard(link: str) -> InlineKeyboardMarkup:
     share = (
         "https://t.me/share/url?url="

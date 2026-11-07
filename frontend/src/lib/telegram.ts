@@ -104,6 +104,37 @@ export const telegram = {
   },
 
   /**
+   * Native QR scanner (Bot API 6.4+). Returns false when it isn't available
+   * (outside Telegram, or an old client).
+   *
+   * `onScan` is called for every code the camera sees; return true from it to
+   * close the scanner, false to keep scanning (e.g. a code that isn't ours).
+   * `onClose` fires once the popup is gone, however it was closed.
+   */
+  scanQr(text: string, onScan: (data: string) => boolean, onClose?: () => void): boolean {
+    if (!this.isAvailable()) return false;
+    if (typeof WebApp.showScanQrPopup !== "function" || !WebApp.isVersionAtLeast("6.4")) {
+      return false;
+    }
+    let closed = false;
+    const handleClosed = () => {
+      if (closed) return;
+      closed = true;
+      WebApp.offEvent("scanQrPopupClosed", handleClosed);
+      onClose?.();
+    };
+    WebApp.onEvent("scanQrPopupClosed", handleClosed);
+    WebApp.showScanQrPopup({ text }, (data) => {
+      const done = onScan(data);
+      // Some clients don't emit scanQrPopupClosed when the callback closes it.
+      if (!done) return;
+      handleClosed();
+      return true;
+    });
+    return true;
+  },
+
+  /**
    * Close the Mini App (no-op outside Telegram).
    */
   close(): void {

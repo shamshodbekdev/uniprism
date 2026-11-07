@@ -97,6 +97,8 @@ import {
   ExternalLinkIcon,
   AtSignIcon,
   EraserIcon,
+  QrCodeIcon,
+  ScanIcon,
 } from "./misc";
 
 interface IconPropsWithName extends IconProps {
@@ -199,6 +201,8 @@ const ICONS: Record<
   "external-link": ExternalLinkIcon,
   "at-sign": AtSignIcon,
   eraser: EraserIcon,
+  "qr-code": QrCodeIcon,
+  scan: ScanIcon,
 };
 
 export function Icon({ name, ...props }: IconPropsWithName) {

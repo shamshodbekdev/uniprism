@@ -39,7 +39,7 @@ logger = structlog.get_logger(__name__)
 router = APIRouter()
 
 
-def _card(user: User) -> UserCard:
+def card(user: User) -> UserCard:
     return UserCard(
         telegram_id=user.telegram_id,
         display_name=display_name(user),
@@ -62,7 +62,7 @@ async def _require_other(repo: SocialRepository, me: User, other_id: int) -> Use
 async def _profile(repo: SocialRepository, me: User, other: User) -> SocialProfile:
     f = await repo.get_friendship(me.telegram_id, other.telegram_id)
     return SocialProfile(
-        **_card(other).model_dump(),
+        **card(other).model_dump(),
         friendship=friendship_state(me.telegram_id, f),  # type: ignore[arg-type]
         my_rating=await repo.get_my_rating(me.telegram_id, other.telegram_id),
     )
@@ -121,7 +121,7 @@ async def list_friends(user: CurrentUser, db: DBSession) -> list[FriendOut]:
             continue
         out.append(
             FriendOut(
-                user=_card(u),
+                user=card(u),
                 since=f.accepted_at or f.created_at,
                 unread_count=unread.get(oid, 0),
             )
@@ -139,12 +139,12 @@ async def list_friend_requests(user: CurrentUser, db: DBSession) -> FriendReques
     )
     return FriendRequestsOut(
         incoming=[
-            FriendRequestOut(user=_card(users[f.user_id]), created_at=f.created_at)
+            FriendRequestOut(user=card(users[f.user_id]), created_at=f.created_at)
             for f in incoming
             if f.user_id in users
         ],
         outgoing=[
-            FriendRequestOut(user=_card(users[f.friend_id]), created_at=f.created_at)
+            FriendRequestOut(user=card(users[f.friend_id]), created_at=f.created_at)
             for f in outgoing
             if f.friend_id in users
         ],
@@ -200,7 +200,7 @@ async def list_conversations(user: CurrentUser, db: DBSession) -> list[Conversat
 
     return [
         ConversationOut(
-            user=_card(users[oid]),
+            user=card(users[oid]),
             is_friend=oid in friends,
             last_message=MessageOut.model_validate(msg),
             unread_count=unread,

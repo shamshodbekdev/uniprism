@@ -392,3 +392,24 @@ export function EraserIcon({ size = 24, strokeWidth = 1.75, ...rest }: IconProps
     </svg>
   );
 }
+
+export function QrCodeIcon({ size = 24, strokeWidth = 1.75, ...rest }: IconProps) {
+  return (
+    <svg {...baseProps} width={size} height={size} strokeWidth={strokeWidth} {...rest}>
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <path d="M6.5 6.5h.01M17.5 6.5h.01M6.5 17.5h.01" />
+      <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" />
+    </svg>
+  );
+}
+
+export function ScanIcon({ size = 24, strokeWidth = 1.75, ...rest }: IconProps) {
+  return (
+    <svg {...baseProps} width={size} height={size} strokeWidth={strokeWidth} {...rest}>
+      <path d="M3 8V6a3 3 0 013-3h2M16 3h2a3 3 0 013 3v2M21 16v2a3 3 0 01-3 3h-2M8 21H6a3 3 0 01-3-3v-2" />
+      <path d="M7 12h10" />
+    </svg>
+  );
+}

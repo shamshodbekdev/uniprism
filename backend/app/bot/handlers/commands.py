@@ -34,7 +34,7 @@ HELP_TEXT = (
     "/profile — your profile\n"
     "/wallet — coins and purchases\n"
     "/invite — invite friends and earn coins\n"
-    "/live_chat — talk to other students live\n"
+    "/live_chat — study together on video (2-4 people)\n"
     "/redeem <code>CODE</code> — redeem a promo code\n"
     "/help — this message\n\n"
     "<b>Coins</b>\n"
@@ -113,8 +113,8 @@ async def cmd_invite(message: Message, bot: Bot) -> None:
 async def cmd_live_chat(message: Message, bot: Bot) -> None:
     if await _gate(message, bot):
         await message.answer(
-            "🎥 <b>Live Chat</b>\n\nMeet other students in real time — video and text.",
-            reply_markup=open_page_keyboard("🎥 Join Live Chat", "/live-chat"),
+            "📚 <b>Study Together</b>\n\nStudy on video with up to 3 other students — invite your friends or join an open room.",
+            reply_markup=open_page_keyboard("🎥 Open Study Together", "/live-chat"),
         )
 
 

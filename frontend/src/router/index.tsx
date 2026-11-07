@@ -1,6 +1,8 @@
 import { Suspense, lazy } from "react";
 import { Route, Routes } from "react-router-dom";
 
+import { useFriendLinkCapture } from "@/hooks/useFriendLinkCapture";
+
 import { AppShell } from "@/components/layout/AppShell";
 import { LoadingScreen } from "@/components/layout/LoadingScreen";
 import { ROUTES } from "@/lib/constants";
@@ -25,11 +27,13 @@ const UniversityDetail = lazy(() => import("@/pages/UniversityDetail"));
 const ProfileView = lazy(() => import("@/pages/ProfileView"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 const Friends = lazy(() => import("@/pages/Friends"));
+const AddFriend = lazy(() => import("@/pages/AddFriend"));
 const AIChat = lazy(() => import("@/pages/AIChat"));
 const FacultyConnect = lazy(() => import("@/pages/FacultyConnect"));
 const Referral = lazy(() => import("@/pages/Referral"));
 
 export function AppRouter() {
+  useFriendLinkCapture();
   return (
     <Suspense fallback={<LoadingScreen />}>
       <Routes>
@@ -44,7 +48,7 @@ export function AppRouter() {
         <Route path={ROUTES.ACTIVITIES} element={<AppShell title="Activities" showBack><Activities /></AppShell>} />
         <Route path={ROUTES.INTERVIEW} element={<AppShell title="Interview Prep" showBack><Interview /></AppShell>} />
         <Route path={ROUTES.DEADLINES} element={<AppShell title="Deadlines" showBack><Deadlines /></AppShell>} />
-        <Route path={ROUTES.LIVE_CHAT} element={<AppShell title="Live Chat" showBack={false}><LiveChat /></AppShell>} />
+        <Route path={ROUTES.LIVE_CHAT} element={<AppShell title="Study Together" showBack={false}><LiveChat /></AppShell>} />
         <Route path={ROUTES.SETTINGS} element={<AppShell title="Settings" showBack><Settings /></AppShell>} />
         <Route path="/sample-essays" element={<SampleEssays />} />
         <Route path="/sample-essays/:id" element={<SampleEssayDetail />} />
@@ -55,6 +59,15 @@ export function AppRouter() {
             <AppShell title="My Friends" showBack>
             <Friends />
           </AppShell>
+          }
+        />
+
+        <Route
+          path={`${ROUTES.ADD_FRIEND}/:telegram_id`}
+          element={
+            <AppShell title="Add Friend" showBack>
+              <AddFriend />
+            </AppShell>
           }
         />
 

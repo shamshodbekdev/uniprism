@@ -45,7 +45,7 @@ api_router.include_router(interview.router, prefix="/interview", tags=["Intervie
 api_router.include_router(dev.router, prefix="/auth", tags=["DEV"])
 api_router.include_router(upload.router, prefix="/upload", tags=["Upload"])
 api_router.include_router(payment.router, prefix="/payment", tags=["Payment"])
-api_router.include_router(live_chat.router, prefix="/live-chat", tags=["Live Chat"])
+api_router.include_router(live_chat.router, prefix="/live-chat", tags=["Study Together"])
 api_router.include_router(social.router, prefix="/social", tags=["Social"])
 api_router.include_router(sample_essays.router)
 api_router.include_router(
