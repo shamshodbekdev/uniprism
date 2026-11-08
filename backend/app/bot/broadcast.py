@@ -22,6 +22,7 @@ from aiogram.types import InlineKeyboardMarkup
 
 from app.bot.keyboards.admin import back_only, broadcast_running
 from app.bot.keyboards.main import btn, kb
+from app.services import user_alerts
 from app.services.admin_service import broadcast_recipients
 
 logger = structlog.get_logger(__name__)
@@ -139,11 +140,18 @@ async def _run(
         recipients = await broadcast_recipients()
         job.total = len(recipients)
         last_edit = 0.0
+        # Users first found blocked by this broadcast get ONE combined "left"
+        # alert at the end instead of one admin message each.
+        newly_blocked: list[tuple[int, str | None]] = []
         for user_id in recipients:
             if job.stopped:
                 break
             result = await _copy(bot, user_id, from_chat_id, message_id, markup)
             setattr(job, result, getattr(job, result) + 1)
+            if result == "blocked":
+                marked = await user_alerts.mark_bot_blocked(user_id, notify=False)
+                if marked:
+                    newly_blocked.append(marked)
             now = time.monotonic()
             if now - last_edit >= PROGRESS_EVERY:
                 last_edit = now
@@ -158,6 +166,7 @@ async def _run(
             await asyncio.sleep(SEND_INTERVAL)
         title = "⏹ <b>Broadcast stopped</b>" if job.stopped else "✅ <b>Broadcast finished</b>"
         await _status(bot, status_chat_id, status_message_id, job.summary(title), back_only())
+        await user_alerts.notify_blocked_batch(newly_blocked)
         logger.info(
             "broadcast_done", sent=job.sent, blocked=job.blocked, failed=job.failed, total=job.total
         )

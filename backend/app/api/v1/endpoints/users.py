@@ -15,8 +15,9 @@ from app.models.social import FriendshipStatus
 from app.repositories.social import SocialRepository, friendship_state
 from app.repositories.user import UserRepository
 from app.schemas.social import FriendQrOut, QrFriendResult
-from app.services.referral_service import friend_link_for
 from app.schemas.user import UserDeleteRequest, UserPublic, UserUpdateMe
+from app.services import user_alerts
+from app.services.referral_service import friend_link_for
 
 router = APIRouter()
 logger = get_logger(__name__)
@@ -129,7 +130,10 @@ async def delete_me(
     await rate_limit(f"user_delete:{user.telegram_id}", max_requests=3, window_seconds=60)
 
     telegram_id = user.telegram_id
+    full_name = user.full_name
     await UserRepository(db).delete_account(telegram_id)
+    # Admin "left" alert, sent only once the deletion has been committed.
+    user_alerts.schedule_account_deleted_alert(telegram_id, full_name)
     # Files are removed after the response, i.e. after get_db() has committed,
     # so a failed commit never leaves an account whose receipts are gone.
     background_tasks.add_task(_remove_user_files, telegram_id)

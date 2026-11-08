@@ -273,11 +273,16 @@ async def register_bot_user(
     username: str | None,
     full_name: str | None,
     language_code: str | None,
-) -> User:
-    """Create the user on first contact with the bot; refresh their username."""
+) -> tuple[User, bool]:
+    """
+    Create the user on first contact with the bot; refresh their username.
+
+    Returns (user, created). Talking to the bot also means it isn't blocked.
+    """
     async with AsyncSessionLocal() as s:
         user = await s.get(User, telegram_id, options=NO_RELATIONS)
         now = datetime.now(UTC)
+        created = user is None
         if user is None:
             user = User(
                 telegram_id=telegram_id,
@@ -295,8 +300,9 @@ async def register_bot_user(
             if username != user.username:
                 user.username = username
             user.last_active_at = now
+            user.bot_blocked_at = None
         await s.commit()
-        return user
+        return user, created
 
 
 async def touch_activity(telegram_id: int) -> None:

@@ -11,7 +11,7 @@ from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.fsm.storage.redis import RedisStorage
 from aiogram.types import BotCommand, BotCommandScopeChat, BotCommandScopeDefault
 
-from app.bot.handlers import admin, commands, start
+from app.bot.handlers import admin, commands, membership, start
 from app.bot.middlewares import AccessMiddleware
 from app.bot.version import BOT_VERSION
 from app.core.config import settings
@@ -59,6 +59,7 @@ def create_dispatcher(storage: BaseStorage | None = None) -> Dispatcher:
     dp.callback_query.outer_middleware(access)
     # Order matters: admin (filtered to ADMIN_IDS, owns FSM steps) → /start →
     # user commands, whose last handlers are the catch-all fallbacks.
+    dp.include_router(membership.router)  # my_chat_member only
     dp.include_router(admin.router)
     dp.include_router(start.router)
     dp.include_router(commands.router)

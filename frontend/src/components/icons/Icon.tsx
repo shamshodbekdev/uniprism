@@ -99,6 +99,8 @@ import {
   EraserIcon,
   QrCodeIcon,
   ScanIcon,
+  MaximizeIcon,
+  MinimizeIcon,
 } from "./misc";
 
 interface IconPropsWithName extends IconProps {
@@ -129,6 +131,8 @@ const ICONS: Record<
   plus: PlusIcon,
   minus: MinusIcon,
   close: CloseIcon,
+  maximize: MaximizeIcon,
+  minimize: MinimizeIcon,
   check: CheckIcon,
   search: SearchIcon,
   filter: FilterIcon,

@@ -17,6 +17,7 @@ from app.core.security import (
 from app.repositories.user import UserRepository
 from app.schemas.auth import TelegramLoginRequest, TelegramLoginResponse
 from app.schemas.user import UserPublic
+from app.services import user_alerts
 from app.services.referral_service import ReferralService, complete_pending_referral
 from app.utils.users import clean_photo_url
 
@@ -62,7 +63,12 @@ async def telegram_login(
         photo_url=photo_url,
     )
 
-    if not created:
+    if created:
+        # Sent only once this request's commit is visible (never on rollback).
+        user_alerts.schedule_new_user_alert(
+            telegram_id, full_name, username, wait_for_commit=True
+        )
+    else:
         await repo.update_profile(
             user,
             username=username,

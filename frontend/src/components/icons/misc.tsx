@@ -413,3 +413,19 @@ export function ScanIcon({ size = 24, strokeWidth = 1.75, ...rest }: IconProps) 
     </svg>
   );
 }
+
+export function MaximizeIcon({ size = 24, strokeWidth = 2, ...rest }: IconProps) {
+  return (
+    <svg {...baseProps} width={size} height={size} strokeWidth={strokeWidth} {...rest}>
+      <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+    </svg>
+  );
+}
+
+export function MinimizeIcon({ size = 24, strokeWidth = 2, ...rest }: IconProps) {
+  return (
+    <svg {...baseProps} width={size} height={size} strokeWidth={strokeWidth} {...rest}>
+      <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />
+    </svg>
+  );
+}

@@ -26,6 +26,8 @@ export type IconName =
   | "plus"
   | "minus"
   | "close"
+  | "maximize"
+  | "minimize"
   | "check"
   | "search"
   | "filter"

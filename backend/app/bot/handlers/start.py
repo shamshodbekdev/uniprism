@@ -28,6 +28,7 @@ from app.db.session import AsyncSessionLocal
 from app.models.referral import ReferralSource
 from app.repositories.referral import ReferralRepository
 from app.repositories.user import UserRepository
+from app.services import user_alerts
 from app.services.admin_service import register_bot_user
 from app.services.referral_service import (
     REFERRAL_CODE_PREFIX,
@@ -129,9 +130,13 @@ async def cmd_start(message: Message, bot: Bot, command: CommandObject, state: F
     await state.clear()  # /start always gets you out of a half-finished admin step
 
     try:
-        await register_bot_user(
+        _, created = await register_bot_user(
             tg_user.id, tg_user.username, _full_name(tg_user), tg_user.language_code
         )
+        if created:  # already committed — no need to wait for visibility
+            user_alerts.schedule_new_user_alert(
+                tg_user.id, _full_name(tg_user), tg_user.username, wait_for_commit=False
+            )
     except Exception as exc:
         logger.exception("bot_user_register_failed", user_id=tg_user.id, error=str(exc))
 

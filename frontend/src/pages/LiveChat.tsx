@@ -481,6 +481,9 @@ function gridClass(count: number): string {
   return "grid-cols-3 auto-rows-fr";
 }
 
+/** Expanded chat: one row of tiles on mobile, one column on desktop. */
+const STRIP_GRID = "grid-flow-col auto-cols-fr grid-rows-1 md:grid-flow-row md:grid-cols-1 md:grid-rows-none md:auto-rows-fr";
+
 function ConnectedRoom({
   session,
   media,
@@ -559,7 +562,6 @@ function ConnectedRoom({
   }, [room, showToast]);
 
   const { localParticipant, isMicrophoneEnabled, isCameraEnabled } = useLocalParticipant();
-  const { chatMessages, send, isSending } = useChat();
 
   const cameraTracks = useTracks([{ source: Track.Source.Camera, withPlaceholder: true }], {
     onlySubscribed: false,
@@ -567,27 +569,18 @@ function ConnectedRoom({
   // You first, then everyone else in join order.
   const tiles = [...cameraTracks].sort((a, b) => Number(b.participant.isLocal) - Number(a.participant.isLocal));
 
-  const [input, setInput] = useState("");
   const [deviceError, setDeviceError] = useState<string | null>(media.warning);
   const [inviteOpen, setInviteOpen] = useState(false);
-  const chatBoxRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const feed = useMemo(
-    () =>
-      [
-        ...chatMessages.map((m) => ({ kind: "chat" as const, id: m.id, timestamp: m.timestamp, msg: m })),
-        ...notes.map((n) => ({ kind: "note" as const, id: n.id, timestamp: n.timestamp, text: n.text })),
-      ].sort((a, b) => a.timestamp - b.timestamp),
-    [chatMessages, notes],
-  );
-
-  // Scroll only the chat box — scrollIntoView would also scroll the page and
-  // push the room header (counter / Invite / Leave) out of view.
+  // Compact: chat docked beside (desktop) / below (mobile) the video grid.
+  // Expanded: chat takes the stage and the video grid shrinks to a strip.
+  const [chatExpanded, setChatExpanded] = useState(false);
+  const toggleChat = useCallback(() => setChatExpanded((v) => !v), []);
   useEffect(() => {
-    const box = chatBoxRef.current;
-    if (box) box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
-  }, [feed.length]);
+    if (!chatExpanded) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setChatExpanded(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [chatExpanded]);
 
   const isLive = connectionState === ConnectionState.Connected;
   const participantCount = remoteParticipants.length + 1;
@@ -613,19 +606,6 @@ function ConnectedRoom({
     } catch {
       setDeviceError("Camera unavailable or permission denied.");
     }
-  };
-
-  const sendMessage = async () => {
-    const trimmed = input.trim();
-    if (!trimmed || !isLive || isSending) return;
-    setInput("");
-    try {
-      await send(trimmed.slice(0, 500));
-    } catch (e) {
-      console.warn("[LiveKit] chat send failed:", e);
-      setInput(trimmed);
-    }
-    inputRef.current?.focus();
   };
 
   return (
@@ -665,109 +645,90 @@ function ConnectedRoom({
         </div>
       </div>
 
-      {/* Video grid: 1 → full, 2 → stacked, 3-4 → 2×2 */}
-      <div className="relative min-h-0 flex-1 overflow-hidden bg-black">
-        <div className={`grid h-full w-full gap-1 ${gridClass(tiles.length)}`}>
-          {tiles.map((t) => (
-            <ParticipantTile
-              key={`${t.participant.identity}-${t.source}`}
-              trackRef={t}
-              isLocal={t.participant.isLocal}
-              localCameraOn={isCameraEnabled}
-              localName={session.name}
-            />
-          ))}
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+        {/* Stage: video grid + controls. Shrinks to a strip while the chat is expanded. */}
+        <div
+          className={`flex min-h-0 flex-col transition-[height,width] duration-200 ${
+            chatExpanded ? "h-44 shrink-0 md:h-auto md:w-64 lg:w-72" : "flex-1"
+          }`}
+          data-testid="room-stage"
+        >
+          {/* Video grid: 1 → full, 2 → stacked, 3-4 → 2×2 */}
+          <div className="relative min-h-0 flex-1 overflow-hidden bg-black">
+            <div className={`grid h-full w-full gap-1 ${chatExpanded ? STRIP_GRID : gridClass(tiles.length)}`}>
+              {tiles.map((t) => (
+                <ParticipantTile
+                  key={`${t.participant.identity}-${t.source}`}
+                  trackRef={t}
+                  isLocal={t.participant.isLocal}
+                  localCameraOn={isCameraEnabled}
+                  localName={session.name}
+                />
+              ))}
+            </div>
+
+            {tiles.length <= 1 && !chatExpanded && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-12 flex justify-center px-4">
+                <div className="pointer-events-auto flex items-center gap-2 rounded-2xl bg-black/70 px-4 py-2.5 text-xs text-white backdrop-blur">
+                  {connectionState === ConnectionState.Connected ? (
+                    <>
+                      <span>Waiting for others to join…</span>
+                      <button type="button" onClick={() => setInviteOpen(true)} className="font-semibold text-gold">
+                        Invite Friends
+                      </button>
+                    </>
+                  ) : connectionState === ConnectionState.Reconnecting ? (
+                    "Reconnecting..."
+                  ) : (
+                    "Connecting..."
+                  )}
+                </div>
+              </div>
+            )}
+
+            {deviceError && (
+              <button
+                onClick={() => setDeviceError(null)}
+                className="absolute left-1/2 top-3 w-[90%] max-w-sm -translate-x-1/2 rounded-xl bg-danger/90 px-3 py-2 text-center text-xs text-white"
+              >
+                {deviceError}
+              </button>
+            )}
+          </div>
+
+          {/* Controls */}
+          <div
+            className={`flex shrink-0 items-center justify-center gap-3 border-t border-border bg-surface-elevated px-4 ${
+              chatExpanded ? "py-2" : "py-3"
+            }`}
+          >
+            <button
+              onClick={toggleMic}
+              aria-label={isMicrophoneEnabled ? "Mute microphone" : "Unmute microphone"}
+              className={`rounded-full p-3 ${!isMicrophoneEnabled ? "bg-danger text-white" : "bg-surface-subtle text-content-primary"}`}
+            >
+              <Icon name={isMicrophoneEnabled ? "mic" : "mic-off"} size={20} />
+            </button>
+            <button
+              onClick={toggleCamera}
+              aria-label={isCameraEnabled ? "Turn camera off" : "Turn camera on"}
+              className={`rounded-full p-3 ${!isCameraEnabled ? "bg-danger text-white" : "bg-surface-subtle text-content-primary"}`}
+            >
+              <Icon name={isCameraEnabled ? "video" : "video-off"} size={20} />
+            </button>
+            <button onClick={onEnd} aria-label="Leave room" className="rounded-full bg-danger p-3 text-white">
+              <Icon name="phone-off" size={20} />
+            </button>
+          </div>
         </div>
 
-        {tiles.length <= 1 && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-12 flex justify-center px-4">
-            <div className="pointer-events-auto flex items-center gap-2 rounded-2xl bg-black/70 px-4 py-2.5 text-xs text-white backdrop-blur">
-              {connectionState === ConnectionState.Connected ? (
-                <>
-                  <span>Waiting for others to join…</span>
-                  <button type="button" onClick={() => setInviteOpen(true)} className="font-semibold text-gold">
-                    Invite Friends
-                  </button>
-                </>
-              ) : connectionState === ConnectionState.Reconnecting ? (
-                "Reconnecting..."
-              ) : (
-                "Connecting..."
-              )}
-            </div>
-          </div>
-        )}
-
-        {deviceError && (
-          <button
-            onClick={() => setDeviceError(null)}
-            className="absolute left-1/2 top-3 w-[90%] max-w-sm -translate-x-1/2 rounded-xl bg-danger/90 px-3 py-2 text-center text-xs text-white"
-          >
-            {deviceError}
-          </button>
-        )}
-      </div>
-
-      {/* Controls */}
-      <div className="flex items-center justify-center gap-3 border-t border-border bg-surface-elevated px-4 py-3">
-        <button
-          onClick={toggleMic}
-          aria-label={isMicrophoneEnabled ? "Mute microphone" : "Unmute microphone"}
-          className={`rounded-full p-3 ${!isMicrophoneEnabled ? "bg-danger text-white" : "bg-surface-subtle text-content-primary"}`}
-        >
-          <Icon name={isMicrophoneEnabled ? "mic" : "mic-off"} size={20} />
-        </button>
-        <button
-          onClick={toggleCamera}
-          aria-label={isCameraEnabled ? "Turn camera off" : "Turn camera on"}
-          className={`rounded-full p-3 ${!isCameraEnabled ? "bg-danger text-white" : "bg-surface-subtle text-content-primary"}`}
-        >
-          <Icon name={isCameraEnabled ? "video" : "video-off"} size={20} />
-        </button>
-        <button onClick={onEnd} aria-label="Leave room" className="rounded-full bg-danger p-3 text-white">
-          <Icon name="phone-off" size={20} />
-        </button>
-      </div>
-
-      {/* Chat + join/leave notes */}
-      <div ref={chatBoxRef} className="h-28 shrink-0 overflow-y-auto border-t border-border bg-surface-elevated p-3" aria-live="polite">
-        {feed.length === 0 && (
-          <p className="text-center text-xs text-content-muted">Say hi! Messages are visible to everyone in the room.</p>
-        )}
-        {feed.map((item) => {
-          if (item.kind === "note") {
-            return (
-              <p key={item.id} className="my-1 text-center text-[11px] italic text-content-faint">
-                {item.text}
-              </p>
-            );
-          }
-          const msg = item.msg;
-          const isMe = msg.from?.identity === session.identity;
-          const name = isMe ? "You" : msg.from?.name || msg.from?.identity || "Unknown";
-          return (
-            <div key={item.id} className="mb-1 text-xs text-content-primary">
-              <b className={isMe ? "text-accent" : undefined}>{name}:</b> {msg.message}
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Chat input */}
-      <div className="flex items-center gap-2 border-t border-border p-2">
-        <input
-          ref={inputRef}
-          value={input}
-          maxLength={500}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-          placeholder={isLive ? "Type a message..." : "Connecting..."}
-          disabled={!isLive}
-          className="flex-1 rounded-full bg-surface-subtle px-3 py-2 text-sm text-content-primary placeholder:text-content-muted"
+        <RoomChatPanel
+          session={session}
+          notes={notes}
+          isLive={isLive}
+          expanded={chatExpanded}
+          onToggleExpanded={toggleChat}
         />
-        <Button onClick={sendMessage} disabled={!isLive || isSending} className="h-9 w-9 rounded-full p-0">
-          <Icon name="send" size={16} />
-        </Button>
       </div>
 
       <InviteFriendsModal
@@ -779,6 +740,194 @@ function ConnectedRoom({
         capacity={capacity}
       />
     </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Room chat (LiveKit reliable data channel — room participants only)   */
+/* ------------------------------------------------------------------ */
+
+const CHAT_MAX_LENGTH = 500;
+/** Show the character counter once the draft gets close to the limit. */
+const CHAT_COUNTER_FROM = 400;
+
+function formatChatTime(ts: number): string {
+  return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+/**
+ * Messages travel over LiveKit's reliable data channel, so only people in the
+ * room receive them and the sender is the LiveKit-authenticated participant
+ * (name/photo come from the server-signed token, not from the message).
+ * Nothing is stored: someone who joins later sees messages from then on.
+ */
+function RoomChatPanel({
+  session,
+  notes,
+  isLive,
+  expanded,
+  onToggleExpanded,
+}: {
+  session: StudySession;
+  notes: SystemNote[];
+  isLive: boolean;
+  expanded: boolean;
+  onToggleExpanded: () => void;
+}) {
+  const { chatMessages, send, isSending } = useChat();
+  const [input, setInput] = useState("");
+  const listRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const feed = useMemo(
+    () =>
+      [
+        ...chatMessages.map((m) => ({ kind: "chat" as const, id: m.id, timestamp: m.timestamp, msg: m })),
+        ...notes.map((n) => ({ kind: "note" as const, id: n.id, timestamp: n.timestamp, text: n.text })),
+      ].sort((a, b) => a.timestamp - b.timestamp),
+    [chatMessages, notes],
+  );
+  const messageCount = chatMessages.length;
+
+  // Scroll only the list — scrollIntoView would also scroll the page and push
+  // the room header (counter / Invite / Leave) out of view.
+  useEffect(() => {
+    const box = listRef.current;
+    if (box) box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
+  }, [feed.length, expanded]);
+
+  const sendMessage = async () => {
+    const trimmed = input.trim();
+    if (!trimmed || !isLive || isSending) return;
+    setInput("");
+    try {
+      await send(trimmed.slice(0, CHAT_MAX_LENGTH));
+    } catch (e) {
+      console.warn("[LiveKit] chat send failed:", e);
+      setInput(trimmed);
+    }
+    inputRef.current?.focus();
+  };
+
+  const remaining = CHAT_MAX_LENGTH - input.length;
+
+  return (
+    <section
+      aria-label="Room chat"
+      data-testid="room-chat"
+      data-expanded={expanded}
+      className={`flex min-h-0 min-w-0 flex-col border-border bg-surface-elevated ${
+        expanded ? "flex-1 border-t md:border-l md:border-t-0" : "h-60 shrink-0 border-t md:h-auto md:w-80 md:border-l md:border-t-0 lg:w-96"
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <Icon name="chat" size={16} className="shrink-0 text-accent" />
+          <h2 className="text-sm font-bold text-content-primary">Room chat</h2>
+          {messageCount > 0 && (
+            <span className="rounded-full bg-surface-subtle px-1.5 py-0.5 text-[10px] font-semibold text-content-muted">
+              {messageCount}
+            </span>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={onToggleExpanded}
+          aria-pressed={expanded}
+          aria-label={expanded ? "Collapse chat" : "Expand chat"}
+          title={expanded ? "Collapse chat (Esc)" : "Expand chat"}
+          className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-content-muted hover:bg-surface-subtle hover:text-content-primary"
+        >
+          <Icon name={expanded ? "minimize" : "maximize"} size={14} />
+          <span className="hidden sm:inline">{expanded ? "Collapse" : "Expand"}</span>
+        </button>
+      </div>
+
+      <div ref={listRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 py-2" aria-live="polite">
+        {feed.length === 0 && (
+          <p className="pt-4 text-center text-xs text-content-muted">
+            Say hi! Messages are visible to everyone in the room.
+          </p>
+        )}
+        {feed.map((item) => {
+          if (item.kind === "note") {
+            return (
+              <p key={item.id} className="text-center text-[11px] italic text-content-faint">
+                {item.text}
+              </p>
+            );
+          }
+          const msg = item.msg;
+          const from = msg.from;
+          const isMe = from?.identity === session.identity;
+          const name = isMe ? session.name || "You" : from?.name || "Student";
+          return (
+            <div key={item.id} className={`flex items-start gap-2 ${isMe ? "flex-row-reverse" : ""}`} data-testid="chat-message">
+              <Avatar name={name} photoUrl={from ? participantPhotoUrl(from) : null} size="xs" />
+              <div className={`flex min-w-0 max-w-[80%] flex-col ${isMe ? "items-end" : "items-start"}`}>
+                <div className="flex items-baseline gap-1.5 text-[11px]">
+                  <span className={`truncate font-semibold ${isMe ? "text-accent" : "text-content-primary"}`}>
+                    {isMe ? "You" : name}
+                  </span>
+                  <time className="shrink-0 text-content-faint" dateTime={new Date(msg.timestamp).toISOString()}>
+                    {formatChatTime(msg.timestamp)}
+                  </time>
+                </div>
+                <p
+                  className={`mt-0.5 max-w-full whitespace-pre-wrap rounded-2xl px-3 py-1.5 text-sm [overflow-wrap:anywhere] ${
+                    isMe ? "rounded-tr-sm bg-accent text-white" : "rounded-tl-sm bg-surface-subtle text-content-primary"
+                  }`}
+                >
+                  {/* Other clients are untrusted: enforce the limit on receive too. */}
+                  {msg.message.slice(0, CHAT_MAX_LENGTH)}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <form
+        className="flex items-center gap-2 border-t border-border p-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void sendMessage();
+        }}
+      >
+        <div className="relative flex-1">
+          <input
+            ref={inputRef}
+            value={input}
+            maxLength={CHAT_MAX_LENGTH}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder={isLive ? "Type a message..." : "Connecting..."}
+            disabled={!isLive}
+            aria-label="Chat message"
+            className={`w-full rounded-full bg-surface-subtle py-2 pl-3 text-sm text-content-primary placeholder:text-content-muted ${
+              input.length >= CHAT_COUNTER_FROM ? "pr-14" : "pr-3"
+            }`}
+          />
+          {input.length >= CHAT_COUNTER_FROM && (
+            <span
+              className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold ${
+                remaining <= 20 ? "text-danger" : "text-content-faint"
+              }`}
+              aria-live="polite"
+            >
+              {input.length}/{CHAT_MAX_LENGTH}
+            </span>
+          )}
+        </div>
+        <Button
+          type="submit"
+          disabled={!isLive || isSending || !input.trim()}
+          className="h-9 w-9 rounded-full p-0"
+          aria-label="Send message"
+        >
+          <Icon name="send" size={16} />
+        </Button>
+      </form>
+    </section>
   );
 }
 

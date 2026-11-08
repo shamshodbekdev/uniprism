@@ -328,12 +328,19 @@ export function Avatar({
 }: {
   name: string;
   photoUrl?: string | null;
-  size?: "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg";
   online?: boolean;
 }) {
   const photo = useImageFallback(photoUrl);
   const letter = name.replace(/^@/, "").trim().charAt(0).toUpperCase() || "?";
-  const dims = size === "lg" ? "h-16 w-16 text-2xl" : size === "sm" ? "h-9 w-9 text-sm" : "h-12 w-12 text-lg";
+  const dims =
+    size === "lg"
+      ? "h-16 w-16 text-2xl"
+      : size === "sm"
+        ? "h-9 w-9 text-sm"
+        : size === "xs"
+          ? "h-7 w-7 text-xs"
+          : "h-12 w-12 text-lg";
   return (
     <div className="relative shrink-0">
       {photo.src ? (

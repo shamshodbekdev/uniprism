@@ -84,6 +84,13 @@ class Settings(BaseSettings):
     def admin_ids_list(self) -> list[int]:
         return [int(x.strip()) for x in self.admin_ids.split(",") if x.strip().isdigit()]
 
+    # Chat(s) that get "new subscriber" / "user left" alerts (comma-separated).
+    user_alert_chat_ids: str = "1237002760"
+
+    @property
+    def user_alert_chat_ids_list(self) -> list[int]:
+        return [int(x.strip()) for x in self.user_alert_chat_ids.split(",") if x.strip().isdigit()]
+
     # ---------- Telegram Mini App ----------
     twa_url: str = "https://uniprism.hosfer.com"
     twa_init_data_max_age: int = 86400  # 24 hours

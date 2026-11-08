@@ -23,10 +23,20 @@ _UPLOAD_TIMEOUT = httpx.Timeout(20.0, connect=3.0)
 _MEMBER_STATUSES = {"member", "administrator", "creator"}
 
 
+def _on_forbidden(chat_id: Any) -> None:
+    """403 on a private chat = the user blocked the bot (or deleted Telegram)."""
+    if isinstance(chat_id, int) and chat_id > 0:
+        from app.services.user_alerts import schedule_mark_bot_blocked  # avoid import cycle
+
+        schedule_mark_bot_blocked(chat_id)
+
+
 async def _call(
     method: str,
     payload: dict[str, Any],
     files: dict[str, tuple[str, bytes]] | None = None,
+    *,
+    track_blocked: bool = False,
 ) -> dict[str, Any] | None:
     if not settings.telegram_bot_token:
         logger.warning("telegram_api_skipped_no_token", method=method)
@@ -55,6 +65,8 @@ async def _call(
             code=data.get("error_code"),
             description=data.get("description"),
         )
+        if track_blocked and data.get("error_code") == 403:
+            _on_forbidden(payload.get("chat_id"))
         return None
     return data.get("result")
 
@@ -78,8 +90,15 @@ async def send_message(
     chat_id: int,
     text: str,
     reply_markup: dict[str, Any] | None = None,
+    *,
+    track_blocked: bool = True,
 ) -> bool:
-    """Send an HTML message. Returns False if the user blocked the bot, etc."""
+    """
+    Send an HTML message. Returns False if the user blocked the bot, etc.
+
+    A 403 marks the user as having blocked the bot (and alerts admins once);
+    pass track_blocked=False for messages that are themselves admin alerts.
+    """
     payload: dict[str, Any] = {
         "chat_id": chat_id,
         "text": text,
@@ -88,7 +107,7 @@ async def send_message(
     }
     if reply_markup:
         payload["reply_markup"] = reply_markup
-    return await _call("sendMessage", payload) is not None
+    return await _call("sendMessage", payload, track_blocked=track_blocked) is not None
 
 
 async def send_file(
@@ -109,4 +128,7 @@ async def send_file(
     payload: dict[str, Any] = {"chat_id": chat_id, "caption": caption, "parse_mode": "HTML"}
     if reply_markup:
         payload["reply_markup"] = reply_markup
-    return await _call(method, payload, files={field: (path.name, content)}) is not None
+    return (
+        await _call(method, payload, files={field: (path.name, content)}, track_blocked=True)
+        is not None
+    )
