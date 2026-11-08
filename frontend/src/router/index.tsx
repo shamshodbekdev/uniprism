@@ -2,6 +2,7 @@ import { Suspense, lazy } from "react";
 import { Route, Routes } from "react-router-dom";
 
 import { useFriendLinkCapture } from "@/hooks/useFriendLinkCapture";
+import { StudyInviteBanner } from "@/components/social/StudyInviteBanner";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { LoadingScreen } from "@/components/layout/LoadingScreen";
@@ -36,6 +37,7 @@ export function AppRouter() {
   useFriendLinkCapture();
   return (
     <Suspense fallback={<LoadingScreen />}>
+      <StudyInviteBanner />
       <Routes>
         {/* Main */}
         <Route path={ROUTES.HOME} element={<AppShell><Home /></AppShell>} />

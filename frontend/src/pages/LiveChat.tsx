@@ -45,6 +45,7 @@ import {
 } from "@/services/studyRooms";
 import { usePolling } from "@/hooks/usePolling";
 import { useToastStore } from "@/store/toastStore";
+import { TELEGRAM_BOT_USERNAME } from "@/lib/constants";
 import type { CallPartner, Friend } from "@/types/social";
 
 /* ------------------------------------------------------------------ */
@@ -820,7 +821,7 @@ function ParticipantTile({
   );
 }
 
-type InviteState = "sending" | "sent" | "error";
+type InviteState = "sending" | "sent" | "sent-in-app" | "error";
 
 function InviteFriendsModal({
   isOpen,
@@ -856,13 +857,14 @@ function InviteFriendsModal({
     setStates((s) => ({ ...s, [id]: "sending" }));
     try {
       const res = await studyRoomService.invite(roomId, id);
-      setStates((s) => ({ ...s, [id]: "sent" }));
+      setStates((s) => ({ ...s, [id]: res.notified ? "sent" : "sent-in-app" }));
       showToast({
-        type: "success",
-        title: res.message,
+        type: res.notified ? "success" : "warning",
+        title: res.notified ? res.message : "Invite saved — Telegram message not delivered",
         message: res.notified
-          ? `${friend.user.display_name} got a Telegram notification.`
-          : `${friend.user.display_name} will see it next time they open Study Together.`,
+          ? `${friend.user.display_name} got a Telegram message with a Join button.`
+          : `${friend.user.display_name} hasn't started @${TELEGRAM_BOT_USERNAME} (or blocked it). They'll see the invite inside UniPrism.`,
+        duration: res.notified ? 3000 : 6000,
       });
     } catch (e) {
       setStates((s) => ({ ...s, [id]: "error" }));
@@ -890,7 +892,9 @@ function InviteFriendsModal({
         <div className="py-6 text-center">
           <Icon name="users" size={28} className="mx-auto text-content-faint" />
           <p className="mt-2 text-sm font-semibold text-content-primary">No friends yet</p>
-          <p className="mt-1 text-xs text-content-muted">Add friends by QR code from the Friends page.</p>
+          <p className="mt-1 text-xs text-content-muted">
+            Only accepted friends can be invited. Add friends by QR code, or accept pending requests on the Friends page.
+          </p>
         </div>
       ) : (
         <ul className="max-h-[50vh] space-y-2 overflow-y-auto">
@@ -907,12 +911,13 @@ function InviteFriendsModal({
                 ) : (
                   <Button
                     size="sm"
-                    variant={state === "sent" ? "secondary" : "primary"}
+                    variant={state === "sent" || state === "sent-in-app" ? "secondary" : "primary"}
                     isLoading={state === "sending"}
-                    disabled={isFull || state === "sent"}
+                    disabled={isFull || state === "sent" || state === "sent-in-app"}
                     onClick={() => invite(f)}
+                    title={state === "sent-in-app" ? "Telegram message not delivered — invite shown in the app" : undefined}
                   >
-                    {state === "sent" ? "Invited" : "Invite"}
+                    {state === "sent" ? "Invited" : state === "sent-in-app" ? "Invited (in app)" : "Invite"}
                   </Button>
                 )}
               </li>

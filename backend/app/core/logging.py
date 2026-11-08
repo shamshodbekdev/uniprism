@@ -91,6 +91,11 @@ def setup_logging() -> None:
         logging.getLogger(name).handlers = []
         logging.getLogger(name).propagate = True
 
+    # httpx logs every request URL at INFO — Telegram Bot API URLs contain the
+    # bot token (api.telegram.org/bot<TOKEN>/...), so never let those through.
+    for name in ("httpx", "httpcore"):
+        logging.getLogger(name).setLevel(logging.WARNING)
+
     if settings.app_env == "development":
         logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
         logging.getLogger("sqlalchemy.pool").setLevel(logging.WARNING)

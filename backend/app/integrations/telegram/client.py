@@ -44,7 +44,9 @@ async def _call(
                 resp = await client.post(url, json=payload)
         data = resp.json()
     except (httpx.HTTPError, ValueError) as exc:
-        logger.warning("telegram_api_error", method=method, error=str(exc))
+        # Some httpx errors embed the request URL, which contains the bot token.
+        error = str(exc).replace(settings.telegram_bot_token, "<redacted>")
+        logger.warning("telegram_api_error", method=method, error=error)
         return None
     if not data.get("ok"):
         logger.info(

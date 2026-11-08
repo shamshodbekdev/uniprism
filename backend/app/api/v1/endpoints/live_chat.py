@@ -65,6 +65,14 @@ class StudyInvite(BaseModel):
     max_participants: int
 
 
+def invite_message(inviter_name: str, room_id: str) -> tuple[str, dict]:
+    """Telegram text + inline keyboard for a Study Room invite."""
+    join_url = f"{settings.twa_url.rstrip('/')}/live-chat?room={room_id}"
+    text = f"📚 <b>{html.escape(inviter_name)}</b> invited you to join a Study Room. Join now!"
+    markup = {"inline_keyboard": [[{"text": "🎥 Join Room", "web_app": {"url": join_url}}]]}
+    return text, markup
+
+
 def _raise(exc: StudyRoomError) -> None:
     raise HTTPException(exc.status_code, exc.message) from exc
 
@@ -183,14 +191,8 @@ async def invite_friend(
     if not fresh:
         return InviteResult(message="Invite already sent", notified=True)
 
-    join_url = f"{settings.twa_url.rstrip('/')}/live-chat?room={room_id}"
-    notified = await send_message(
-        payload.friend_id,
-        f"📚 <b>{html.escape(name)}</b> invited you to join a Study Room. Join now!",
-        reply_markup={
-            "inline_keyboard": [[{"text": "🎥 Join Study Room", "web_app": {"url": join_url}}]]
-        },
-    )
+    text, markup = invite_message(name, room_id)
+    notified = await send_message(payload.friend_id, text, reply_markup=markup)
     logger.info("study_invite_sent", room=room_id, inviter=me, friend=payload.friend_id, notified=notified)
     return InviteResult(message="Invite sent!", notified=notified)
 
