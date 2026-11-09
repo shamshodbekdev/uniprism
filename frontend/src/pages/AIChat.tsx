@@ -36,6 +36,18 @@ const loadHistory = (): ChatMessage[] => {
   return [{ role: "assistant", content: GREETING }];
 };
 
+/** The backend only uses the last 10 turns as context (and accepts at most 20). */
+const HISTORY_LIMIT = 10;
+const HISTORY_CONTENT_MAX = 2000;
+
+/** Recent real turns only: no greeting, no local error bubbles, clipped to the API limit. */
+function buildHistory(messages: ChatMessage[]): ChatMessage[] {
+  return messages
+    .filter((m) => m.content.trim() && m.content !== GREETING && !m.content.startsWith("**Error:**"))
+    .slice(-HISTORY_LIMIT)
+    .map((m) => ({ role: m.role, content: m.content.slice(0, HISTORY_CONTENT_MAX) }));
+}
+
 export default function AIChat() {
   const [messages, setMessages] = useState<ChatMessage[]>(loadHistory);
   const [input, setInput] = useState("");
@@ -66,9 +78,7 @@ export default function AIChat() {
     setIsTyping(true);
 
     try {
-      const history: ChatMessage[] = newMessages
-        .slice(0, -1)
-        .map((m) => ({ role: m.role, content: m.content }));
+      const history = buildHistory(newMessages.slice(0, -1));
 
       const res = await chatService.send({ message: trimmed, history });
       setMessages((m) => [...m, { role: "assistant", content: res.reply }]);
