@@ -175,7 +175,7 @@ export default function Scholarships() {
 
   // DETAIL
   if (stage === "detail" && selected) {
-    const hasDetails = !!selected.famous_for || !!selected.admission_requirements;
+    const hasDetails = !!selected.famous_for || !!selected.admission_requirements || !!selected.description;
 
     return (
       <div className="space-y-4 pb-6">
@@ -220,6 +220,11 @@ export default function Scholarships() {
                 {selected.country}
                 {selected.founded && ` · Founded ${selected.founded}`}
               </p>
+              {selected.type && (
+                <span className="mt-1 inline-block rounded-full bg-surface-subtle px-2 py-0.5 text-[11px] font-semibold text-content-muted">
+                  {selected.type}
+                </span>
+              )}
             </div>
           </div>
         </Card>
@@ -235,6 +240,12 @@ export default function Scholarships() {
             </p>
           ) : (
             <div className="space-y-3 text-sm">
+              {selected.description && (
+                <div>
+                  <p className="font-semibold text-content-primary">About</p>
+                  <p className="text-content-muted">{selected.description}</p>
+                </div>
+              )}
               {selected.famous_for && (
                 <div>
                   <p className="font-semibold text-content-primary">Famous for</p>

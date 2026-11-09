@@ -1,0 +1,362 @@
+"""
+Generate detailed (Uzbek) info for universities that only have basic data.
+
+Run inside the API image with the data dir mounted, so the output lands in the repo:
+    docker compose run --rm --no-deps \
+        -v /home/uniprism/backend/app/data:/app/app/data \
+        uniprism-api python -m app.data.generate_university_details --limit 100
+
+Reads the target rows from the DB (read-only): the next `--limit` universities by
+QS rank that have no details yet. Writes app/data/qs_details_extra.json, which
+seed_universities.py then applies. Re-running resumes: entries already in the
+file are kept, so only missing ones are generated.
+
+Where the facts come from (to keep hallucination out of hard facts):
+  * Wikidata  — official website (P856), founding year (P571), public/private (P31).
+  * Wikimedia Commons — campus photos: the item's image (P18) + its Commons category.
+  * qs_top100_en.json — the hand-written "Umumiy (<country>)" admission paragraph
+    for the same country is appended verbatim when one exists.
+  * Gemini    — descriptive text only (famous for, fields, requirements, aid…).
+    Numbers it gives are ranges and tuition is marked as approximate.
+"""
+
+import argparse
+import asyncio
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+import httpx
+from sqlalchemy import and_, select
+
+from app.data.countries_uz_en import to_english
+from app.db.session import AsyncSessionLocal, engine
+from app.integrations.gemini import get_gemini_client
+from app.models.university import University
+
+DATA_DIR = Path(__file__).resolve().parent
+OUT_JSON = DATA_DIR / "qs_details_extra.json"
+TOP100_JSON = DATA_DIR / "qs_top100_en.json"
+
+UA = {"User-Agent": "UniPrismDataBot/1.0 (https://uniprism.hosfer.com; university info seeding)"}
+WIKI_API = "https://en.wikipedia.org/w/api.php"
+WIKIDATA_API = "https://www.wikidata.org/w/api.php"
+COMMONS_API = "https://commons.wikimedia.org/w/api.php"
+
+# Wikidata "instance of" values → our `type` label.
+PUBLIC_QIDS = {"Q875538", "Q23002054", "Q62078547", "Q15936437"}  # public university, public research university, …
+PRIVATE_QIDS = {"Q902104", "Q23002042"}  # private university, private not-for-profit university
+
+IMAGE_SKIP = re.compile(
+    r"logo|seal|emblem|coat[_ ]of[_ ]arms|crest|flag|map|wappen|signature|icon|diagram|chart|"
+    r"portrait|ceremony|fundrais|earthquake|protest|poster|meeting|conference|students? at|graduation|team|"
+    r"manuscript|painting|anzeige|advert|newspaper| at the |\(1\d{3}[-–]1\d{3}\)",
+    re.I,
+)
+# Campus photos first: buildings and grounds read best in the gallery.
+IMAGE_PREFER = re.compile(
+    r"campus|hall|building|library|gate|main|aerial|view|tower|quad|court|college|universit|faculty|"
+    r"gebäude|bâtiment|edificio|kampus|panorama",
+    re.I,
+)
+GENERIC_NAME_WORDS = {"university", "universite", "universitat", "universidad", "college", "institute", "of", "the", "and", "de", "di", "technology"}
+
+# Wikipedia search picked the wrong article for these (found by reviewing
+# wiki_title in the output): DB name -> correct English Wikipedia title.
+WIKI_TITLE_OVERRIDES = {
+    "University of St Andrews": "University of St Andrews",
+    "University of Oslo": "University of Oslo",
+    "Western University": "University of Western Ontario",
+    "Universiti Teknologi Malaysia (UTM)": "Universiti Teknologi Malaysia",
+    "Indian Institute of Technology Madras (IITM)": "IIT Madras",
+    "National Yang Ming Chiao Tung University (NYCU Taiwan)": "National Yang Ming Chiao Tung University",
+    "Universidad de Chile": "University of Chile",
+    "Tecnológico de Monterrey": "Monterrey Institute of Technology and Higher Education",
+    "Université catholique de Louvain (UCLouvain)": "UCLouvain",
+}
+
+TUITION_NOTE = " (taxminiy — aniq narxni rasmiy saytda tekshiring)"
+
+
+def log(msg: str) -> None:
+    print(f"[gen_details] {msg}", flush=True)
+
+
+# ---------------------------------------------------------------- Wikimedia
+
+
+async def _get(client: httpx.AsyncClient, url: str, **params: Any) -> dict[str, Any]:
+    for attempt in range(4):
+        try:
+            r = await client.get(url, params={"format": "json", **params})
+            if r.status_code == 429:
+                await asyncio.sleep(5 * (attempt + 1))
+                continue
+            r.raise_for_status()
+            return r.json()
+        except (httpx.HTTPError, ValueError):
+            if attempt == 3:
+                raise
+            await asyncio.sleep(2 * (attempt + 1))
+    return {}
+
+
+def _search_name(name: str) -> str:
+    # "King Abdulaziz University (KAU)" → "King Abdulaziz University"
+    return re.sub(r"\s*\([^)]*\)\s*", " ", name).strip()
+
+
+async def wikimedia_facts(client: httpx.AsyncClient, name: str) -> dict[str, Any]:
+    """Wikipedia title + Wikidata facts + Commons photos. Missing pieces stay None/[]."""
+    facts: dict[str, Any] = {"wiki_title": None, "website": None, "founded": None, "type": None, "images": [], "city": None}
+    title = WIKI_TITLE_OVERRIDES.get(name)
+    if title is None:
+        q = _search_name(name)
+        res = await _get(client, WIKI_API, action="query", list="search", srsearch=f"{q} university", srlimit=1)
+        hits = res.get("query", {}).get("search", [])
+        if not hits:
+            return facts
+        title = hits[0]["title"]
+    facts["wiki_title"] = title
+
+    pp = await _get(client, WIKI_API, action="query", prop="pageprops", titles=title, redirects=1)
+    page = next(iter(pp.get("query", {}).get("pages", {}).values()), {})
+    qid = page.get("pageprops", {}).get("wikibase_item")
+    if not qid:
+        return facts
+
+    wd = await _get(client, WIKIDATA_API, action="wbgetentities", ids=qid, props="claims")
+    claims = wd.get("entities", {}).get(qid, {}).get("claims", {})
+
+    def values(prop: str) -> list[Any]:
+        out = []
+        for c in claims.get(prop, []):
+            if c.get("rank") == "deprecated":
+                continue
+            v = c.get("mainsnak", {}).get("datavalue", {}).get("value")
+            if v is not None:
+                out.append(v)
+        return out
+
+    sites = [v for v in values("P856") if isinstance(v, str) and v.startswith("http")]
+    facts["website"] = sites[0] if sites else None
+
+    for v in values("P571"):
+        m = re.match(r"[+-](\d{4})", v.get("time", "")) if isinstance(v, dict) else None
+        if m:
+            facts["founded"] = int(m.group(1))
+            break
+
+    kinds = {v.get("id") for v in values("P31") if isinstance(v, dict)}
+    if kinds & PUBLIC_QIDS:
+        facts["type"] = "Davlat"
+    elif kinds & PRIVATE_QIDS:
+        facts["type"] = "Xususiy"
+
+    # Photos: the item's own image first, then its Commons category.
+    images: list[str] = [v for v in values("P18") if isinstance(v, str)]
+    cats = [v for v in values("P373") if isinstance(v, str)]
+    if cats:
+        cm = await _get(
+            client, COMMONS_API, action="query", list="categorymembers",
+            cmtitle=f"Category:{cats[0]}", cmtype="file", cmlimit=50,
+        )
+        images += [m["title"].removeprefix("File:") for m in cm.get("query", {}).get("categorymembers", [])]
+    facts["images"] = pick_images(images, name, own_image=len([v for v in values("P18") if isinstance(v, str)]))
+    return facts
+
+
+def pick_images(files: list[str], uni_name: str, own_image: int) -> list[str]:
+    """Up to 4 JPEG campus photos: the Wikidata image(s), then category files
+    that look like buildings/grounds or name the university. Others are dropped."""
+    tokens = {t for t in re.findall(r"[a-z]{4,}", _search_name(uni_name).lower()) if t not in GENERIC_NAME_WORDS}
+    seen: set[str] = set()
+    scored: list[tuple[int, int, str]] = []
+    for i, f in enumerate(files):
+        if f in seen or not f.lower().endswith((".jpg", ".jpeg")) or IMAGE_SKIP.search(f):
+            continue
+        seen.add(f)
+        low = f.lower()
+        score = 3 if i < own_image else (2 if IMAGE_PREFER.search(f) else 0) + (1 if any(t in low for t in tokens) else 0)
+        if score:
+            scored.append((-score, i, f))
+    ranked = [(s, f) for s, _, f in sorted(scored)]
+    # Name-only matches (score 1) are often people or documents: use them only to reach 2 photos.
+    strong = [f for s, f in ranked if s <= -2][:4]
+    weak = [f for s, f in ranked if s == -1][: max(0, 2 - len(strong))]
+    return strong + weak
+
+
+# ---------------------------------------------------------------- Gemini
+
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        "city": {"type": "string", "description": "Shahar nomi o'zbekcha (lotin), masalan 'Gent', 'Bazel'"},
+        "type": {"type": "string", "enum": ["Davlat", "Xususiy"]},
+        "description": {"type": "string"},
+        "famous_for": {"type": "string"},
+        "fields": {"type": "string"},
+        "admission_specific": {"type": "string"},
+        "language_requirements": {"type": "string"},
+        "tuition": {"type": "string"},
+        "financial_aid": {"type": "string"},
+        "international_opportunities": {"type": "string"},
+    },
+    "required": [
+        "city", "type", "description", "famous_for", "fields", "admission_specific",
+        "language_requirements", "tuition", "financial_aid", "international_opportunities",
+    ],
+}
+
+SYSTEM = """Sen O'zbekistonlik abituriyentlar uchun xorijiy universitetlar haqida qisqa, aniq ma'lumot yozuvchi qabul maslahatchisisan.
+Faqat o'zbek tilida (lotin yozuvida) yoz. Uslub: qisqa, faktga asoslangan, reklama ohangisiz.
+Qoidalar:
+- Ishonching komil bo'lmagan aniq raqam, sana yoki stipendiya nomini O'YLAB TOPMA. Bilmasang umumiyroq yoz.
+- Narx va ballarni oraliq sifatida ber (masalan "IELTS 6.5 (har bo'limdan 6.0)", "€4 000–8 500/yil").
+- Stipendiyalarni faqat haqiqatan mavjud bo'lsa nomi bilan ayt; aks holda "universitet va davlat grantlari" kabi umumiy yoz.
+- Deadline sanalarini yozma."""
+
+FIELD_GUIDE = """Maydonlar:
+- city: shahar (o'zbekcha).
+- type: "Davlat" (davlat/milliy universitet) yoki "Xususiy".
+- description: 2–3 jumlali umumiy tavsif (qachon, qayerda, nimasi bilan muhim).
+- famous_for: 1–2 jumla — nimasi bilan mashhur (kuchli yo'nalishlar, mashhur bitiruvchilar yoki kashfiyotlar).
+- fields: eng kuchli 4–6 yo'nalish vergul bilan.
+- admission_specific: shu universitetga xos qabul talablari (1–2 jumla; masalan SAT/IB, Foundation, imtihon).
+- language_requirements: IELTS/TOEFL (va kerak bo'lsa mahalliy til) talablari bir qatorda.
+- tuition: xalqaro bakalavr talabalari uchun yillik o'qish narxi oralig'i, mahalliy valyutada (+ taxminan USD).
+- financial_aid: xalqaro talabalar uchun grant/stipendiyalar.
+- international_opportunities: o'qish paytida ishlash qoidalari va bitirgandan keyingi ish vizasi (shu davlat uchun)."""
+
+
+def example_block(examples: list[dict[str, Any]]) -> str:
+    keep = ("name", "famous_for", "admission_requirements", "language_requirements", "financial_aid", "international_opportunities")
+    return json.dumps([{k: e.get(k) for k in keep} for e in examples], ensure_ascii=False, indent=1)
+
+
+async def generate_text(gemini, row: University, examples: list[dict[str, Any]]) -> dict[str, Any]:
+    prompt = (
+        f"Universitet: {row.name}\nDavlat: {row.country}\nQS reyting: {row.qs_rank}\n\n"
+        f"Uslub namunasi (boshqa universitetlar, shu formatda yoz):\n{example_block(examples)}\n\n"
+        f"{FIELD_GUIDE}\n\nJSON qaytar."
+    )
+    return await gemini.generate_json(prompt=prompt, schema=SCHEMA, system_instruction=SYSTEM, temperature=0.3, max_output_tokens=2048)
+
+
+# ---------------------------------------------------------------- main
+
+
+def load_top100_refs() -> tuple[dict[str, str], dict[str, list[dict[str, Any]]]]:
+    """English country → generic 'Umumiy (…)' admission paragraph, and style examples per country."""
+    generic: dict[str, str] = {}
+    examples: dict[str, list[dict[str, Any]]] = {}
+    for u in json.loads(TOP100_JSON.read_text(encoding="utf-8")):
+        country, _ = to_english(u.get("country"))
+        examples.setdefault(country, []).append(u)
+        text = u.get("admission_requirements") or ""
+        m = re.search(r"\n\n(Umumiy \([^)]*\):.*)$", text, re.S)
+        if m and country not in generic:
+            generic[country] = m.group(1).strip()
+    return generic, examples
+
+
+async def refetch_overrides() -> int:
+    """Re-pull Wikimedia facts for WIKI_TITLE_OVERRIDES entries, keeping the generated text."""
+    done = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+    async with httpx.AsyncClient(headers=UA, timeout=30, follow_redirects=True) as client:
+        for u in done:
+            if u["name"] not in WIKI_TITLE_OVERRIDES:
+                continue
+            f = await wikimedia_facts(client, u["name"])
+            u.update(wiki_title=f["wiki_title"], website=f["website"], images=f["images"])
+            u["founded"] = f["founded"] or u["founded"]
+            u["type"] = f["type"] or u["type"]
+            log(f"refetched {u['name']} → {f['wiki_title']!r} site={f['website']} founded={u['founded']} imgs={len(f['images'])}")
+    OUT_JSON.write_text(json.dumps(done, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return 0
+
+
+async def main(limit: int, concurrency: int) -> int:
+    generic, examples_by_country = load_top100_refs()
+    default_examples = examples_by_country.get("USA", [])[:1] + examples_by_country.get("United Kingdom", [])[:1]
+
+    done: dict[str, dict[str, Any]] = {}
+    if OUT_JSON.exists():
+        done = {u["name"]: u for u in json.loads(OUT_JSON.read_text(encoding="utf-8"))}
+
+    async with AsyncSessionLocal() as session:
+        rows = (
+            await session.execute(
+                select(University)
+                .where(
+                    University.qs_rank.is_not(None),
+                    and_(University.famous_for.is_(None), University.admission_requirements.is_(None)),
+                )
+                .order_by(University.qs_rank, University.id)
+                .limit(limit)
+            )
+        ).scalars().all()
+    await engine.dispose()
+    targets = [r for r in rows if r.name not in done]
+    log(f"targets: {len(rows)} rows (ranks {rows[0].qs_rank}–{rows[-1].qs_rank}), {len(targets)} still to generate")
+
+    gemini = get_gemini_client()
+    sem = asyncio.Semaphore(concurrency)
+    lock = asyncio.Lock()
+    failed: list[str] = []
+
+    async def one(client: httpx.AsyncClient, row: University) -> None:
+        async with sem:
+            try:
+                facts = await wikimedia_facts(client, row.name)
+                ex = (examples_by_country.get(row.country) or [])[:2] or default_examples
+                text = await generate_text(gemini, row, ex)
+            except Exception as exc:  # noqa: BLE001
+                failed.append(row.name)
+                log(f"FAILED {row.qs_rank} {row.name}: {exc!r}"[:300])
+                return
+        admission = (text.get("admission_specific") or "").strip()
+        if generic.get(row.country):
+            admission = f"{admission}\n\n{generic[row.country]}".strip()
+        tuition = (text.get("tuition") or "").strip()
+        entry = {
+            "name": row.name,
+            "qs_rank": row.qs_rank,
+            "wiki_title": facts["wiki_title"],  # for review only; not stored
+            "city": (text.get("city") or "").strip() or None,
+            "founded": facts["founded"],
+            "type": facts["type"] or (text.get("type") if text.get("type") in ("Davlat", "Xususiy") else None),
+            "description": (text.get("description") or "").strip() or None,
+            "famous_for": (text.get("famous_for") or "").strip() or None,
+            "fields": (text.get("fields") or "").strip() or None,
+            "admission_requirements": admission or None,
+            "language_requirements": (text.get("language_requirements") or "").strip() or None,
+            "tuition": f"{tuition}{TUITION_NOTE}" if tuition else None,
+            "financial_aid": (text.get("financial_aid") or "").strip() or None,
+            "international_opportunities": (text.get("international_opportunities") or "").strip() or None,
+            "website": facts["website"],
+            "images": facts["images"],
+        }
+        async with lock:
+            done[row.name] = entry
+            ordered = sorted(done.values(), key=lambda u: (u["qs_rank"] or 10**6, u["name"]))
+            OUT_JSON.write_text(json.dumps(ordered, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        log(f"ok {row.qs_rank:>4} {row.name} → wiki={facts['wiki_title']!r} site={bool(facts['website'])} imgs={len(facts['images'])}")
+
+    async with httpx.AsyncClient(headers=UA, timeout=30, follow_redirects=True) as client:
+        await asyncio.gather(*(one(client, r) for r in targets))
+
+    log(f"DONE: {len(done)} entries in {OUT_JSON.name}; failed: {len(failed)} {failed}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--limit", type=int, default=100)
+    ap.add_argument("--concurrency", type=int, default=3)
+    ap.add_argument("--refetch-overrides", action="store_true", help="only re-pull facts for WIKI_TITLE_OVERRIDES")
+    args = ap.parse_args()
+    sys.exit(asyncio.run(refetch_overrides() if args.refetch_overrides else main(args.limit, args.concurrency)))

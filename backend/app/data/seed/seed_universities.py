@@ -11,6 +11,9 @@ Inputs (in backend/app/data/):
   * qs_top100_en.json  — REQUIRED. List of dicts with full details.
   * qs_top1000.json    — OPTIONAL. List of dicts with at least
                          {"name": str, "qs_rank": int | null, "country": str}.
+  * qs_details_extra.json — OPTIONAL. Full details for universities beyond the top
+                         100 (QS ~101-200), made by app/data/generate_university_details.py.
+                         Matched by name; qs_rank and country in the DB are kept.
 """
 
 import asyncio
@@ -30,6 +33,7 @@ from app.models.university import University
 DATA_DIR = Path(__file__).resolve().parent.parent
 TOP100_JSON = DATA_DIR / "qs_top100_en.json"
 TOP1000_JSON = DATA_DIR / "qs_top1000.json"
+EXTRA_JSON = DATA_DIR / "qs_details_extra.json"
 
 DETAIL_FIELDS = (
     "qs_rank",
@@ -49,6 +53,8 @@ DETAIL_FIELDS = (
     "images",
 )
 BASIC_FIELDS = ("qs_rank", "country", "city", "website")
+# Generated details: never touch rank/country (they come from the QS list).
+EXTRA_FIELDS = tuple(f for f in DETAIL_FIELDS if f not in ("qs_rank", "country")) + ("description",)
 
 # Same university, spelled differently in the two source files
 # (qs_top1000.json name -> qs_top100_en.json name). Found by dry-run: same QS rank.
@@ -187,6 +193,13 @@ async def seed() -> int:
             log(f"top1000: created={c} skipped_existing={s}")
         else:
             log(f"WARNING: {TOP1000_JSON} not found — only the top-100 file was seeded")
+
+        if EXTRA_JSON.exists():
+            extra = _load(EXTRA_JSON)
+            c, u, _ = await _upsert(session, extra, EXTRA_FIELDS, overwrite=True)
+            log(f"{EXTRA_JSON.name}: {len(extra)} entries, created={c} updated={u}")
+            if c:
+                log(f"WARNING {EXTRA_JSON.name}: {c} names matched no existing row and were created")
 
         total = (await session.execute(select(func.count(University.id)))).scalar_one()
         # Sanity: two rows with the same QS rank and country are likely one
