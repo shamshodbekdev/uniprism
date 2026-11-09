@@ -46,8 +46,10 @@ WIKIDATA_API = "https://www.wikidata.org/w/api.php"
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 
 # Wikidata "instance of" values → our `type` label.
-PUBLIC_QIDS = {"Q875538", "Q23002054", "Q62078547", "Q15936437"}  # public university, public research university, …
-PRIVATE_QIDS = {"Q902104", "Q23002042"}  # private university, private not-for-profit university
+# Labels checked against Wikidata (an earlier version had Q23002054 — "private
+# not-for-profit educational institution" — in the public set).
+PUBLIC_QIDS = {"Q875538", "Q62078547"}  # public university, public research university
+PRIVATE_QIDS = {"Q902104", "Q23002042", "Q23002054"}  # private university, private educational institution, private not-for-profit
 
 IMAGE_SKIP = re.compile(
     r"logo|seal|emblem|coat[_ ]of[_ ]arms|crest|flag|map|wappen|signature|icon|diagram|chart|"
@@ -75,6 +77,17 @@ WIKI_TITLE_OVERRIDES = {
     "Universidad de Chile": "University of Chile",
     "Tecnológico de Monterrey": "Monterrey Institute of Technology and Higher Education",
     "Université catholique de Louvain (UCLouvain)": "UCLouvain",
+    "Rheinische Friedrich-Wilhelms-Universität Bonn": "University of Bonn",
+    "Universitat Autònoma de Barcelona": "Autonomous University of Barcelona",
+    "Hamad Bin Khalifa University (HBKU)": "Hamad Bin Khalifa University",
+    "Universidad de los Andes - Colombia": "University of the Andes, Colombia",
+    "École Normale Supérieure de Lyon": "École normale supérieure de Lyon",
+    "University of Sharjah": "University of Sharjah",
+    "Xi’an Jiaotong University": "Xi'an Jiaotong University",
+    "University of Notre Dame": "University of Notre Dame",
+    "North Carolina State University": "North Carolina State University",
+    "York University": "York University",
+    "Indian Institute of Technology Guwahati (IITG)": "IIT Guwahati",
 }
 
 TUITION_NOTE = " (taxminiy — aniq narxni rasmiy saytda tekshiring)"
@@ -149,11 +162,7 @@ async def wikimedia_facts(client: httpx.AsyncClient, name: str) -> dict[str, Any
             facts["founded"] = int(m.group(1))
             break
 
-    kinds = {v.get("id") for v in values("P31") if isinstance(v, dict)}
-    if kinds & PUBLIC_QIDS:
-        facts["type"] = "Davlat"
-    elif kinds & PRIVATE_QIDS:
-        facts["type"] = "Xususiy"
+    facts["type"] = type_from_kinds({v.get("id") for v in values("P31") if isinstance(v, dict)})
 
     # Photos: the item's own image first, then its Commons category.
     images: list[str] = [v for v in values("P18") if isinstance(v, str)]
@@ -166,6 +175,14 @@ async def wikimedia_facts(client: httpx.AsyncClient, name: str) -> dict[str, Any
         images += [m["title"].removeprefix("File:") for m in cm.get("query", {}).get("categorymembers", [])]
     facts["images"] = pick_images(images, name, own_image=len([v for v in values("P18") if isinstance(v, str)]))
     return facts
+
+
+def type_from_kinds(kinds: set[str]) -> str | None:
+    """Public/private from Wikidata "instance of"; None when absent or contradictory."""
+    public, private = bool(kinds & PUBLIC_QIDS), bool(kinds & PRIVATE_QIDS)
+    if public == private:
+        return None
+    return "Davlat" if public else "Xususiy"
 
 
 def pick_images(files: list[str], uni_name: str, own_image: int) -> list[str]:
@@ -272,10 +289,55 @@ async def refetch_overrides() -> int:
                 continue
             f = await wikimedia_facts(client, u["name"])
             u.update(wiki_title=f["wiki_title"], website=f["website"], images=f["images"])
-            u["founded"] = f["founded"] or u["founded"]
+            # The old values came from the wrong article: never keep its founding year.
+            u["founded"] = f["founded"]
             u["type"] = f["type"] or u["type"]
             log(f"refetched {u['name']} → {f['wiki_title']!r} site={f['website']} founded={u['founded']} imgs={len(f['images'])}")
     OUT_JSON.write_text(json.dumps(done, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return 0
+
+
+TYPE_SCHEMA = {"type": "object", "properties": {"type": {"type": "string", "enum": ["Davlat", "Xususiy"]}}, "required": ["type"]}
+
+
+async def ask_type(name: str) -> str | None:
+    """Narrow fallback: is this university public (state-funded) or private?"""
+    try:
+        res = await get_gemini_client().generate_json(
+            prompt=f"Is '{name}' a public (state/national) or a private university? "
+                   "Answer 'Davlat' for public, 'Xususiy' for private.",
+            schema=TYPE_SCHEMA, temperature=0, max_output_tokens=50,
+        )
+    except Exception as exc:  # noqa: BLE001
+        log(f"type lookup failed for {name}: {exc!r}"[:200])
+        return None
+    return res.get("type") if res.get("type") in ("Davlat", "Xususiy") else None
+
+
+async def refresh_types() -> int:
+    """Re-derive `type` for every entry from Wikidata (via its reviewed wiki_title).
+    Prints entries Wikidata can't decide so they can be set by hand."""
+    done = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+    unknown = []
+    async with httpx.AsyncClient(headers=UA, timeout=30, follow_redirects=True) as client:
+        for u in done:
+            kind = None
+            if u.get("wiki_title"):
+                pp = await _get(client, WIKI_API, action="query", prop="pageprops", titles=u["wiki_title"], redirects=1)
+                page = next(iter(pp.get("query", {}).get("pages", {}).values()), {})
+                qid = page.get("pageprops", {}).get("wikibase_item")
+                if qid:
+                    wd = await _get(client, WIKIDATA_API, action="wbgetentities", ids=qid, props="claims")
+                    claims = wd.get("entities", {}).get(qid, {}).get("claims", {}).get("P31", [])
+                    kind = type_from_kinds({c.get("mainsnak", {}).get("datavalue", {}).get("value", {}).get("id") for c in claims})
+            if kind is None:
+                unknown.append(u["name"])
+                kind = await ask_type(u["name"])
+            if kind and kind != u.get("type"):
+                log(f"type {u['name']}: {u.get('type')} → {kind}")
+                u["type"] = kind
+    OUT_JSON.write_text(json.dumps(done, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    log(f"undecided by Wikidata ({len(unknown)}), asked Gemini: " + "; ".join(f"{n}={next(x['type'] for x in done if x['name'] == n)}" for n in unknown))
     return 0
 
 
@@ -358,5 +420,10 @@ if __name__ == "__main__":
     ap.add_argument("--limit", type=int, default=100)
     ap.add_argument("--concurrency", type=int, default=3)
     ap.add_argument("--refetch-overrides", action="store_true", help="only re-pull facts for WIKI_TITLE_OVERRIDES")
+    ap.add_argument("--refresh-types", action="store_true", help="only re-derive public/private from Wikidata")
     args = ap.parse_args()
-    sys.exit(asyncio.run(refetch_overrides() if args.refetch_overrides else main(args.limit, args.concurrency)))
+    if args.refetch_overrides:
+        sys.exit(asyncio.run(refetch_overrides()))
+    if args.refresh_types:
+        sys.exit(asyncio.run(refresh_types()))
+    sys.exit(asyncio.run(main(args.limit, args.concurrency)))
