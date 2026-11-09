@@ -411,6 +411,8 @@ export default function LiveChat() {
         New rooms are private — only friends you invite can join. Open rooms match you with other students.
       </p>
 
+      <RoomChatPreview onStart={() => start({ newRoom: true })} />
+
       <PostCallModal partners={ratingQueue} onClose={closeRating} />
     </div>
   );
@@ -481,8 +483,8 @@ function gridClass(count: number): string {
   return "grid-cols-3 auto-rows-fr";
 }
 
-/** Expanded chat: one row of tiles on mobile, one column on desktop. */
-const STRIP_GRID = "grid-flow-col auto-cols-fr grid-rows-1 md:grid-flow-row md:grid-cols-1 md:grid-rows-none md:auto-rows-fr";
+/** Expanded chat: the video sits above the chat drawer, tiles side by side in one row. */
+const STRIP_GRID = "grid-flow-col auto-cols-fr grid-rows-1";
 
 function ConnectedRoom({
   session,
@@ -572,7 +574,8 @@ function ConnectedRoom({
   const [deviceError, setDeviceError] = useState<string | null>(media.warning);
   const [inviteOpen, setInviteOpen] = useState(false);
   // Compact: chat docked beside (desktop) / below (mobile) the video grid.
-  // Expanded: chat takes the stage and the video grid shrinks to a strip.
+  // Expanded: chat becomes a tall bottom drawer (~55% of the room area) and the
+  // video stays visible above it, shrunk to one row of tiles.
   const [chatExpanded, setChatExpanded] = useState(false);
   const toggleChat = useCallback(() => setChatExpanded((v) => !v), []);
   useEffect(() => {
@@ -645,12 +648,10 @@ function ConnectedRoom({
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        {/* Stage: video grid + controls. Shrinks to a strip while the chat is expanded. */}
+      <div className={`flex min-h-0 flex-1 flex-col ${chatExpanded ? "" : "md:flex-row"}`}>
+        {/* Stage: video grid + controls. Keeps the top ~45% while the chat is expanded. */}
         <div
-          className={`flex min-h-0 flex-col transition-[height,width] duration-200 ${
-            chatExpanded ? "h-44 shrink-0 md:h-auto md:w-64 lg:w-72" : "flex-1"
-          }`}
+          className={`flex min-h-0 min-w-0 flex-col ${chatExpanded ? "flex-[45_1_0%]" : "flex-1"}`}
           data-testid="room-stage"
         >
           {/* Video grid: 1 → full, 2 → stacked, 3-4 → 2×2 */}
@@ -817,7 +818,9 @@ function RoomChatPanel({
       data-testid="room-chat"
       data-expanded={expanded}
       className={`flex min-h-0 min-w-0 flex-col border-border bg-surface-elevated ${
-        expanded ? "flex-1 border-t md:border-l md:border-t-0" : "h-60 shrink-0 border-t md:h-auto md:w-80 md:border-l md:border-t-0 lg:w-96"
+        expanded
+          ? "flex-[55_1_0%] rounded-t-2xl border-t shadow-[0_-8px_24px_rgba(0,0,0,0.12)]"
+          : "h-60 shrink-0 border-t md:h-auto md:w-80 md:border-l md:border-t-0 lg:w-96"
       }`}
     >
       <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
@@ -927,6 +930,69 @@ function RoomChatPanel({
           <Icon name="send" size={16} />
         </Button>
       </form>
+    </section>
+  );
+}
+
+/**
+ * Landing-page preview of the room chat. Chat is room-only (LiveKit data
+ * channel), so here it is shown locked until the user is inside a room.
+ */
+function RoomChatPreview({ onStart }: { onStart: () => void }) {
+  return (
+    <section
+      aria-label="Room chat preview"
+      data-testid="room-chat-preview"
+      className="mt-8 flex h-64 w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-border bg-surface-elevated"
+    >
+      <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <Icon name="chat" size={16} className="shrink-0 text-accent" />
+          <h2 className="text-sm font-bold text-content-primary">Room chat</h2>
+        </div>
+        <span className="flex items-center gap-1 rounded-full bg-surface-subtle px-2 py-0.5 text-[10px] font-semibold text-content-muted">
+          <Icon name="lock" size={11} />
+          Room only
+        </span>
+      </div>
+
+      <div className="relative min-h-0 flex-1 overflow-hidden px-3 py-3">
+        {/* Faded sample bubbles hint at what the chat looks like. */}
+        <div className="space-y-2 opacity-40 blur-[1px]" aria-hidden="true">
+          <div className="flex items-start gap-2">
+            <div className="h-6 w-6 shrink-0 rounded-full bg-surface-subtle" />
+            <div className="h-7 w-40 rounded-2xl rounded-tl-sm bg-surface-subtle" />
+          </div>
+          <div className="flex flex-row-reverse items-start gap-2">
+            <div className="h-6 w-6 shrink-0 rounded-full bg-accent/40" />
+            <div className="h-7 w-28 rounded-2xl rounded-tr-sm bg-accent/40" />
+          </div>
+          <div className="flex items-start gap-2">
+            <div className="h-6 w-6 shrink-0 rounded-full bg-surface-subtle" />
+            <div className="h-7 w-48 rounded-2xl rounded-tl-sm bg-surface-subtle" />
+          </div>
+        </div>
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-surface-elevated/60 px-4 text-center">
+          <Icon name="lock" size={18} className="text-content-muted" />
+          <p className="mt-1 text-sm font-semibold text-content-primary">Join a room to chat</p>
+          <p className="mt-0.5 text-[11px] text-content-muted">Messages are visible only to the students in your room.</p>
+          <button type="button" onClick={onStart} className="mt-2 text-xs font-semibold text-accent hover:underline">
+            Start a Study Room
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-auto flex items-center gap-2 border-t border-border p-2">
+        <input
+          disabled
+          placeholder="Join a room to chat"
+          aria-label="Chat message (join a room to chat)"
+          className="w-full flex-1 cursor-not-allowed rounded-full bg-surface-subtle px-3 py-2 text-sm placeholder:text-content-muted"
+        />
+        <Button type="button" disabled className="h-9 w-9 rounded-full p-0" aria-label="Send message (join a room first)">
+          <Icon name="send" size={16} />
+        </Button>
+      </div>
     </section>
   );
 }
