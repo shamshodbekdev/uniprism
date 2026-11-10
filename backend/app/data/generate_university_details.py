@@ -98,10 +98,79 @@ WIKI_TITLE_OVERRIDES = {
     "Shanghai University": "Shanghai University",
     "Universitat de Valencia": "University of Valencia",
     "Stony Brook University, State University of New York": "Stony Brook University",
-    "University of Electronic Science and Technology of China": "University of Electronic Science and Technology of China",
+    "University of Electronic Science and Technology of China": "University of Electronic Science and Technology of China",    "Washington State University": "Washington State University",
+    "Universiti Tenaga Nasional (UNITEN)": "Universiti Tenaga Nasional",
+    "Northumbria University QAHE- London campus": "Northumbria University",
+    "Universidad de Santiago de Chile (USACH)": "University of Santiago, Chile",
+    "Zhejiang University of Technology": "Zhejiang University of Technology",
+    "University of Siena": "University of Siena",
+    "Birla Institute of Technology and Science, Pilani": "Birla Institute of Technology and Science, Pilani",
+    "Lingnan University, Hong Kong": "Lingnan University (Hong Kong)",
+    "University of Brescia": "University of Brescia",
+    "Zhengzhou University": "Zhengzhou University",
+    "Indian Institute of Technology Hyderabad (IITH)": "IIT Hyderabad",
+    "Zayed University": "Zayed University",
+    "Technische Universität Bergakademie Freiberg": "Freiberg University of Mining and Technology",
+    "Eötvös Loránd University": "Eötvös Loránd University",
+    "American University of Ras Al Khaimah": "American University of Ras Al Khaimah",
+    "American University of the Middle East": "American University of the Middle East",
+    "Universidad de Concepción": "University of Concepción",
+    "East China University of Science and Technology": "East China University of Science and Technology",
+    "Prince Sattam Bin Abdulaziz University": "Prince Sattam bin Abdulaziz University",
+    "University of New Brunswick": "University of New Brunswick",
+    "Université de Lille": "University of Lille",
+    "Victoria University": "Victoria University, Melbourne",
+    "Institut National Polytechnique de Toulouse": "Institut national polytechnique de Toulouse",
+    "Applied Science University - Bahrain": "Applied Science University (Bahrain)",
+    "University of Hawaiʻi at Mānoa": "University of Hawaiʻi at Mānoa",
+    "China Medical University": "China Medical University (Taiwan)",
+    "Universidad Austral": "Austral University",
+    "Lincoln University College": "Lincoln University College",
 }
 
-TUITION_NOTE = " (taxminiy — aniq narxni rasmiy saytda tekshiring)"
+TUITION_NOTE_TEXT = " (taxminiy — aniq narxni rasmiy saytda tekshiring)"
+_BW_TUITION = "€1 500/semestr (≈€3 000/yil) — Baden-Vyurtemberg EI dan tashqari talabalar uchun to'lov + semestr badali."
+_NORWAY_TUITION = "2023-yil kuzidan Yevropa Ittifoqi/EEA dan tashqari talabalar uchun o'qish pullik (narx dasturga bog'liq) + semestr badali (~NOK {fee})."
+
+# Hand-checked corrections. Applied every time the output file is written, so
+# re-running generation / --refetch-overrides / --refresh-types can't undo them.
+MANUAL_FIXES: dict[str, dict[str, Any]] = {
+    # Gemini said Norway is free; non-EU/EEA students pay since autumn 2023.
+    "University of Oslo": {"tuition": _NORWAY_TUITION.format(fee=700) + TUITION_NOTE_TEXT},
+    "University of Bergen": {"tuition": _NORWAY_TUITION.format(fee=600) + TUITION_NOTE_TEXT},
+    "KIT, Karlsruhe Institute of Technology": {"tuition": _BW_TUITION + TUITION_NOTE_TEXT},
+    "Albert-Ludwigs-Universitaet Freiburg": {"tuition": _BW_TUITION + TUITION_NOTE_TEXT},
+    "Universität Stuttgart": {"tuition": _BW_TUITION + TUITION_NOTE_TEXT},
+    # Wikidata founding year missing or wrong.
+    "Xi’an Jiaotong University": {"founded": 1896},
+    "Washington State University": {"founded": 1890},
+    # Public/private where Wikidata is silent and Gemini was wrong or unstable.
+    "Chalmers University of Technology": {"type": "Xususiy"},  # private foundation university
+    "Concordia University": {"type": "Davlat"},
+    "University of Sharjah": {"type": None},  # sources disagree: show no badge
+    "University of Siena": {"type": "Davlat"},
+    "University of Brescia": {"type": "Davlat"},
+    "American University of the Middle East": {"type": "Xususiy"},
+    "Applied Science University - Bahrain": {"type": "Xususiy"},
+    "Al Ain University": {"type": "Xususiy"},
+    "Lincoln University College": {"type": "Xususiy", "website": "https://www.lincoln.edu.my"},
+    # Official sites missing on Wikidata.
+    "Université de Montpellier": {"website": "https://www.umontpellier.fr"},
+    "Universidad Austral": {"website": "https://www.austral.edu.ar"},
+    "American University of Ras Al Khaimah": {"website": "https://aurak.ac.ae"},
+    "SEGi UNIVERSITY": {"website": "https://www.segi.edu.my"},
+}
+
+
+def save(entries: list[dict[str, Any]]) -> None:
+    """Write the output file (rank order) with MANUAL_FIXES applied."""
+    for u in entries:
+        u.update(MANUAL_FIXES.get(u["name"], {}))
+    ordered = sorted(entries, key=lambda u: (u["qs_rank"] or 10**6, u["name"]))
+    OUT_JSON.write_text(json.dumps(ordered, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+TUITION_NOTE = TUITION_NOTE_TEXT
 
 
 def log(msg: str) -> None:
@@ -296,15 +365,18 @@ async def refetch_overrides() -> int:
     done = json.loads(OUT_JSON.read_text(encoding="utf-8"))
     async with httpx.AsyncClient(headers=UA, timeout=30, follow_redirects=True) as client:
         for u in done:
-            if u["name"] not in WIKI_TITLE_OVERRIDES:
+            # Only entries still pointing at the wrong article: re-pulling fixed
+            # ones again would just churn (and once overwrote hand fixes).
+            if u["name"] not in WIKI_TITLE_OVERRIDES or u.get("wiki_title") == WIKI_TITLE_OVERRIDES[u["name"]]:
                 continue
             f = await wikimedia_facts(client, u["name"])
             u.update(wiki_title=f["wiki_title"], website=f["website"], images=f["images"])
-            # The old values came from the wrong article: never keep its founding year.
+            # The old values came from the wrong article: never keep its founding year
+            # or type (that turned Siena/Brescia private). --refresh-types refills a gap.
             u["founded"] = f["founded"]
-            u["type"] = f["type"] or u["type"]
+            u["type"] = f["type"]
             log(f"refetched {u['name']} → {f['wiki_title']!r} site={f['website']} founded={u['founded']} imgs={len(f['images'])}")
-    OUT_JSON.write_text(json.dumps(done, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    save(done)
     return 0
 
 
@@ -325,13 +397,15 @@ async def ask_type(name: str) -> str | None:
     return res.get("type") if res.get("type") in ("Davlat", "Xususiy") else None
 
 
-async def refresh_types() -> int:
+async def refresh_types(min_rank: int = 0) -> int:
     """Re-derive `type` for every entry from Wikidata (via its reviewed wiki_title).
     Prints entries Wikidata can't decide so they can be set by hand."""
     done = json.loads(OUT_JSON.read_text(encoding="utf-8"))
     unknown = []
     async with httpx.AsyncClient(headers=UA, timeout=30, follow_redirects=True) as client:
         for u in done:
+            if (u.get("qs_rank") or 0) < min_rank:
+                continue
             kind = None
             if u.get("wiki_title"):
                 pp = await _get(client, WIKI_API, action="query", prop="pageprops", titles=u["wiki_title"], redirects=1)
@@ -350,7 +424,7 @@ async def refresh_types() -> int:
             if kind and kind != u.get("type"):
                 log(f"type {u['name']}: {u.get('type')} → {kind}")
                 u["type"] = kind
-    OUT_JSON.write_text(json.dumps(done, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    save(done)
     log(f"undecided by Wikidata ({len(unknown)}), kept existing or asked Gemini: " + "; ".join(f"{n}={next(x['type'] for x in done if x['name'] == n)}" for n in unknown))
     return 0
 
@@ -418,8 +492,7 @@ async def main(limit: int, concurrency: int) -> int:
         }
         async with lock:
             done[row.name] = entry
-            ordered = sorted(done.values(), key=lambda u: (u["qs_rank"] or 10**6, u["name"]))
-            OUT_JSON.write_text(json.dumps(ordered, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            save(list(done.values()))
         log(f"ok {row.qs_rank:>4} {row.name} → wiki={facts['wiki_title']!r} site={bool(facts['website'])} imgs={len(facts['images'])}")
 
     async with httpx.AsyncClient(headers=UA, timeout=30, follow_redirects=True) as client:
@@ -435,9 +508,10 @@ if __name__ == "__main__":
     ap.add_argument("--concurrency", type=int, default=3)
     ap.add_argument("--refetch-overrides", action="store_true", help="only re-pull facts for WIKI_TITLE_OVERRIDES")
     ap.add_argument("--refresh-types", action="store_true", help="only re-derive public/private from Wikidata")
+    ap.add_argument("--min-rank", type=int, default=0, help="with --refresh-types: only entries at this QS rank or lower")
     args = ap.parse_args()
     if args.refetch_overrides:
         sys.exit(asyncio.run(refetch_overrides()))
     if args.refresh_types:
-        sys.exit(asyncio.run(refresh_types()))
+        sys.exit(asyncio.run(refresh_types(args.min_rank)))
     sys.exit(asyncio.run(main(args.limit, args.concurrency)))
