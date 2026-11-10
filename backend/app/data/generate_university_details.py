@@ -88,6 +88,17 @@ WIKI_TITLE_OVERRIDES = {
     "North Carolina State University": "North Carolina State University",
     "York University": "York University",
     "Indian Institute of Technology Guwahati (IITG)": "IIT Guwahati",
+    "National University of Sciences & Technology (NUST) Islamabad": "National University of Sciences and Technology (Pakistan)",
+    "The Education University of Hong Kong": "Education University of Hong Kong",
+    "Graz University of Technology": "Graz University of Technology",
+    "Central Queensland University (CQUniversity Australia)": "CQUniversity",
+    "Tampere University": "Tampere University",
+    "National Sun Yat-sen University (NSYSU)": "National Sun Yat-sen University",
+    "Umea University": "Umeå University",
+    "Shanghai University": "Shanghai University",
+    "Universitat de Valencia": "University of Valencia",
+    "Stony Brook University, State University of New York": "Stony Brook University",
+    "University of Electronic Science and Technology of China": "University of Electronic Science and Technology of China",
 }
 
 TUITION_NOTE = " (taxminiy — aniq narxni rasmiy saytda tekshiring)"
@@ -332,12 +343,15 @@ async def refresh_types() -> int:
                     kind = type_from_kinds({c.get("mainsnak", {}).get("datavalue", {}).get("value", {}).get("id") for c in claims})
             if kind is None:
                 unknown.append(u["name"])
-                kind = await ask_type(u["name"])
+                # Gemini's answer isn't stable between runs: only fill a missing type,
+                # never overwrite one (it flipped hand-checked values before).
+                if not u.get("type"):
+                    kind = await ask_type(u["name"])
             if kind and kind != u.get("type"):
                 log(f"type {u['name']}: {u.get('type')} → {kind}")
                 u["type"] = kind
     OUT_JSON.write_text(json.dumps(done, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    log(f"undecided by Wikidata ({len(unknown)}), asked Gemini: " + "; ".join(f"{n}={next(x['type'] for x in done if x['name'] == n)}" for n in unknown))
+    log(f"undecided by Wikidata ({len(unknown)}), kept existing or asked Gemini: " + "; ".join(f"{n}={next(x['type'] for x in done if x['name'] == n)}" for n in unknown))
     return 0
 
 
