@@ -125,7 +125,31 @@ WIKI_TITLE_OVERRIDES = {
     "University of Hawaiʻi at Mānoa": "University of Hawaiʻi at Mānoa",
     "China Medical University": "China Medical University (Taiwan)",
     "Universidad Austral": "Austral University",
-    "Lincoln University College": "Lincoln University College",
+    "Lincoln University College": "Lincoln University College",    "Oregon State University": "Oregon State University",
+    "Soochow University": "Soochow University (Suzhou)",
+    "Lanzhou University": "Lanzhou University",
+    "Shiraz University": "Shiraz University",
+    "Ton Duc Thang University": "Ton Duc Thang University",
+    "University of Namur": "University of Namur",
+    "Viet Nam National University Ho Chi Minh City (VNU-HCM)": "Vietnam National University, Ho Chi Minh City",
+    "Australian Catholic University": "Australian Catholic University",
+    "Manipal Academy of Higher Education, Manipal, Karnataka, India": "Manipal Academy of Higher Education",
+    "Pontificia Universidad Católica de Valparaíso": "Pontifical Catholic University of Valparaíso",
+    "The New School, New York City and Paris": "The New School",
+    "University of Seoul": "University of Seoul",
+    "University of Wroclaw": "University of Wrocław",
+    "Dhofar University": "Dhofar University",
+    "Khon Kaen University": "Khon Kaen University",
+    "Universidad Europea": "European University of Madrid",    "Nanjing Normal University": "Nanjing Normal University",
+    "Universita' degli Studi di Ferrara": "University of Ferrara",
+    "Universitat Internacional de Catalunya": "International University of Catalonia",
+    "University of Nizwa": "University of Nizwa",
+    "Université Paris-Est Créteil Val de Marne": "Paris-East Créteil University",
+    "Buketov Karaganda National Research University": "Karaganda Buketov University",
+    "Southwest University": "Southwest University",
+    "Universidad Nacional Mayor de San Marcos": "National University of San Marcos",
+    "Universidad de Córdoba": "University of Córdoba (Spain)",
+    "Wuhan University of Technology": "Wuhan University of Technology",
 }
 
 TUITION_NOTE_TEXT = " (taxminiy — aniq narxni rasmiy saytda tekshiring)"
@@ -159,6 +183,17 @@ MANUAL_FIXES: dict[str, dict[str, Any]] = {
     "Universidad Austral": {"website": "https://www.austral.edu.ar"},
     "American University of Ras Al Khaimah": {"website": "https://aurak.ac.ae"},
     "SEGi UNIVERSITY": {"website": "https://www.segi.edu.my"},
+    "Université de Rennes": {"website": "https://www.univ-rennes.fr"},
+    "Buketov Karaganda National Research University": {"website": "https://buketov.edu.kz"},
+    "Dhofar University": {"website": "https://www.du.edu.om"},  # resolves; not reachable from our server
+    "Technische Universität Braunschweig": {"website": "https://www.tu-braunschweig.de"},
+    "Kazakh National Agrarian Research University (KazNARU)": {"website": "https://kaznaru.edu.kz"},  # resolves; not reachable from our server
+    # Gemini type lookup hit the quota (429); well-known status set by hand.
+    "Viet Nam National University Ho Chi Minh City (VNU-HCM)": {"type": "Davlat"},
+    "University of Seoul": {"type": "Davlat"},  # run by the Seoul city government
+    "Khon Kaen University": {"type": "Davlat"},
+    "Manipal Academy of Higher Education, Manipal, Karnataka, India": {"type": "Xususiy"},
+    "Pontificia Universidad Católica de Valparaíso": {"type": "Xususiy"},
 }
 
 
@@ -167,7 +202,10 @@ def save(entries: list[dict[str, Any]]) -> None:
     for u in entries:
         u.update(MANUAL_FIXES.get(u["name"], {}))
     ordered = sorted(entries, key=lambda u: (u["qs_rank"] or 10**6, u["name"]))
-    OUT_JSON.write_text(json.dumps(ordered, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # Write-then-rename: killing the run mid-save can't leave a truncated file.
+    tmp = OUT_JSON.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(ordered, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(OUT_JSON)
 
 
 TUITION_NOTE = TUITION_NOTE_TEXT
@@ -403,18 +441,24 @@ async def refresh_types(min_rank: int = 0) -> int:
     done = json.loads(OUT_JSON.read_text(encoding="utf-8"))
     unknown = []
     async with httpx.AsyncClient(headers=UA, timeout=30, follow_redirects=True) as client:
+        checked = 0
         for u in done:
             if (u.get("qs_rank") or 0) < min_rank:
                 continue
             kind = None
             if u.get("wiki_title"):
-                pp = await _get(client, WIKI_API, action="query", prop="pageprops", titles=u["wiki_title"], redirects=1)
-                page = next(iter(pp.get("query", {}).get("pages", {}).values()), {})
-                qid = page.get("pageprops", {}).get("wikibase_item")
-                if qid:
-                    wd = await _get(client, WIKIDATA_API, action="wbgetentities", ids=qid, props="claims")
-                    claims = wd.get("entities", {}).get(qid, {}).get("claims", {}).get("P31", [])
-                    kind = type_from_kinds({c.get("mainsnak", {}).get("datavalue", {}).get("value", {}).get("id") for c in claims})
+                try:
+                    pp = await _get(client, WIKI_API, action="query", prop="pageprops", titles=u["wiki_title"], redirects=1)
+                    page = next(iter(pp.get("query", {}).get("pages", {}).values()), {})
+                    qid = page.get("pageprops", {}).get("wikibase_item")
+                    if qid:
+                        wd = await _get(client, WIKIDATA_API, action="wbgetentities", ids=qid, props="claims")
+                        claims = wd.get("entities", {}).get(qid, {}).get("claims", {}).get("P31", [])
+                        kind = type_from_kinds({c.get("mainsnak", {}).get("datavalue", {}).get("value", {}).get("id") for c in claims})
+                except Exception as exc:  # noqa: BLE001
+                    # One flaky lookup used to crash the run and lose every change.
+                    log(f"wikidata lookup failed for {u['name']}, skipped: {exc!r}"[:200])
+                    continue
             if kind is None:
                 unknown.append(u["name"])
                 # Gemini's answer isn't stable between runs: only fill a missing type,
@@ -424,12 +468,15 @@ async def refresh_types(min_rank: int = 0) -> int:
             if kind and kind != u.get("type"):
                 log(f"type {u['name']}: {u.get('type')} → {kind}")
                 u["type"] = kind
+            checked += 1
+            if checked % 25 == 0:
+                save(done)  # keep progress if the run is interrupted
     save(done)
     log(f"undecided by Wikidata ({len(unknown)}), kept existing or asked Gemini: " + "; ".join(f"{n}={next(x['type'] for x in done if x['name'] == n)}" for n in unknown))
     return 0
 
 
-async def main(limit: int, concurrency: int) -> int:
+async def main(limit: int, concurrency: int, delay: float = 0.0, retries: int = 3, retry_wait: float = 10.0) -> int:
     generic, examples_by_country = load_top100_refs()
     default_examples = examples_by_country.get("USA", [])[:1] + examples_by_country.get("United Kingdom", [])[:1]
 
@@ -446,12 +493,17 @@ async def main(limit: int, concurrency: int) -> int:
                     and_(University.famous_for.is_(None), University.admission_requirements.is_(None)),
                 )
                 .order_by(University.qs_rank, University.id)
-                .limit(limit)
             )
         ).scalars().all()
     await engine.dispose()
-    targets = [r for r in rows if r.name not in done]
-    log(f"targets: {len(rows)} rows (ranks {rows[0].qs_rank}–{rows[-1].qs_rank}), {len(targets)} still to generate")
+    # Skip rows already generated (in the file but not yet applied to the DB)
+    # BEFORE applying the limit, so each --limit batch makes progress.
+    pending = [r for r in rows if r.name not in done]
+    targets = pending[:limit]
+    if not targets:
+        log(f"nothing to generate: {len(rows)} rows without details, all already in {OUT_JSON.name}")
+        return 0
+    log(f"targets: {len(targets)} of {len(pending)} pending (ranks {targets[0].qs_rank}–{targets[-1].qs_rank})")
 
     gemini = get_gemini_client()
     sem = asyncio.Semaphore(concurrency)
@@ -460,14 +512,24 @@ async def main(limit: int, concurrency: int) -> int:
 
     async def one(client: httpx.AsyncClient, row: University) -> None:
         async with sem:
-            try:
-                facts = await wikimedia_facts(client, row.name)
-                ex = (examples_by_country.get(row.country) or [])[:2] or default_examples
-                text = await generate_text(gemini, row, ex)
-            except Exception as exc:  # noqa: BLE001
-                failed.append(row.name)
-                log(f"FAILED {row.qs_rank} {row.name}: {exc!r}"[:300])
-                return
+            # The Gemini client already backs off on 429/503 per call; this outer
+            # retry covers a call that still fails (wait 10s, 20s, 30s …).
+            for attempt in range(1, retries + 2):
+                try:
+                    facts = await wikimedia_facts(client, row.name)
+                    ex = (examples_by_country.get(row.country) or [])[:2] or default_examples
+                    text = await generate_text(gemini, row, ex)
+                    break
+                except Exception as exc:  # noqa: BLE001
+                    if attempt > retries:
+                        failed.append(row.name)
+                        log(f"FAILED {row.qs_rank} {row.name} after {attempt} attempts: {exc!r}"[:300])
+                        return
+                    wait = retry_wait * attempt
+                    log(f"retry {attempt}/{retries} for {row.name} in {wait:.0f}s: {exc!r}"[:200])
+                    await asyncio.sleep(wait)
+            if delay:
+                await asyncio.sleep(delay)  # pace requests to stay under the rate limit
         admission = (text.get("admission_specific") or "").strip()
         if generic.get(row.country):
             admission = f"{admission}\n\n{generic[row.country]}".strip()
@@ -506,6 +568,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=100)
     ap.add_argument("--concurrency", type=int, default=3)
+    ap.add_argument("--delay", type=float, default=0.0, help="seconds to wait after each university (use with --concurrency 1)")
+    ap.add_argument("--retries", type=int, default=3, help="extra attempts per university after a failure")
+    ap.add_argument("--retry-wait", type=float, default=10.0, help="base wait before a retry (grows linearly)")
     ap.add_argument("--refetch-overrides", action="store_true", help="only re-pull facts for WIKI_TITLE_OVERRIDES")
     ap.add_argument("--refresh-types", action="store_true", help="only re-derive public/private from Wikidata")
     ap.add_argument("--min-rank", type=int, default=0, help="with --refresh-types: only entries at this QS rank or lower")
@@ -514,4 +579,4 @@ if __name__ == "__main__":
         sys.exit(asyncio.run(refetch_overrides()))
     if args.refresh_types:
         sys.exit(asyncio.run(refresh_types(args.min_rank)))
-    sys.exit(asyncio.run(main(args.limit, args.concurrency)))
+    sys.exit(asyncio.run(main(args.limit, args.concurrency, args.delay, args.retries, args.retry_wait)))
