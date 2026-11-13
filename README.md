@@ -19,7 +19,7 @@ to universities worldwide, and meet other students on the same path.
 ![LiveKit](https://img.shields.io/badge/LiveKit-WebRTC-FF6352?logo=webrtc&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-[Live app](https://uniprism.site) · [Telegram bot](https://t.me/UniPrismBot) · [Channel](https://t.me/uni_prism)
+[Website](https://uniprism.site) · [Telegram bot](https://t.me/UniPrismBot) · [Channel](https://t.me/uni_prism)
 
 </div>
 
@@ -281,7 +281,7 @@ Key variables:
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` | Bot credentials (also used to verify Mini App `initData`) |
 | `TELEGRAM_CHANNEL_USERNAME`, `TELEGRAM_CHANNEL_URL` | Channel required for onboarding and referral rewards |
 | `ADMIN_IDS` | Comma-separated Telegram IDs allowed to use `/panel` |
-| `TWA_URL`, `TWA_INIT_DATA_MAX_AGE` | Mini App URL and max accepted age of `initData` (seconds) |
+| `TWA_URL`, `TWA_INIT_DATA_MAX_AGE` | Mini App URL (`https://<domain>/app`; the site root is the landing page) and max accepted age of `initData` (seconds) |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Google Gemini access |
 | `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `LIVEKIT_PUBLIC_URL` | LiveKit token signing and client URL |
 | `CORS_ORIGINS` | Comma-separated allowed origins |
@@ -356,7 +356,7 @@ uniprism/
 │   │   └── data/             Curated datasets and seed scripts
 │   ├── alembic/              Database migrations
 │   └── tests/                Pytest suite
-├── frontend/                 Telegram Mini App (React + Vite + Tailwind)
+├── frontend/                 Landing page (/) + Telegram Mini App (/app), React + Vite + Tailwind
 │   └── src/
 │       ├── pages/            Route-level screens
 │       ├── components/       UI kit, layout, settings, onboarding

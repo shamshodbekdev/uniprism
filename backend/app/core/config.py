@@ -92,7 +92,7 @@ class Settings(BaseSettings):
         return [int(x.strip()) for x in self.user_alert_chat_ids.split(",") if x.strip().isdigit()]
 
     # ---------- Telegram Mini App ----------
-    twa_url: str = "https://uniprism.site"
+    twa_url: str = "https://uniprism.site/app"
     twa_init_data_max_age: int = 86400  # 24 hours
 
     # ---------- Referrals ----------

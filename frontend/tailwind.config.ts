@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 export default {
-  content: ["./index.html", "./src/**/*.{ts,tsx}"],
+  content: ["./index.html", "./app/index.html", "./src/**/*.{ts,tsx}"],
   darkMode: "class",
   theme: {
     extend: {
@@ -9,6 +9,17 @@ export default {
          COLORS — Semantic design tokens
          ============================================================ */
       colors: {
+        // Fixed brand palette (landing page). The Mini App uses the
+        // theme-aware semantic tokens below instead.
+        brand: {
+          cream: "#FAF7F2",
+          sand: "#F0EBE3",
+          terracotta: "#C65D3B",
+          "terracotta-dark": "#A84B2E",
+          gold: "#E8A33D",
+          ink: "#1A1A1A",
+        },
+
         // Surfaces
         surface: {
           primary: "rgb(var(--bg-primary) / <alpha-value>)",
@@ -65,6 +76,7 @@ export default {
       fontFamily: {
         sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
         mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+        display: ["Fraunces", "Georgia", "serif"],
       },
       fontSize: {
         "2xs": ["0.625rem", { lineHeight: "0.875rem" }],

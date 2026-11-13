@@ -1,0 +1,31 @@
+/*
+ * Landing page styles. Kept separate from the Mini App's globals.css, which
+ * carries theme variables, Telegram-specific resets and dark mode. The
+ * landing page uses a single fixed light palette (tailwind `brand.*`).
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-brand-cream font-sans text-brand-ink antialiased;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    @apply bg-brand-terracotta/20 text-brand-ink;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}

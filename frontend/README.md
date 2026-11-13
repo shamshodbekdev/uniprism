@@ -1,6 +1,19 @@
 # UniPrism Frontend
 
-The Telegram Mini App for [UniPrism](../README.md), built with React 19, TypeScript, Vite, and Tailwind CSS. It runs inside Telegram's WebView and authenticates through Telegram `initData`.
+The web frontend for [UniPrism](../README.md), built with React 19, TypeScript, Vite, and Tailwind CSS. One Vite build produces two independent pages:
+
+| URL | HTML entry | Source | What it is |
+| --- | --- | --- | --- |
+| `/` | `index.html` | `src/landing/` | Public landing page (marketing site, SEO, Open Graph) |
+| `/app/` | `app/index.html` | `src/main.tsx` | Telegram Mini App; runs in Telegram's WebView and authenticates through `initData` |
+
+The two entries share no runtime state. The landing page does not load the Telegram SDK, the router or React Query, and it ships about 110 kB of gzipped JS.
+
+### Routing between the two
+
+- `nginx.conf` serves `/app/*` from `app/index.html`. Any other unknown path is a deep link from before the Mini App moved (for example `/essay-audit`), so it is redirected to `/app/<path>` with the query string kept.
+- `index.html` starts with a tiny inline script. When Telegram opens the site root as a Mini App (the URL hash contains `tgWebAppData`), it forwards to `/app/` with the query and hash intact. Old bot buttons and the BotFather menu URL therefore keep working.
+- The backend builds every Mini App link from `TWA_URL`, which must point at `https://<domain>/app`.
 
 ## Stack
 
@@ -17,7 +30,12 @@ The Telegram Mini App for [UniPrism](../README.md), built with React 19, TypeScr
 ## Layout
 
 ```
+index.html          Landing page shell (SEO / Open Graph meta, Telegram guard)
+app/index.html      Mini App shell
+public/             favicon, og-image.png, robots.txt, sitemap.xml, author photos
 src/
+├── landing/        Landing page: content.ts (all copy) + components/ (one per section)
+├── main.tsx        Mini App entry (BrowserRouter basename="/app")
 ├── pages/          Route-level screens (Quiz, LiveChat, EssayAudit, Scholarships, …)
 ├── components/     ui/ (kit + toasts), layout/ (AppShell), settings/, onboarding/, social/, icons/
 ├── services/       Typed API clients, one per backend domain
@@ -36,7 +54,7 @@ The `@/` path alias points to `src/`.
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
+npm run dev        # landing: http://localhost:5173/   Mini App: http://localhost:5173/app/
 ```
 
 The dev server proxies `/api` to `VITE_API_BASE_URL` (default `http://localhost:8000`). Outside
