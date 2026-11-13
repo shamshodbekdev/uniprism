@@ -58,7 +58,7 @@ async def test_my_qr_url(client, db_session):
     assert r.json() == {
         "telegram_id": me.telegram_id,
         "url": f"https://t.me/UniPrismBot?start=friend_{me.telegram_id}",
-        "web_url": f"https://uniprism.hosfer.com/add-friend/{me.telegram_id}",
+        "web_url": f"https://uniprism.site/add-friend/{me.telegram_id}",
     }
 
 
@@ -149,4 +149,4 @@ async def test_bot_friend_reply(monkeypatch):
     assert "Bek &lt;Ali&gt;" in ok["text"]  # HTML-escaped
     button = ok["reply_markup"].inline_keyboard[0][0]
     assert button.text == "➕ Add Bek <Ali>"
-    assert button.web_app.url == "https://uniprism.hosfer.com/add-friend/42"
+    assert button.web_app.url == "https://uniprism.site/add-friend/42"

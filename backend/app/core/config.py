@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     )
 
     # ---------- CORS ----------
-    cors_origins: str = "http://localhost:5173,https://uniprism.hosfer.com"
+    cors_origins: str = "http://localhost:5173,https://uniprism.site,https://uniprism.hosfer.com"
 
     @property
     def cors_origins_list(self) -> list[str]:
@@ -92,7 +92,7 @@ class Settings(BaseSettings):
         return [int(x.strip()) for x in self.user_alert_chat_ids.split(",") if x.strip().isdigit()]
 
     # ---------- Telegram Mini App ----------
-    twa_url: str = "https://uniprism.hosfer.com"
+    twa_url: str = "https://uniprism.site"
     twa_init_data_max_age: int = 86400  # 24 hours
 
     # ---------- Referrals ----------
@@ -110,7 +110,7 @@ class Settings(BaseSettings):
     livekit_api_key: str = "devkey"
     livekit_api_secret: str = "secret"
     # Public URL the BROWSER connects to (must be wss:// on an https site)
-    livekit_public_url: str = "wss://uniprism.hosfer.com/livekit"
+    livekit_public_url: str = "wss://uniprism.site/livekit"
     livekit_room: str = "uniprism-live"
     # Server-side RoomService (create/list rooms). Docker gateway → host:7880.
     livekit_api_url: str = "http://172.18.0.1:7880"

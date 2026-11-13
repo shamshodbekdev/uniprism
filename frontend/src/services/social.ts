@@ -75,7 +75,7 @@ export function telegramIdFromFriendCode(code: string | null | undefined): numbe
 /**
  * Pull the telegram_id out of a scanned add-friend QR. Accepts both
  *   https://t.me/UniPrismBot?start=friend_123   (what QR codes encode now)
- *   https://uniprism.hosfer.com/add-friend/123  (direct Mini App link)
+ *   https://uniprism.site/add-friend/123  (direct Mini App link)
  * Returns null for anything else.
  */
 export function telegramIdFromQr(text: string): number | null {

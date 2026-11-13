@@ -40,7 +40,7 @@ DATA_DIR = Path(__file__).resolve().parent
 OUT_JSON = DATA_DIR / "qs_details_extra.json"
 TOP100_JSON = DATA_DIR / "qs_top100_en.json"
 
-UA = {"User-Agent": "UniPrismDataBot/1.0 (https://uniprism.hosfer.com; university info seeding)"}
+UA = {"User-Agent": "UniPrismDataBot/1.0 (https://uniprism.site; university info seeding)"}
 WIKI_API = "https://en.wikipedia.org/w/api.php"
 WIKIDATA_API = "https://www.wikidata.org/w/api.php"
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"

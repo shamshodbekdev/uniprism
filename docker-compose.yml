@@ -96,7 +96,9 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        VITE_API_BASE_URL: https://uniprism.hosfer.com
+        # Empty = same-origin relative /api, so one build serves both
+        # uniprism.site and the uniprism.hosfer.com backup domain.
+        VITE_API_BASE_URL: ""
     container_name: uniprism-frontend
     restart: unless-stopped
     ports:

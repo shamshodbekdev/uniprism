@@ -19,7 +19,7 @@ to universities worldwide, and meet other students on the same path.
 ![LiveKit](https://img.shields.io/badge/LiveKit-WebRTC-FF6352?logo=webrtc&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-[Live app](https://uniprism.hosfer.com) · [Telegram bot](https://t.me/UniPrismBot) · [Channel](https://t.me/uni_prism)
+[Live app](https://uniprism.site) · [Telegram bot](https://t.me/UniPrismBot) · [Channel](https://t.me/uni_prism)
 
 </div>
 
