@@ -6,7 +6,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: uniprism
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-uniprism_prod_secret_2026}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in ./.env}
       POSTGRES_DB: uniprism
     volumes:
       - uniprism_pgdata:/var/lib/postgresql/data
