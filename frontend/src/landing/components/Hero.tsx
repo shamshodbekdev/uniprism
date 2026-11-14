@@ -1,293 +1,251 @@
-import { m } from "framer-motion";
-import type { ReactNode } from "react";
+import { m, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { Check, Clock3, Sparkles } from "lucide-react";
+import { useEffect, useState, type PointerEvent } from "react";
 
-import { Icon } from "./icons";
-import { fadeUp, stagger } from "./motion";
-import { Container, TelegramButton } from "./primitives";
+import { HERO_SCREENS } from "../content";
+import { FeatureIcon } from "./icons";
+import { EASE_OUT, fadeUp, stagger } from "./motion";
+import { Phone } from "./Phone";
+import { Accent, Container, GhostLink, TelegramButton } from "./primitives";
 
-const TRUST_POINTS = ["1,002 QS-ranked universities", "89 countries", "Free to start"];
+const TRUST = ["1,002 QS-ranked universities", "89 countries", "Free to start"];
 
 export function Hero() {
   return (
-    <section id="top" className="relative overflow-hidden pb-20 pt-32 sm:pb-28 sm:pt-40">
+    <section id="top" className="relative isolate overflow-hidden pb-6 pt-28 sm:pt-36 lg:pb-12 lg:pt-40">
       <HeroBackdrop />
 
-      <Container className="relative grid items-center gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
-        {/* Copy */}
-        <m.div
-          initial="hidden"
-          animate="visible"
-          variants={stagger(0.12)}
-          className="text-center lg:text-left"
-        >
-          <m.span
+      <Container className="grid items-center gap-14 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8">
+        <m.div initial="hidden" animate="visible" variants={stagger(0.11, 0.05)} className="text-center lg:text-left">
+          <m.a
             variants={fadeUp}
-            className="inline-flex items-center gap-2 rounded-full border border-brand-terracotta/20 bg-white/70 px-4 py-1.5 text-sm font-medium text-brand-ink/80 backdrop-blur"
+            href="#showcase"
+            className="group inline-flex items-center gap-2.5 rounded-full border border-brand-ink/[0.08] bg-white/70 py-1 pl-1 pr-3.5 text-[0.82rem] font-medium text-brand-ink/75 shadow-[0_1px_2px_rgba(26,26,26,0.04)] backdrop-blur-md transition-colors hover:border-brand-terracotta/30"
           >
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-terracotta opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-terracotta" />
+            <span className="inline-flex items-center gap-1 rounded-full bg-brand-ink px-2.5 py-1 text-[0.72rem] font-semibold text-brand-cream">
+              <Sparkles className="h-3 w-3 text-brand-gold" strokeWidth={2.4} />
+              New
             </span>
-            Your admissions companion in Telegram
-          </m.span>
+            Study Together video rooms are live
+            <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">
+              →
+            </span>
+          </m.a>
 
           <m.h1
             variants={fadeUp}
-            className="mt-7 text-balance font-display text-5xl font-semibold leading-[1.02] tracking-tight text-brand-ink sm:text-6xl lg:text-7xl"
+            className="mx-auto mt-7 max-w-[13ch] text-balance font-sora text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.045em] text-brand-ink sm:text-6xl lg:mx-0 lg:text-[4.6rem]"
           >
-            Your Gateway to{" "}
-            <span className="relative whitespace-nowrap italic text-brand-terracotta">
-              Top Universities
-              <Underline />
-            </span>
+            Your gateway to the world&apos;s <Accent>top universities</Accent>
           </m.h1>
 
           <m.p
             variants={fadeUp}
-            className="mx-auto mt-7 max-w-xl text-pretty text-lg leading-relaxed text-brand-ink/65 sm:text-xl lg:mx-0"
+            className="mx-auto mt-6 max-w-xl text-pretty text-[1.05rem] leading-relaxed text-brand-ink/60 sm:text-lg lg:mx-0"
           >
-            Find scholarships, get AI feedback on your essays, see your real admission chances and
-            study with friends. Everything a student applying abroad needs, right inside Telegram.
+            Scholarships, AI essay feedback, an honest read on your profile and live study rooms.
+            Everything a student applying abroad needs, in one app inside Telegram.
           </m.p>
 
           <m.div
             variants={fadeUp}
-            className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center lg:justify-start"
+            className="mt-9 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center lg:justify-start"
           >
-            <TelegramButton />
-            <a
-              href="#features"
-              className="group inline-flex h-14 items-center gap-2 px-4 font-semibold text-brand-ink"
-            >
-              Explore features
-              <Icon
-                name="arrowRight"
-                size={18}
-                className="transition-transform group-hover:translate-x-1"
-              />
-            </a>
+            <TelegramButton pulse />
+            <GhostLink href="#how-it-works">See how it works</GhostLink>
           </m.div>
 
           <m.ul
             variants={fadeUp}
-            className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-brand-ink/60 lg:justify-start"
+            className="mt-9 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[0.85rem] text-brand-ink/55 lg:justify-start"
           >
-            {TRUST_POINTS.map((point) => (
-              <li key={point} className="inline-flex items-center gap-1.5">
-                <Icon name="check" size={16} className="text-brand-terracotta" strokeWidth={2.5} />
-                {point}
+            {TRUST.map((item) => (
+              <li key={item} className="inline-flex items-center gap-1.5">
+                <span className="grid h-4 w-4 place-items-center rounded-full bg-brand-terracotta/10 text-brand-terracotta">
+                  <Check className="h-2.5 w-2.5" strokeWidth={3.5} />
+                </span>
+                {item}
               </li>
             ))}
           </m.ul>
         </m.div>
 
-        {/* Product preview */}
-        <PhonePreview />
+        <HeroDevice />
       </Container>
     </section>
   );
 }
 
-/** Hand-drawn style underline that draws itself under the accent words. */
-function Underline() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 300 12"
-      preserveAspectRatio="none"
-      className="absolute -bottom-2 left-0 h-3 w-full text-brand-gold"
-    >
-      <m.path
-        d="M2 9C60 3 140 2 298 6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="4"
-        strokeLinecap="round"
-        initial={{ pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ delay: 0.9, duration: 0.9, ease: "easeInOut" }}
-      />
-    </svg>
-  );
-}
-
-/** Warm gradient glows, a faint grid and a refracted "prism" light beam. */
-function HeroBackdrop() {
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      <div className="absolute -right-40 -top-40 h-[36rem] w-[36rem] rounded-full bg-brand-gold/25 blur-3xl" />
-      <div className="absolute -left-48 top-1/3 h-[30rem] w-[30rem] rounded-full bg-brand-terracotta/15 blur-3xl" />
-      <div
-        className="absolute inset-0 opacity-[0.35]"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(26,26,26,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(26,26,26,0.06) 1px, transparent 1px)",
-          backgroundSize: "56px 56px",
-          maskImage: "radial-gradient(ellipse 70% 60% at 50% 30%, black 30%, transparent 75%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse 70% 60% at 50% 30%, black 30%, transparent 75%)",
-        }}
-      />
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------------ */
-/* Phone mockup                                                        */
+/* Device: 3D tilted phone that follows the pointer                    */
 /* ------------------------------------------------------------------ */
 
-const PREVIEW_UNIVERSITIES = [
-  { rank: 1, name: "MIT", country: "USA", chance: "Reach" },
-  { rank: 4, name: "University of Oxford", country: "UK", chance: "Reach" },
-  { rank: 32, name: "University of Toronto", country: "Canada", chance: "Target" },
-];
+function HeroDevice() {
+  const [index, setIndex] = useState(0);
 
-/** A stylised, non-interactive preview of the Mini App's home screen. */
-function PhonePreview() {
+  useEffect(() => {
+    const id = window.setInterval(() => setIndex((i) => (i + 1) % HERO_SCREENS.length), 3600);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // Pointer position in [-0.5, 0.5], smoothed with a spring.
+  const px = useMotionValue(0);
+  const py = useMotionValue(0);
+  const sx = useSpring(px, { stiffness: 120, damping: 18 });
+  const sy = useSpring(py, { stiffness: 120, damping: 18 });
+  const rotateY = useTransform(sx, [-0.5, 0.5], [-26, -4]);
+  const rotateX = useTransform(sy, [-0.5, 0.5], [12, 0]);
+  const cardShiftX = useTransform(sx, [-0.5, 0.5], [-14, 14]);
+  const cardShiftY = useTransform(sy, [-0.5, 0.5], [-10, 10]);
+
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    px.set((e.clientX - r.left) / r.width - 0.5);
+    py.set((e.clientY - r.top) / r.height - 0.5);
+  };
+  const onLeave = () => {
+    px.set(0);
+    py.set(0);
+  };
+
+  const current = HERO_SCREENS[index];
+
   return (
     <m.div
-      initial={{ opacity: 0, y: 40, rotate: 2 }}
-      animate={{ opacity: 1, y: 0, rotate: 0 }}
-      transition={{ duration: 1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-      className="relative mx-auto w-full max-w-[320px]"
-      role="img"
-      aria-label="Preview of the UniPrism app showing a 78% match rate and a university shortlist"
+      initial={{ opacity: 0, y: 60, scale: 0.94 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 1.2, ease: EASE_OUT, delay: 0.2 }}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      className="relative mx-auto w-full max-w-[460px] [perspective:1600px]"
     >
-      {/* Frame */}
-      <div className="relative rounded-[2.75rem] bg-brand-ink p-3 shadow-[0_40px_80px_-30px_rgba(26,26,26,0.55)]">
-        <div className="absolute left-1/2 top-5 z-10 h-6 w-24 -translate-x-1/2 rounded-full bg-brand-ink" />
-        <div className="overflow-hidden rounded-[2.2rem] bg-brand-cream px-5 pb-6 pt-12">
-          <p className="text-xs font-medium text-brand-ink/50">Good evening</p>
-          <p className="font-display text-xl font-semibold text-brand-ink">Your shortlist</p>
+      {/* Halo */}
+      <div
+        aria-hidden="true"
+        className="absolute left-1/2 top-1/2 -z-10 h-[78%] w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[conic-gradient(from_200deg,#E8A33D,#C65D3B,#F3C98B,#E8A33D)] opacity-40 blur-[70px]"
+      />
 
-          {/* Match rate card */}
-          <div className="mt-5 flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm">
-            <MatchRing value={78} />
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-brand-ink/50">
-                Match rate
-              </p>
-              <p className="mt-0.5 text-sm font-semibold leading-snug text-brand-ink">
-                Strong fit for University of Toronto
-              </p>
-            </div>
-          </div>
+      <m.div
+        style={{ rotateY, rotateX }}
+        className="relative mx-auto w-[248px] [transform-style:preserve-3d] sm:w-[292px] lg:w-[316px]"
+      >
+        <m.div animate={{ y: [0, -12, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}>
+          <Phone screen={current.name} alt={`UniPrism app: ${current.label} screen`} priority />
+        </m.div>
+        {/* Floor shadow */}
+        <div
+          aria-hidden="true"
+          className="mx-auto mt-6 h-6 w-[70%] rounded-[100%] bg-[radial-gradient(closest-side,rgba(80,40,20,0.28),transparent)] blur-md"
+        />
+      </m.div>
 
-          {/* Universities */}
-          <ul className="mt-4 space-y-2.5">
-            {PREVIEW_UNIVERSITIES.map((uni, i) => (
-              <m.li
-                key={uni.name}
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 1.1 + i * 0.12, duration: 0.5 }}
-                className="flex items-center gap-3 rounded-xl bg-white/70 px-3 py-2.5"
-              >
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-sand text-xs font-bold text-brand-ink">
-                  #{uni.rank}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-brand-ink">
-                    {uni.name}
-                  </span>
-                  <span className="block text-xs text-brand-ink/50">{uni.country}</span>
-                </span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                    uni.chance === "Target"
-                      ? "bg-emerald-100 text-emerald-700"
-                      : "bg-brand-terracotta/10 text-brand-terracotta"
-                  }`}
-                >
-                  {uni.chance}
-                </span>
-              </m.li>
-            ))}
-          </ul>
-
-          {/* Fake tab bar */}
-          <div className="mt-5 flex justify-around rounded-2xl bg-white px-2 py-3 text-brand-ink/40">
-            <Icon name="globe" size={20} className="text-brand-terracotta" />
-            <Icon name="essay" size={20} />
-            <Icon name="target" size={20} />
-            <Icon name="chat" size={20} />
-          </div>
-        </div>
+      {/* Screen indicator */}
+      <div className="mt-2 flex items-center justify-center gap-2" aria-hidden="true">
+        {HERO_SCREENS.map((s, i) => (
+          <span
+            key={s.name}
+            className={`h-1.5 rounded-full transition-all duration-500 ${
+              i === index ? "w-6 bg-brand-terracotta" : "w-1.5 bg-brand-ink/15"
+            }`}
+          />
+        ))}
       </div>
 
-      {/* Floating cards */}
-      <FloatingCard className="-left-4 bottom-10 sm:-left-16" delay={1.4} float={-8}>
-        <span className="grid h-9 w-9 place-items-center rounded-full bg-brand-gold/20 text-brand-gold">
-          <Icon name="sparkle" size={18} />
-        </span>
-        <span>
-          <span className="block text-xs text-brand-ink/50">Essay audit</span>
-          <span className="block text-sm font-semibold text-brand-ink">Score 8.7 / 10</span>
-        </span>
-      </FloatingCard>
+      {/* Floating glass cards */}
+      <m.div style={{ x: cardShiftX, y: cardShiftY }} className="pointer-events-none absolute inset-0">
+        <FloatCard className="-left-2 top-[14%] sm:-left-6" delay={0.9}>
+          <ScoreRing value={82} />
+          <div>
+            <p className="text-[0.68rem] font-medium uppercase tracking-wider text-brand-ink/45">Profile strength</p>
+            <p className="font-sora text-sm font-semibold text-brand-ink">Strong for UCL</p>
+          </div>
+        </FloatCard>
 
-      <FloatingCard className="-right-4 -top-6 sm:-right-14" delay={1.6} float={8}>
-        <span className="grid h-9 w-9 place-items-center rounded-full bg-brand-terracotta/15 text-brand-terracotta">
-          <Icon name="scholarship" size={18} />
-        </span>
-        <span>
-          <span className="block text-xs text-brand-ink/50">DAAD Scholarship</span>
-          <span className="block text-sm font-semibold text-brand-ink">Deadline in 12 days</span>
-        </span>
-      </FloatingCard>
+        <FloatCard className="-right-1 top-[46%] sm:-right-4" delay={1.15}>
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-brand-gold to-[#D9773F] text-white shadow-[0_8px_16px_-6px_rgba(232,163,61,0.8)]">
+            <FeatureIcon name="essay" size={22} />
+          </span>
+          <div>
+            <p className="text-[0.68rem] font-medium uppercase tracking-wider text-brand-ink/45">Essay audit</p>
+            <p className="font-sora text-sm font-semibold text-brand-ink">
+              8.7<span className="text-brand-ink/40">/10</span>
+            </p>
+          </div>
+        </FloatCard>
+
+        <FloatCard className="bottom-[13%] left-0 sm:-left-2" delay={1.4}>
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-ink text-brand-gold">
+            <Clock3 className="h-5 w-5" strokeWidth={2} />
+          </span>
+          <div>
+            <p className="text-[0.68rem] font-medium uppercase tracking-wider text-brand-ink/45">DAAD Scholarship</p>
+            <p className="font-sora text-sm font-semibold text-brand-ink">Deadline in 12 days</p>
+          </div>
+        </FloatCard>
+      </m.div>
     </m.div>
   );
 }
 
-function MatchRing({ value }: { value: number }) {
-  const radius = 24;
-  const circumference = 2 * Math.PI * radius;
-  return (
-    <div className="relative h-16 w-16 shrink-0">
-      <svg viewBox="0 0 60 60" className="h-full w-full -rotate-90">
-        <circle cx="30" cy="30" r={radius} fill="none" stroke="#F0EBE3" strokeWidth="6" />
-        <m.circle
-          cx="30"
-          cy="30"
-          r={radius}
-          fill="none"
-          stroke="#C65D3B"
-          strokeWidth="6"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          initial={{ strokeDashoffset: circumference }}
-          animate={{ strokeDashoffset: circumference * (1 - value / 100) }}
-          transition={{ delay: 1, duration: 1.4, ease: "easeOut" }}
-        />
-      </svg>
-      <span className="absolute inset-0 grid place-items-center text-sm font-bold text-brand-ink">
-        {value}%
-      </span>
-    </div>
-  );
-}
-
-interface FloatingCardProps {
-  children: ReactNode;
-  className: string;
-  delay: number;
-  /** Vertical drift distance of the idle animation, in px. */
-  float: number;
-}
-
-function FloatingCard({ children, className, delay, float }: FloatingCardProps) {
+function FloatCard({ children, className, delay }: { children: React.ReactNode; className: string; delay: number }) {
   return (
     <m.div
-      initial={{ opacity: 0, scale: 0.85 }}
-      animate={{ opacity: 1, scale: 1, y: [0, float, 0] }}
-      transition={{
-        opacity: { delay, duration: 0.5 },
-        scale: { delay, duration: 0.5 },
-        y: { delay: delay + 0.5, duration: 5, repeat: Infinity, ease: "easeInOut" },
-      }}
-      className={`absolute z-20 flex items-center gap-3 rounded-2xl border border-white/60 bg-white/90 px-4 py-3 shadow-[0_20px_40px_-20px_rgba(26,26,26,0.35)] backdrop-blur ${className}`}
+      initial={{ opacity: 0, y: 16, scale: 0.9 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.8, delay, ease: EASE_OUT }}
+      className={`absolute ${className}`}
     >
-      {children}
+      <div className="landing-float flex items-center gap-3 rounded-2xl border border-white/70 bg-white/65 py-2.5 pl-2.5 pr-4 shadow-[0_20px_40px_-16px_rgba(60,30,15,0.35)] backdrop-blur-xl">
+        {children}
+      </div>
     </m.div>
+  );
+}
+
+function ScoreRing({ value }: { value: number }) {
+  const r = 16;
+  const c = 2 * Math.PI * r;
+  return (
+    <span className="relative grid h-10 w-10 place-items-center">
+      <svg viewBox="0 0 40 40" className="absolute inset-0 -rotate-90" aria-hidden="true">
+        <circle cx="20" cy="20" r={r} fill="none" stroke="rgba(198,93,59,0.15)" strokeWidth="4" />
+        <m.circle
+          cx="20"
+          cy="20"
+          r={r}
+          fill="none"
+          stroke="url(#heroRing)"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeDasharray={c}
+          initial={{ strokeDashoffset: c }}
+          animate={{ strokeDashoffset: c * (1 - value / 100) }}
+          transition={{ duration: 1.6, delay: 1.2, ease: EASE_OUT }}
+        />
+        <defs>
+          <linearGradient id="heroRing" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#E8A33D" />
+            <stop offset="1" stopColor="#C65D3B" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <span className="font-sora text-[0.7rem] font-bold text-brand-ink">{value}</span>
+    </span>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Backdrop: soft gradient orbs + masked grid + grain                  */
+/* ------------------------------------------------------------------ */
+
+function HeroBackdrop() {
+  return (
+    <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden">
+      <div className="absolute -right-[10%] -top-[20%] h-[720px] w-[720px] rounded-full bg-[radial-gradient(closest-side,rgba(232,163,61,0.32),transparent)]" />
+      <div className="absolute -left-[15%] top-[30%] h-[560px] w-[560px] rounded-full bg-[radial-gradient(closest-side,rgba(198,93,59,0.16),transparent)]" />
+      <div className="landing-grid absolute inset-0 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_30%,black,transparent)]" />
+      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-brand-cream" />
+    </div>
   );
 }

@@ -65,12 +65,23 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- Fonts: Fraunces (display) + Inter (text) -->
+    <!-- Fonts: Sora (display) + Inter (text) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap"
       rel="stylesheet"
+    />
+
+    <!-- Hero phone screenshot (LCP image) -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="/landing/screens/home-480.webp"
+      imagesrcset="/landing/screens/home-480.webp 480w, /landing/screens/home.webp 780w"
+      imagesizes="(min-width: 1024px) 320px, 280px"
+      fetchpriority="high"
     />
 
     <!-- Structured data -->
