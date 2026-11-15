@@ -62,7 +62,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "ruff>=0.8.0",
+    "ruff>=0.17,<0.18",  # pinned: format output changes between minors
     "mypy>=1.13.0",
     "pytest>=8.3.0",
     "pytest-asyncio>=0.24.0",
@@ -121,13 +121,17 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**/*.py" = ["S101", "S105", "S106"]
+# Tests use `random` for throwaway IDs and assert on the real UI text (− ➕).
+"tests/**/*.py" = ["S101", "S105", "S106", "S311", "RUF001", "RUF003"]
 "alembic/**/*.py" = ["E501", "I001"]
 "app/integrations/**/*.py" = ["S105", "S106"]
 "app/core/config.py" = ["S104", "S105"]
 "app/schemas/auth.py" = ["S105"]
 # Bot UI text intentionally uses typographic symbols (− × – ➕ ℹ)
 "app/bot/**/*.py" = ["RUF001"]
+# Offline data/seed scripts: Uzbek/Cyrillic text (ʻ ʼ –) is content, and the
+# scripts report progress with plain print().
+"app/data/**/*.py" = ["RUF001", "RUF003", "T201"]
 [tool.ruff.lint.isort]
 known-first-party = ["app"]
 combine-as-imports = true

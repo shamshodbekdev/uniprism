@@ -122,9 +122,8 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      # TODO: Fix @/* alias resolution in CI, then re-enable
-      # - name: Type check
-      #   run: npm run type-check
+      - name: Type check
+        run: npm run type-check
 
       - name: Build
         run: npm run build 

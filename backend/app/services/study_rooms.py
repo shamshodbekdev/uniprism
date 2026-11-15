@@ -108,7 +108,9 @@ async def _twirp(method: str, body: dict[str, Any], room: str | None = None) -> 
     if resp.status_code == 404:
         return {"_not_found": True}
     if resp.status_code >= 400:
-        logger.warning("livekit_api_not_ok", method=method, status=resp.status_code, body=resp.text[:200])
+        logger.warning(
+            "livekit_api_not_ok", method=method, status=resp.status_code, body=resp.text[:200]
+        )
         raise StudyRoomError(503, "The video server is unavailable. Try again shortly.")
     return resp.json() if resp.content else {}
 
@@ -150,7 +152,9 @@ async def list_identities(room: str) -> list[str] | None:
 
 
 async def get_room(room: str) -> RoomInfo | None:
-    return next((r for r in await _with_live_counts(await list_rooms([room])) if r.name == room), None)
+    return next(
+        (r for r in await _with_live_counts(await list_rooms([room])) if r.name == room), None
+    )
 
 
 async def _with_live_counts(rooms: list[RoomInfo]) -> list[RoomInfo]:
@@ -192,8 +196,7 @@ async def pick_room(room_id: str | None, *, new: bool) -> tuple[str, bool]:
     if not new:
         public = [r for r in await list_rooms() if r.public]
         open_rooms = [
-            r for r in await _with_live_counts(public)
-            if 0 < r.num_participants < MAX_PARTICIPANTS
+            r for r in await _with_live_counts(public) if 0 < r.num_participants < MAX_PARTICIPANTS
         ]
         if open_rooms:
             best = max(open_rooms, key=lambda r: r.num_participants)

@@ -58,7 +58,7 @@ async def test_my_qr_url(client, db_session):
     assert r.json() == {
         "telegram_id": me.telegram_id,
         "url": f"https://t.me/UniPrismBot?start=friend_{me.telegram_id}",
-        "web_url": f"https://uniprism.site/add-friend/{me.telegram_id}",
+        "web_url": f"https://uniprism.site/app/add-friend/{me.telegram_id}",
     }
 
 
@@ -120,8 +120,15 @@ async def test_scan_back_accepts_and_then_already_friends(client, db_session):
 
 @pytest.mark.parametrize(
     ("raw", "expected"),
-    [("friend_123", 123), (" friend_9300000091 ", 9300000091), ("friend_0", None),
-     ("friend_", None), ("friend_12a", None), ("ref_123", None), ("", None)],
+    [
+        ("friend_123", 123),
+        (" friend_9300000091 ", 9300000091),
+        ("friend_0", None),
+        ("friend_", None),
+        ("friend_12a", None),
+        ("ref_123", None),
+        ("", None),
+    ],
 )
 def test_parse_friend_code(raw, expected):
     from app.services.referral_service import parse_friend_code
@@ -149,4 +156,4 @@ async def test_bot_friend_reply(monkeypatch):
     assert "Bek &lt;Ali&gt;" in ok["text"]  # HTML-escaped
     button = ok["reply_markup"].inline_keyboard[0][0]
     assert button.text == "➕ Add Bek <Ali>"
-    assert button.web_app.url == "https://uniprism.site/add-friend/42"
+    assert button.web_app.url == "https://uniprism.site/app/add-friend/42"

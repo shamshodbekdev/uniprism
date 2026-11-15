@@ -193,7 +193,9 @@ async def invite_friend(
 
     text, markup = invite_message(name, room_id)
     notified = await send_message(payload.friend_id, text, reply_markup=markup)
-    logger.info("study_invite_sent", room=room_id, inviter=me, friend=payload.friend_id, notified=notified)
+    logger.info(
+        "study_invite_sent", room=room_id, inviter=me, friend=payload.friend_id, notified=notified
+    )
     return InviteResult(message="Invite sent!", notified=notified)
 
 

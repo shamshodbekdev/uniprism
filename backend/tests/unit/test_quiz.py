@@ -74,8 +74,15 @@ async def _make_question(db_session, correct: int = 1) -> QuizQuestion:
     return q
 
 
+async def _seed_bank(db_session, n: int = 6) -> list[QuizQuestion]:
+    """CI starts from an empty database, so give the random picker a bank."""
+    return [await _make_question(db_session) for _ in range(n)]
+
+
 def _issue(fake: FakeRedis, user: User, q: QuizQuestion, seconds_ago: float = 1) -> None:
-    fake.store[f"quiz:issued:{user.telegram_id}"] = f"{q.id}:{int((time.time() - seconds_ago) * 1000)}"
+    fake.store[f"quiz:issued:{user.telegram_id}"] = (
+        f"{q.id}:{int((time.time() - seconds_ago) * 1000)}"
+    )
 
 
 # ---------------------------------------------------------------- auth / validation
@@ -105,9 +112,7 @@ async def test_leaderboard_requires_auth(client):
 @pytest.mark.asyncio
 async def test_submit_quiz_invalid_payload(client, db_session, fake_redis):
     _, headers = await _make_user(db_session)
-    response = await client.post(
-        "/api/v1/quiz/submit", json={"question_id": 1}, headers=headers
-    )
+    response = await client.post("/api/v1/quiz/submit", json={"question_id": 1}, headers=headers)
     assert response.status_code == 422
 
 
@@ -116,6 +121,7 @@ async def test_submit_quiz_invalid_payload(client, db_session, fake_redis):
 
 @pytest.mark.asyncio
 async def test_daily_returns_random_question_and_resumes_same_one(client, db_session, fake_redis):
+    await _seed_bank(db_session)
     user, headers = await _make_user(db_session)
 
     r1 = await client.get("/api/v1/quiz/daily", headers=headers)
@@ -134,6 +140,7 @@ async def test_daily_returns_random_question_and_resumes_same_one(client, db_ses
 @pytest.mark.asyncio
 async def test_daily_is_random(client, db_session, fake_redis):
     """Different fresh users should not all get the same (lowest-ID) question."""
+    await _seed_bank(db_session)
     ids = set()
     for _ in range(8):
         _, headers = await _make_user(db_session)
@@ -171,6 +178,7 @@ async def test_cooldown_after_playing(client, db_session, fake_redis):
 
 @pytest.mark.asyncio
 async def test_cooldown_expires_after_24h(client, db_session, fake_redis):
+    await _seed_bank(db_session)
     user, headers = await _make_user(db_session)
     q = await _make_question(db_session)
     db_session.add(
@@ -209,10 +217,14 @@ async def _only_attempt_id(db_session, user) -> int:
     from sqlalchemy import select
 
     rows = (
-        await db_session.execute(
-            select(QuizAttempt.id).where(QuizAttempt.telegram_id == user.telegram_id)
+        (
+            await db_session.execute(
+                select(QuizAttempt.id).where(QuizAttempt.telegram_id == user.telegram_id)
+            )
         )
-    ).scalars().all()
+        .scalars()
+        .all()
+    )
     assert len(rows) == 1
     return rows[0]
 

@@ -134,9 +134,7 @@ async def list_friend_requests(user: CurrentUser, db: DBSession) -> FriendReques
     repo = SocialRepository(db)
     me = user.telegram_id
     incoming, outgoing = await repo.list_requests(me)
-    users = await repo.users_by_ids(
-        [f.user_id for f in incoming] + [f.friend_id for f in outgoing]
-    )
+    users = await repo.users_by_ids([f.user_id for f in incoming] + [f.friend_id for f in outgoing])
     return FriendRequestsOut(
         incoming=[
             FriendRequestOut(user=card(users[f.user_id]), created_at=f.created_at)

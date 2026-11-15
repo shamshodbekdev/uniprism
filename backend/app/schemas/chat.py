@@ -33,7 +33,9 @@ class ChatRequest(BaseModel):
         # keep only the most recent turns and drop empty entries.
         if not isinstance(v, list):
             return v
-        kept = [m for m in v if not (isinstance(m, dict) and not str(m.get("content") or "").strip())]
+        kept = [
+            m for m in v if not (isinstance(m, dict) and not str(m.get("content") or "").strip())
+        ]
         return kept[-HISTORY_MAX_ITEMS:]
 
 

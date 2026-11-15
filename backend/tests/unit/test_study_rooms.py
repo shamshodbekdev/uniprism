@@ -26,7 +26,9 @@ class FakeLiveKit:
 
     async def twirp(self, method, body, room=None):
         if method == "CreateRoom":
-            self.rooms.setdefault(body["name"], {"public": '"public": true' in body["metadata"], "ids": []})
+            self.rooms.setdefault(
+                body["name"], {"public": '"public": true' in body["metadata"], "ids": []}
+            )
             assert body["max_participants"] == 4
             return {}
         if method == "ListRooms":
@@ -35,9 +37,13 @@ class FakeLiveKit:
                 "rooms": [
                     # LiveKit refreshes this lazily — report it stale so the
                     # code must rely on live ListParticipants counts.
-                    {"name": n, "num_participants": 0,
-                     "metadata": '{"public": %s}' % ("true" if r["public"] else "false")}
-                    for n, r in self.rooms.items() if not names or n in names
+                    {
+                        "name": n,
+                        "num_participants": 0,
+                        "metadata": '{"public": %s}' % ("true" if r["public"] else "false"),
+                    }
+                    for n, r in self.rooms.items()
+                    if not names or n in names
                 ]
             }
         if method == "ListParticipants":
@@ -111,7 +117,11 @@ def sent(monkeypatch):
 async def _user(db, name="Study User") -> User:
     u = User(
         telegram_id=random.randint(9_400_000_000, 9_499_999_999),
-        full_name=name, coin_balance=0, streak_count=0, rating_average=0.0, rating_count=0,
+        full_name=name,
+        coin_balance=0,
+        streak_count=0,
+        rating_average=0.0,
+        rating_count=0,
     )
     db.add(u)
     await db.flush()
@@ -119,7 +129,9 @@ async def _user(db, name="Study User") -> User:
 
 
 async def _befriend(db, a: User, b: User) -> None:
-    db.add(Friendship(user_id=a.telegram_id, friend_id=b.telegram_id, status=FriendshipStatus.ACCEPTED))
+    db.add(
+        Friendship(user_id=a.telegram_id, friend_id=b.telegram_id, status=FriendshipStatus.ACCEPTED)
+    )
     await db.flush()
 
 
@@ -214,7 +226,9 @@ async def test_invite_flow(client, db_session, lk, fake_redis, sent):
     room = await _room_with(client, lk, me)
 
     r = await client.post(
-        f"/api/v1/live-chat/rooms/{room}/invite", json={"friend_id": friend.telegram_id}, headers=_auth(me)
+        f"/api/v1/live-chat/rooms/{room}/invite",
+        json={"friend_id": friend.telegram_id},
+        headers=_auth(me),
     )
     assert r.status_code == 200, r.text
     assert r.json() == {"message": "Invite sent!", "notified": True}
@@ -226,14 +240,18 @@ async def test_invite_flow(client, db_session, lk, fake_redis, sent):
 
     # Second tap within a minute: no second Telegram message.
     r = await client.post(
-        f"/api/v1/live-chat/rooms/{room}/invite", json={"friend_id": friend.telegram_id}, headers=_auth(me)
+        f"/api/v1/live-chat/rooms/{room}/invite",
+        json={"friend_id": friend.telegram_id},
+        headers=_auth(me),
     )
     assert r.json()["message"] == "Invite already sent"
     assert len(sent) == 1
 
     # The friend sees it in the app…
     invites = (await client.get("/api/v1/live-chat/invites", headers=_auth(friend))).json()
-    assert [(i["room_id"], i["from_name"], i["participants"]) for i in invites] == [(room, "Shamshodbek", 1)]
+    assert [(i["room_id"], i["from_name"], i["participants"]) for i in invites] == [
+        (room, "Shamshodbek", 1)
+    ]
 
     # …and joining clears it.
     assert (await _token(client, friend, room_id=room)).status_code == 200
@@ -257,7 +275,8 @@ async def test_invite_rules(client, db_session, lk, fake_redis, sent):
 
     r = await client.post(
         "/api/v1/live-chat/rooms/study-000000000000/invite",
-        json={"friend_id": friend.telegram_id}, headers=_auth(me),
+        json={"friend_id": friend.telegram_id},
+        headers=_auth(me),
     )
     assert r.status_code == 404  # room ended
 
@@ -280,7 +299,9 @@ async def test_invites_for_ended_rooms_disappear(client, db_session, lk, fake_re
     await _befriend(db_session, me, friend)
     room = await _room_with(client, lk, me)
     await client.post(
-        f"/api/v1/live-chat/rooms/{room}/invite", json={"friend_id": friend.telegram_id}, headers=_auth(me)
+        f"/api/v1/live-chat/rooms/{room}/invite",
+        json={"friend_id": friend.telegram_id},
+        headers=_auth(me),
     )
     del lk.rooms[room]
     assert (await client.get("/api/v1/live-chat/invites", headers=_auth(friend))).json() == []

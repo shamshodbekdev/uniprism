@@ -147,13 +147,13 @@ def translate_text(text: str | None, retries: int = 3) -> str | None:
             if attempt < retries - 1:
                 time.sleep(2)  # Wait 2s and retry
             else:
-                print(f"  ⚠ Failed: {e}")  # noqa: T201
+                print(f"  ⚠ Failed: {e}")
                 return text
 
 
 def main() -> None:
     universities = json.loads(INPUT_JSON.read_text(encoding="utf-8"))
-    print(f"Translating {len(universities)} universities...")  # noqa: T201
+    print(f"Translating {len(universities)} universities...")
 
     translated = []
     for i, uni in enumerate(universities, 1):
@@ -169,13 +169,13 @@ def main() -> None:
                 new_uni[field] = translate_text(uni[field])
 
         translated.append(new_uni)
-        print(f"[{i}/{len(universities)}] {uni['name']}")  # noqa: T201
+        print(f"[{i}/{len(universities)}] {uni['name']}")
 
     OUTPUT_JSON.write_text(
         json.dumps(translated, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    print(f"Done → {OUTPUT_JSON}")  # noqa: T201
+    print(f"Done → {OUTPUT_JSON}")
 
 
 if __name__ == "__main__":

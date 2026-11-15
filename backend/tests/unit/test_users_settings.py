@@ -158,9 +158,7 @@ async def test_delete_removes_user_and_related_rows(client, db_session):
 
     db_session.add(CoinTransaction(telegram_id=tid, amount=5, reason="FLASH_QUIZ"))
     db_session.add(Friendship(user_id=tid, friend_id=other.telegram_id))
-    db_session.add(
-        Referral(inviter_id=tid, invitee_id=invitee.telegram_id, status="pending")
-    )
+    db_session.add(Referral(inviter_id=tid, invitee_id=invitee.telegram_id, status="pending"))
     await db_session.flush()
 
     r = await client.request(

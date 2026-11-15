@@ -65,9 +65,7 @@ async def telegram_login(
 
     if created:
         # Sent only once this request's commit is visible (never on rollback).
-        user_alerts.schedule_new_user_alert(
-            telegram_id, full_name, username, wait_for_commit=True
-        )
+        user_alerts.schedule_new_user_alert(telegram_id, full_name, username, wait_for_commit=True)
     else:
         await repo.update_profile(
             user,

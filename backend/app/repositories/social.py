@@ -88,9 +88,7 @@ class SocialRepository:
             .where(UserRating.rated_id == rated_id)
             .scalar_subquery()
         )
-        cnt_q = (
-            select(func.count()).where(UserRating.rated_id == rated_id).scalar_subquery()
-        )
+        cnt_q = select(func.count()).where(UserRating.rated_id == rated_id).scalar_subquery()
         await self.db.execute(
             update(User)
             .where(User.telegram_id == rated_id)
@@ -170,9 +168,7 @@ class SocialRepository:
                 and_(Friendship.friend_id == me, Friendship.user_id.in_(others)),
             ),
         )
-        return {
-            (b if a == me else a) for a, b in (await self.db.execute(stmt)).all()
-        }
+        return {(b if a == me else a) for a, b in (await self.db.execute(stmt)).all()}
 
     async def list_requests(self, me: int) -> tuple[list[Friendship], list[Friendship]]:
         stmt = (
@@ -244,9 +240,7 @@ class SocialRepository:
         )
         return (await self.db.execute(stmt)).scalar_one()
 
-    async def list_conversations(
-        self, me: int, limit: int = 50
-    ) -> list[tuple[DirectMessage, int]]:
+    async def list_conversations(self, me: int, limit: int = 50) -> list[tuple[DirectMessage, int]]:
         """One entry per conversation partner: (last message, unread count), newest first."""
         other = case(
             (DirectMessage.sender_id == me, DirectMessage.receiver_id),

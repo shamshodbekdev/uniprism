@@ -54,7 +54,7 @@ DETAIL_FIELDS = (
 )
 BASIC_FIELDS = ("qs_rank", "country", "city", "website")
 # Generated details: never touch rank/country (they come from the QS list).
-EXTRA_FIELDS = tuple(f for f in DETAIL_FIELDS if f not in ("qs_rank", "country")) + ("description",)
+EXTRA_FIELDS = (*(f for f in DETAIL_FIELDS if f not in ("qs_rank", "country")), "description")
 
 # Same university, spelled differently in the two source files
 # (qs_top1000.json name -> qs_top100_en.json name). Found by dry-run: same QS rank.
@@ -180,7 +180,9 @@ async def seed() -> int:
         top100 = _load(TOP100_JSON)
         filled = _fill_missing_ranks(top100)
         _translate_countries(top100, TOP100_JSON.name)
-        log(f"{TOP100_JSON.name}: {len(top100)} entries ({filled} missing ranks inferred from position)")
+        log(
+            f"{TOP100_JSON.name}: {len(top100)} entries ({filled} missing ranks inferred from position)"
+        )
         c, u, _ = await _upsert(session, top100, DETAIL_FIELDS, overwrite=True)
         log(f"top100: created={c} updated={u}")
 
@@ -199,7 +201,9 @@ async def seed() -> int:
             c, u, _ = await _upsert(session, extra, EXTRA_FIELDS, overwrite=True)
             log(f"{EXTRA_JSON.name}: {len(extra)} entries, created={c} updated={u}")
             if c:
-                log(f"WARNING {EXTRA_JSON.name}: {c} names matched no existing row and were created")
+                log(
+                    f"WARNING {EXTRA_JSON.name}: {c} names matched no existing row and were created"
+                )
 
         total = (await session.execute(select(func.count(University.id)))).scalar_one()
         # Sanity: two rows with the same QS rank and country are likely one
@@ -224,6 +228,6 @@ async def seed() -> int:
 if __name__ == "__main__":
     try:
         asyncio.run(seed())
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         log(f"FAILED: {exc!r}")
         sys.exit(1)

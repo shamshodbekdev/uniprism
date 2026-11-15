@@ -4,7 +4,9 @@ from app.schemas.chat import HISTORY_MAX_ITEMS, MESSAGE_MAX_LENGTH, ChatRequest
 
 
 def _turns(n: int) -> list[dict]:
-    return [{"role": "user" if i % 2 == 0 else "assistant", "content": f"msg {i}"} for i in range(n)]
+    return [
+        {"role": "user" if i % 2 == 0 else "assistant", "content": f"msg {i}"} for i in range(n)
+    ]
 
 
 def test_long_history_keeps_most_recent_items():
@@ -20,7 +22,10 @@ def test_long_ai_reply_in_history_is_clipped_not_rejected():
 
 
 def test_empty_history_entries_are_dropped():
-    req = ChatRequest(message="hi", history=[{"role": "user", "content": "  "}, {"role": "assistant", "content": "ok"}])
+    req = ChatRequest(
+        message="hi",
+        history=[{"role": "user", "content": "  "}, {"role": "assistant", "content": "ok"}],
+    )
     assert [m.content for m in req.history] == ["ok"]
 
 

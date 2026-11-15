@@ -49,7 +49,11 @@ COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 # Labels checked against Wikidata (an earlier version had Q23002054 — "private
 # not-for-profit educational institution" — in the public set).
 PUBLIC_QIDS = {"Q875538", "Q62078547"}  # public university, public research university
-PRIVATE_QIDS = {"Q902104", "Q23002042", "Q23002054"}  # private university, private educational institution, private not-for-profit
+PRIVATE_QIDS = {
+    "Q902104",
+    "Q23002042",
+    "Q23002054",
+}  # private university, private educational institution, private not-for-profit
 
 IMAGE_SKIP = re.compile(
     r"logo|seal|emblem|coat[_ ]of[_ ]arms|crest|flag|map|wappen|signature|icon|diagram|chart|"
@@ -63,7 +67,20 @@ IMAGE_PREFER = re.compile(
     r"gebäude|bâtiment|edificio|kampus|panorama",
     re.I,
 )
-GENERIC_NAME_WORDS = {"university", "universite", "universitat", "universidad", "college", "institute", "of", "the", "and", "de", "di", "technology"}
+GENERIC_NAME_WORDS = {
+    "university",
+    "universite",
+    "universitat",
+    "universidad",
+    "college",
+    "institute",
+    "of",
+    "the",
+    "and",
+    "de",
+    "di",
+    "technology",
+}
 
 # Wikipedia search picked the wrong article for these (found by reviewing
 # wiki_title in the output): DB name -> correct English Wikipedia title.
@@ -98,7 +115,8 @@ WIKI_TITLE_OVERRIDES = {
     "Shanghai University": "Shanghai University",
     "Universitat de Valencia": "University of Valencia",
     "Stony Brook University, State University of New York": "Stony Brook University",
-    "University of Electronic Science and Technology of China": "University of Electronic Science and Technology of China",    "Washington State University": "Washington State University",
+    "University of Electronic Science and Technology of China": "University of Electronic Science and Technology of China",
+    "Washington State University": "Washington State University",
     "Universiti Tenaga Nasional (UNITEN)": "Universiti Tenaga Nasional",
     "Northumbria University QAHE- London campus": "Northumbria University",
     "Universidad de Santiago de Chile (USACH)": "University of Santiago, Chile",
@@ -125,7 +143,8 @@ WIKI_TITLE_OVERRIDES = {
     "University of Hawaiʻi at Mānoa": "University of Hawaiʻi at Mānoa",
     "China Medical University": "China Medical University (Taiwan)",
     "Universidad Austral": "Austral University",
-    "Lincoln University College": "Lincoln University College",    "Oregon State University": "Oregon State University",
+    "Lincoln University College": "Lincoln University College",
+    "Oregon State University": "Oregon State University",
     "Soochow University": "Soochow University (Suzhou)",
     "Lanzhou University": "Lanzhou University",
     "Shiraz University": "Shiraz University",
@@ -140,7 +159,8 @@ WIKI_TITLE_OVERRIDES = {
     "University of Wroclaw": "University of Wrocław",
     "Dhofar University": "Dhofar University",
     "Khon Kaen University": "Khon Kaen University",
-    "Universidad Europea": "European University of Madrid",    "Nanjing Normal University": "Nanjing Normal University",
+    "Universidad Europea": "European University of Madrid",
+    "Nanjing Normal University": "Nanjing Normal University",
     "Universita' degli Studi di Ferrara": "University of Ferrara",
     "Universitat Internacional de Catalunya": "International University of Catalonia",
     "University of Nizwa": "University of Nizwa",
@@ -185,9 +205,13 @@ MANUAL_FIXES: dict[str, dict[str, Any]] = {
     "SEGi UNIVERSITY": {"website": "https://www.segi.edu.my"},
     "Université de Rennes": {"website": "https://www.univ-rennes.fr"},
     "Buketov Karaganda National Research University": {"website": "https://buketov.edu.kz"},
-    "Dhofar University": {"website": "https://www.du.edu.om"},  # resolves; not reachable from our server
+    "Dhofar University": {
+        "website": "https://www.du.edu.om"
+    },  # resolves; not reachable from our server
     "Technische Universität Braunschweig": {"website": "https://www.tu-braunschweig.de"},
-    "Kazakh National Agrarian Research University (KazNARU)": {"website": "https://kaznaru.edu.kz"},  # resolves; not reachable from our server
+    "Kazakh National Agrarian Research University (KazNARU)": {
+        "website": "https://kaznaru.edu.kz"
+    },  # resolves; not reachable from our server
     # Gemini type lookup hit the quota (429); well-known status set by hand.
     "Viet Nam National University Ho Chi Minh City (VNU-HCM)": {"type": "Davlat"},
     "University of Seoul": {"type": "Davlat"},  # run by the Seoul city government
@@ -241,11 +265,20 @@ def _search_name(name: str) -> str:
 
 async def wikimedia_facts(client: httpx.AsyncClient, name: str) -> dict[str, Any]:
     """Wikipedia title + Wikidata facts + Commons photos. Missing pieces stay None/[]."""
-    facts: dict[str, Any] = {"wiki_title": None, "website": None, "founded": None, "type": None, "images": [], "city": None}
+    facts: dict[str, Any] = {
+        "wiki_title": None,
+        "website": None,
+        "founded": None,
+        "type": None,
+        "images": [],
+        "city": None,
+    }
     title = WIKI_TITLE_OVERRIDES.get(name)
     if title is None:
         q = _search_name(name)
-        res = await _get(client, WIKI_API, action="query", list="search", srsearch=f"{q} university", srlimit=1)
+        res = await _get(
+            client, WIKI_API, action="query", list="search", srsearch=f"{q} university", srlimit=1
+        )
         hits = res.get("query", {}).get("search", [])
         if not hits:
             return facts
@@ -287,11 +320,20 @@ async def wikimedia_facts(client: httpx.AsyncClient, name: str) -> dict[str, Any
     cats = [v for v in values("P373") if isinstance(v, str)]
     if cats:
         cm = await _get(
-            client, COMMONS_API, action="query", list="categorymembers",
-            cmtitle=f"Category:{cats[0]}", cmtype="file", cmlimit=50,
+            client,
+            COMMONS_API,
+            action="query",
+            list="categorymembers",
+            cmtitle=f"Category:{cats[0]}",
+            cmtype="file",
+            cmlimit=50,
         )
-        images += [m["title"].removeprefix("File:") for m in cm.get("query", {}).get("categorymembers", [])]
-    facts["images"] = pick_images(images, name, own_image=len([v for v in values("P18") if isinstance(v, str)]))
+        images += [
+            m["title"].removeprefix("File:") for m in cm.get("query", {}).get("categorymembers", [])
+        ]
+    facts["images"] = pick_images(
+        images, name, own_image=len([v for v in values("P18") if isinstance(v, str)])
+    )
     return facts
 
 
@@ -306,7 +348,11 @@ def type_from_kinds(kinds: set[str]) -> str | None:
 def pick_images(files: list[str], uni_name: str, own_image: int) -> list[str]:
     """Up to 4 JPEG campus photos: the Wikidata image(s), then category files
     that look like buildings/grounds or name the university. Others are dropped."""
-    tokens = {t for t in re.findall(r"[a-z]{4,}", _search_name(uni_name).lower()) if t not in GENERIC_NAME_WORDS}
+    tokens = {
+        t
+        for t in re.findall(r"[a-z]{4,}", _search_name(uni_name).lower())
+        if t not in GENERIC_NAME_WORDS
+    }
     seen: set[str] = set()
     scored: list[tuple[int, int, str]] = []
     for i, f in enumerate(files):
@@ -314,7 +360,11 @@ def pick_images(files: list[str], uni_name: str, own_image: int) -> list[str]:
             continue
         seen.add(f)
         low = f.lower()
-        score = 3 if i < own_image else (2 if IMAGE_PREFER.search(f) else 0) + (1 if any(t in low for t in tokens) else 0)
+        score = (
+            3
+            if i < own_image
+            else (2 if IMAGE_PREFER.search(f) else 0) + (1 if any(t in low for t in tokens) else 0)
+        )
         if score:
             scored.append((-score, i, f))
     ranked = [(s, f) for s, _, f in sorted(scored)]
@@ -329,7 +379,10 @@ def pick_images(files: list[str], uni_name: str, own_image: int) -> list[str]:
 SCHEMA = {
     "type": "object",
     "properties": {
-        "city": {"type": "string", "description": "Shahar nomi o'zbekcha (lotin), masalan 'Gent', 'Bazel'"},
+        "city": {
+            "type": "string",
+            "description": "Shahar nomi o'zbekcha (lotin), masalan 'Gent', 'Bazel'",
+        },
         "type": {"type": "string", "enum": ["Davlat", "Xususiy"]},
         "description": {"type": "string"},
         "famous_for": {"type": "string"},
@@ -341,8 +394,16 @@ SCHEMA = {
         "international_opportunities": {"type": "string"},
     },
     "required": [
-        "city", "type", "description", "famous_for", "fields", "admission_specific",
-        "language_requirements", "tuition", "financial_aid", "international_opportunities",
+        "city",
+        "type",
+        "description",
+        "famous_for",
+        "fields",
+        "admission_specific",
+        "language_requirements",
+        "tuition",
+        "financial_aid",
+        "international_opportunities",
     ],
 }
 
@@ -368,7 +429,14 @@ FIELD_GUIDE = """Maydonlar:
 
 
 def example_block(examples: list[dict[str, Any]]) -> str:
-    keep = ("name", "famous_for", "admission_requirements", "language_requirements", "financial_aid", "international_opportunities")
+    keep = (
+        "name",
+        "famous_for",
+        "admission_requirements",
+        "language_requirements",
+        "financial_aid",
+        "international_opportunities",
+    )
     return json.dumps([{k: e.get(k) for k in keep} for e in examples], ensure_ascii=False, indent=1)
 
 
@@ -378,7 +446,13 @@ async def generate_text(gemini, row: University, examples: list[dict[str, Any]])
         f"Uslub namunasi (boshqa universitetlar, shu formatda yoz):\n{example_block(examples)}\n\n"
         f"{FIELD_GUIDE}\n\nJSON qaytar."
     )
-    return await gemini.generate_json(prompt=prompt, schema=SCHEMA, system_instruction=SYSTEM, temperature=0.3, max_output_tokens=2048)
+    return await gemini.generate_json(
+        prompt=prompt,
+        schema=SCHEMA,
+        system_instruction=SYSTEM,
+        temperature=0.3,
+        max_output_tokens=2048,
+    )
 
 
 # ---------------------------------------------------------------- main
@@ -405,7 +479,10 @@ async def refetch_overrides() -> int:
         for u in done:
             # Only entries still pointing at the wrong article: re-pulling fixed
             # ones again would just churn (and once overwrote hand fixes).
-            if u["name"] not in WIKI_TITLE_OVERRIDES or u.get("wiki_title") == WIKI_TITLE_OVERRIDES[u["name"]]:
+            if (
+                u["name"] not in WIKI_TITLE_OVERRIDES
+                or u.get("wiki_title") == WIKI_TITLE_OVERRIDES[u["name"]]
+            ):
                 continue
             f = await wikimedia_facts(client, u["name"])
             u.update(wiki_title=f["wiki_title"], website=f["website"], images=f["images"])
@@ -413,12 +490,18 @@ async def refetch_overrides() -> int:
             # or type (that turned Siena/Brescia private). --refresh-types refills a gap.
             u["founded"] = f["founded"]
             u["type"] = f["type"]
-            log(f"refetched {u['name']} → {f['wiki_title']!r} site={f['website']} founded={u['founded']} imgs={len(f['images'])}")
+            log(
+                f"refetched {u['name']} → {f['wiki_title']!r} site={f['website']} founded={u['founded']} imgs={len(f['images'])}"
+            )
     save(done)
     return 0
 
 
-TYPE_SCHEMA = {"type": "object", "properties": {"type": {"type": "string", "enum": ["Davlat", "Xususiy"]}}, "required": ["type"]}
+TYPE_SCHEMA = {
+    "type": "object",
+    "properties": {"type": {"type": "string", "enum": ["Davlat", "Xususiy"]}},
+    "required": ["type"],
+}
 
 
 async def ask_type(name: str) -> str | None:
@@ -426,10 +509,12 @@ async def ask_type(name: str) -> str | None:
     try:
         res = await get_gemini_client().generate_json(
             prompt=f"Is '{name}' a public (state/national) or a private university? "
-                   "Answer 'Davlat' for public, 'Xususiy' for private.",
-            schema=TYPE_SCHEMA, temperature=0, max_output_tokens=50,
+            "Answer 'Davlat' for public, 'Xususiy' for private.",
+            schema=TYPE_SCHEMA,
+            temperature=0,
+            max_output_tokens=50,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         log(f"type lookup failed for {name}: {exc!r}"[:200])
         return None
     return res.get("type") if res.get("type") in ("Davlat", "Xususiy") else None
@@ -448,14 +533,33 @@ async def refresh_types(min_rank: int = 0) -> int:
             kind = None
             if u.get("wiki_title"):
                 try:
-                    pp = await _get(client, WIKI_API, action="query", prop="pageprops", titles=u["wiki_title"], redirects=1)
+                    pp = await _get(
+                        client,
+                        WIKI_API,
+                        action="query",
+                        prop="pageprops",
+                        titles=u["wiki_title"],
+                        redirects=1,
+                    )
                     page = next(iter(pp.get("query", {}).get("pages", {}).values()), {})
                     qid = page.get("pageprops", {}).get("wikibase_item")
                     if qid:
-                        wd = await _get(client, WIKIDATA_API, action="wbgetentities", ids=qid, props="claims")
-                        claims = wd.get("entities", {}).get(qid, {}).get("claims", {}).get("P31", [])
-                        kind = type_from_kinds({c.get("mainsnak", {}).get("datavalue", {}).get("value", {}).get("id") for c in claims})
-                except Exception as exc:  # noqa: BLE001
+                        wd = await _get(
+                            client, WIKIDATA_API, action="wbgetentities", ids=qid, props="claims"
+                        )
+                        claims = (
+                            wd.get("entities", {}).get(qid, {}).get("claims", {}).get("P31", [])
+                        )
+                        kind = type_from_kinds(
+                            {
+                                c.get("mainsnak", {})
+                                .get("datavalue", {})
+                                .get("value", {})
+                                .get("id")
+                                for c in claims
+                            }
+                        )
+                except Exception as exc:
                     # One flaky lookup used to crash the run and lose every change.
                     log(f"wikidata lookup failed for {u['name']}, skipped: {exc!r}"[:200])
                     continue
@@ -472,13 +576,20 @@ async def refresh_types(min_rank: int = 0) -> int:
             if checked % 25 == 0:
                 save(done)  # keep progress if the run is interrupted
     save(done)
-    log(f"undecided by Wikidata ({len(unknown)}), kept existing or asked Gemini: " + "; ".join(f"{n}={next(x['type'] for x in done if x['name'] == n)}" for n in unknown))
+    log(
+        f"undecided by Wikidata ({len(unknown)}), kept existing or asked Gemini: "
+        + "; ".join(f"{n}={next(x['type'] for x in done if x['name'] == n)}" for n in unknown)
+    )
     return 0
 
 
-async def main(limit: int, concurrency: int, delay: float = 0.0, retries: int = 3, retry_wait: float = 10.0) -> int:
+async def main(
+    limit: int, concurrency: int, delay: float = 0.0, retries: int = 3, retry_wait: float = 10.0
+) -> int:
     generic, examples_by_country = load_top100_refs()
-    default_examples = examples_by_country.get("USA", [])[:1] + examples_by_country.get("United Kingdom", [])[:1]
+    default_examples = (
+        examples_by_country.get("USA", [])[:1] + examples_by_country.get("United Kingdom", [])[:1]
+    )
 
     done: dict[str, dict[str, Any]] = {}
     if OUT_JSON.exists():
@@ -486,24 +597,35 @@ async def main(limit: int, concurrency: int, delay: float = 0.0, retries: int = 
 
     async with AsyncSessionLocal() as session:
         rows = (
-            await session.execute(
-                select(University)
-                .where(
-                    University.qs_rank.is_not(None),
-                    and_(University.famous_for.is_(None), University.admission_requirements.is_(None)),
+            (
+                await session.execute(
+                    select(University)
+                    .where(
+                        University.qs_rank.is_not(None),
+                        and_(
+                            University.famous_for.is_(None),
+                            University.admission_requirements.is_(None),
+                        ),
+                    )
+                    .order_by(University.qs_rank, University.id)
                 )
-                .order_by(University.qs_rank, University.id)
             )
-        ).scalars().all()
+            .scalars()
+            .all()
+        )
     await engine.dispose()
     # Skip rows already generated (in the file but not yet applied to the DB)
     # BEFORE applying the limit, so each --limit batch makes progress.
     pending = [r for r in rows if r.name not in done]
     targets = pending[:limit]
     if not targets:
-        log(f"nothing to generate: {len(rows)} rows without details, all already in {OUT_JSON.name}")
+        log(
+            f"nothing to generate: {len(rows)} rows without details, all already in {OUT_JSON.name}"
+        )
         return 0
-    log(f"targets: {len(targets)} of {len(pending)} pending (ranks {targets[0].qs_rank}–{targets[-1].qs_rank})")
+    log(
+        f"targets: {len(targets)} of {len(pending)} pending (ranks {targets[0].qs_rank}–{targets[-1].qs_rank})"
+    )
 
     gemini = get_gemini_client()
     sem = asyncio.Semaphore(concurrency)
@@ -520,10 +642,14 @@ async def main(limit: int, concurrency: int, delay: float = 0.0, retries: int = 
                     ex = (examples_by_country.get(row.country) or [])[:2] or default_examples
                     text = await generate_text(gemini, row, ex)
                     break
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     if attempt > retries:
                         failed.append(row.name)
-                        log(f"FAILED {row.qs_rank} {row.name} after {attempt} attempts: {exc!r}"[:300])
+                        log(
+                            f"FAILED {row.qs_rank} {row.name} after {attempt} attempts: {exc!r}"[
+                                :300
+                            ]
+                        )
                         return
                     wait = retry_wait * attempt
                     log(f"retry {attempt}/{retries} for {row.name} in {wait:.0f}s: {exc!r}"[:200])
@@ -540,7 +666,8 @@ async def main(limit: int, concurrency: int, delay: float = 0.0, retries: int = 
             "wiki_title": facts["wiki_title"],  # for review only; not stored
             "city": (text.get("city") or "").strip() or None,
             "founded": facts["founded"],
-            "type": facts["type"] or (text.get("type") if text.get("type") in ("Davlat", "Xususiy") else None),
+            "type": facts["type"]
+            or (text.get("type") if text.get("type") in ("Davlat", "Xususiy") else None),
             "description": (text.get("description") or "").strip() or None,
             "famous_for": (text.get("famous_for") or "").strip() or None,
             "fields": (text.get("fields") or "").strip() or None,
@@ -548,14 +675,17 @@ async def main(limit: int, concurrency: int, delay: float = 0.0, retries: int = 
             "language_requirements": (text.get("language_requirements") or "").strip() or None,
             "tuition": f"{tuition}{TUITION_NOTE}" if tuition else None,
             "financial_aid": (text.get("financial_aid") or "").strip() or None,
-            "international_opportunities": (text.get("international_opportunities") or "").strip() or None,
+            "international_opportunities": (text.get("international_opportunities") or "").strip()
+            or None,
             "website": facts["website"],
             "images": facts["images"],
         }
         async with lock:
             done[row.name] = entry
             save(list(done.values()))
-        log(f"ok {row.qs_rank:>4} {row.name} → wiki={facts['wiki_title']!r} site={bool(facts['website'])} imgs={len(facts['images'])}")
+        log(
+            f"ok {row.qs_rank:>4} {row.name} → wiki={facts['wiki_title']!r} site={bool(facts['website'])} imgs={len(facts['images'])}"
+        )
 
     async with httpx.AsyncClient(headers=UA, timeout=30, follow_redirects=True) as client:
         await asyncio.gather(*(one(client, r) for r in targets))
@@ -568,15 +698,37 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=100)
     ap.add_argument("--concurrency", type=int, default=3)
-    ap.add_argument("--delay", type=float, default=0.0, help="seconds to wait after each university (use with --concurrency 1)")
-    ap.add_argument("--retries", type=int, default=3, help="extra attempts per university after a failure")
-    ap.add_argument("--retry-wait", type=float, default=10.0, help="base wait before a retry (grows linearly)")
-    ap.add_argument("--refetch-overrides", action="store_true", help="only re-pull facts for WIKI_TITLE_OVERRIDES")
-    ap.add_argument("--refresh-types", action="store_true", help="only re-derive public/private from Wikidata")
-    ap.add_argument("--min-rank", type=int, default=0, help="with --refresh-types: only entries at this QS rank or lower")
+    ap.add_argument(
+        "--delay",
+        type=float,
+        default=0.0,
+        help="seconds to wait after each university (use with --concurrency 1)",
+    )
+    ap.add_argument(
+        "--retries", type=int, default=3, help="extra attempts per university after a failure"
+    )
+    ap.add_argument(
+        "--retry-wait", type=float, default=10.0, help="base wait before a retry (grows linearly)"
+    )
+    ap.add_argument(
+        "--refetch-overrides",
+        action="store_true",
+        help="only re-pull facts for WIKI_TITLE_OVERRIDES",
+    )
+    ap.add_argument(
+        "--refresh-types", action="store_true", help="only re-derive public/private from Wikidata"
+    )
+    ap.add_argument(
+        "--min-rank",
+        type=int,
+        default=0,
+        help="with --refresh-types: only entries at this QS rank or lower",
+    )
     args = ap.parse_args()
     if args.refetch_overrides:
         sys.exit(asyncio.run(refetch_overrides()))
     if args.refresh_types:
         sys.exit(asyncio.run(refresh_types(args.min_rank)))
-    sys.exit(asyncio.run(main(args.limit, args.concurrency, args.delay, args.retries, args.retry_wait)))
+    sys.exit(
+        asyncio.run(main(args.limit, args.concurrency, args.delay, args.retries, args.retry_wait))
+    )

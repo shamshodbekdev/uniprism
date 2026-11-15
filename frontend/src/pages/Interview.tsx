@@ -193,7 +193,7 @@ export default function Interview() {
             onClick={toggleRecording} 
             className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${isRecording ? "bg-danger text-white animate-pulse" : "bg-surface-subtle border border-border text-content-primary"}`}
           >
-            <Icon name="microphone" size={18} /> {isRecording ? "Stop" : "Mic"}
+            <Icon name="mic" size={18} /> {isRecording ? "Stop" : "Mic"}
           </button>
           <Button fullWidth onClick={nextQuestion}>
             {currentQIndex === questions.length - 1 ? "Finish & Evaluate" : "Next Question"}

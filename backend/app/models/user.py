@@ -66,9 +66,7 @@ class User(Base, TimestampMixin):
 
     # Set when Telegram reports the user blocked the bot (403 / my_chat_member
     # "kicked"); cleared when they come back. Also de-duplicates "left" alerts.
-    bot_blocked_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
+    bot_blocked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # Relationships (lazy="selectin" avoids async lazy-load issues)
     transactions: Mapped[list["CoinTransaction"]] = relationship(

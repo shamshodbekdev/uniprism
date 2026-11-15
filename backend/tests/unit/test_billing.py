@@ -31,8 +31,10 @@ async def _make_user(db, balance: int) -> User:
 
 
 async def _tx_count(db, user: User) -> int:
-    stmt = select(func.count()).select_from(CoinTransaction).where(
-        CoinTransaction.telegram_id == user.telegram_id
+    stmt = (
+        select(func.count())
+        .select_from(CoinTransaction)
+        .where(CoinTransaction.telegram_id == user.telegram_id)
     )
     return (await db.execute(stmt)).scalar_one()
 

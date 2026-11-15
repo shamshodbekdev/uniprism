@@ -100,4 +100,4 @@ if __name__ == "__main__":
         json.dumps(unique, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    print(f"Parsed {len(unique)} universities → {JSON_PATH}")  # noqa: T201
+    print(f"Parsed {len(unique)} universities → {JSON_PATH}")

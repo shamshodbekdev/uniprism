@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { isAxiosError } from "axios";
 import { motion, AnimatePresence } from "framer-motion";
 import * as ReactMarkdownModule from "react-markdown";
 const ReactMarkdown = ReactMarkdownModule.default || ReactMarkdownModule;
@@ -84,13 +85,12 @@ export default function AIChat() {
       setMessages((m) => [...m, { role: "assistant", content: res.reply }]);
     } catch (err: unknown) {
       let errorMessage = "An error occurred. Please try again.";
-      if (err.response?.data?.detail) {
-        if (Array.isArray(err.response.data.detail)) {
-          errorMessage = "Message format is invalid. Please write shorter.";
-        } else {
-          errorMessage = err.response.data.detail;
-        }
-      } else if (err.message) {
+      const detail = isAxiosError<{ detail?: unknown }>(err) ? err.response?.data?.detail : undefined;
+      if (detail) {
+        errorMessage = Array.isArray(detail)
+          ? "Message format is invalid. Please write shorter."
+          : String(detail);
+      } else if (err instanceof Error && err.message) {
         errorMessage = err.message;
       }
       setMessages((m) => [...m, { role: "assistant", content: `**Error:** ${errorMessage}` }]);
