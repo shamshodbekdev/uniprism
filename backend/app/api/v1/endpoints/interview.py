@@ -1,15 +1,20 @@
 """Interview Simulator endpoints."""
 
 import asyncio
+import contextlib
 import tempfile
 from pathlib import Path
 
 import structlog
-from fastapi import APIRouter, File, HTTPException, UploadFile, WebSocket
+from fastapi import APIRouter, File, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
 
 from app.api.v1.deps import CurrentUser, DBSession
+from app.core.app_state import is_admin, is_maintenance
 from app.core.constants import COST_INTERVIEW_EVAL
+from app.core.security import decode_token
+from app.db.session import AsyncSessionLocal
+from app.repositories.user import UserRepository
 from app.schemas.interview import (
     InterviewDimensions,
     InterviewEvaluateRequest,
@@ -19,6 +24,11 @@ from app.schemas.interview import (
 )
 from app.services.billing import charge, ensure_affordable
 from app.services.interview_service import InterviewService, InterviewServiceError
+from app.services.live_interview_service import (
+    LiveInterviewSession,
+    SessionBusyError,
+    claim_user_slot,
+)
 
 logger = structlog.get_logger(__name__)
 
@@ -103,17 +113,79 @@ async def evaluate_answer(
     )
 
 
-# ---------- Live voice interview (Gemini Live API) — Phase 0 skeleton ----------
+# ---------- Live voice interview (Gemini Live API) ----------
+
+AUTH_TIMEOUT_SECONDS = 10
+# Application close codes (4000-4999): 4400 bad handshake, 4401 auth, 4403 banned,
+# 4409 a session is already open, 4503 maintenance.
+WS_BAD_REQUEST = 4400
+WS_UNAUTHORIZED = 4401
+WS_FORBIDDEN = 4403
+WS_CONFLICT = 4409
+WS_UNAVAILABLE = 4503
 
 
-@router.post("/live-token")
-async def create_live_token(_user: CurrentUser) -> dict:
-    """Short-lived Gemini Live token for the browser. Placeholder until Phase 1."""
-    return {"token": None, "expires_at": None, "status": "not_implemented"}
+async def _authenticate_ws(token: object) -> int:
+    """Validate the JWT from the first WS message. Returns user id or a close code < 0."""
+    if not isinstance(token, str) or not token:
+        return -WS_UNAUTHORIZED
+    try:
+        user_id = int(decode_token(token).get("sub") or 0)
+    except (HTTPException, ValueError):
+        return -WS_UNAUTHORIZED
+    if not user_id:
+        return -WS_UNAUTHORIZED
+    # Short-lived DB session: never hold a connection for the whole voice call.
+    async with AsyncSessionLocal() as db:
+        user = await UserRepository(db).get_by_id(user_id)
+    if user is None:
+        return -WS_UNAUTHORIZED
+    if user.is_banned:
+        return -WS_FORBIDDEN
+    if not is_admin(user.telegram_id) and await is_maintenance():
+        return -WS_UNAVAILABLE
+    return user_id
 
 
 @router.websocket("/live")
 async def live_interview(websocket: WebSocket) -> None:
-    """Voice chat proxy to Gemini Live. For now: accept, then close."""
+    """Live spoken interview, proxied to Gemini Live.
+
+    The first message must be JSON within 10 s:
+    ``{"type": "auth", "token": "<JWT>", "university": "...", "major": "..."}``.
+    See app/services/live_interview_service.py for the rest of the protocol.
+    """
     await websocket.accept()
-    await websocket.close(code=1000, reason="Live interview is not available yet")
+    try:
+        first = await asyncio.wait_for(websocket.receive_json(), AUTH_TIMEOUT_SECONDS)
+    except (TimeoutError, ValueError, KeyError, WebSocketDisconnect):
+        await _close_quietly(websocket, WS_BAD_REQUEST, "Expected auth message")
+        return
+    if not isinstance(first, dict) or first.get("type") != "auth":
+        await _close_quietly(websocket, WS_BAD_REQUEST, "Expected auth message")
+        return
+
+    result = await _authenticate_ws(first.get("token"))
+    if result < 0:
+        await _close_quietly(websocket, -result, "Not allowed")
+        return
+    user_id = result
+
+    try:
+        with claim_user_slot(user_id):
+            session = LiveInterviewSession(
+                websocket,
+                user_id=user_id,
+                university=str(first.get("university") or ""),
+                major=str(first.get("major") or ""),
+            )
+            await session.run()
+    except SessionBusyError:
+        await _close_quietly(websocket, WS_CONFLICT, "Interview already in progress")
+        return
+    await _close_quietly(websocket, 1000, "Interview finished")
+
+
+async def _close_quietly(websocket: WebSocket, code: int, reason: str) -> None:
+    with contextlib.suppress(Exception):
+        await websocket.close(code=code, reason=reason)

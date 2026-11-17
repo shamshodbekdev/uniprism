@@ -1,0 +1,221 @@
+"""
+Live voice interview: bridges the browser WebSocket and a Gemini Live session.
+
+Wire protocol (after the auth handshake done by the endpoint):
+
+Browser -> server
+  binary frame                 16 kHz mono PCM16 microphone audio
+  {"type": "audio_end"}        mic paused; lets the model flush its buffer
+  {"type": "end"}              user finished the interview
+
+Server -> browser
+  {"type": "ready", "max_seconds": int}
+  binary frame                 24 kHz mono PCM16 model audio
+  {"type": "transcript", "role": "user" | "model", "text": str}
+  {"type": "interrupted"}      user barged in; drop queued playback
+  {"type": "turn_complete"}
+  {"type": "session_end", "reason": str, "transcript": [{"role", "text"}]}
+  {"type": "error", "message": str}
+"""
+
+import asyncio
+import contextlib
+import json
+from collections.abc import Iterator
+from dataclasses import dataclass, field
+from typing import Any
+
+import structlog
+from fastapi import WebSocket, WebSocketDisconnect
+
+from app.core.config import settings
+from app.integrations.gemini.live import GeminiLiveClient, GeminiLiveError, LiveEvent
+from app.integrations.gemini.prompts.interview import (
+    LIVE_INTERVIEW_KICKOFF,
+    LIVE_INTERVIEW_SYSTEM,
+)
+
+logger = structlog.get_logger(__name__)
+
+MAX_SESSION_SECONDS = 10 * 60
+MAX_AUDIO_CHUNK_BYTES = 64 * 1024  # 16 kHz PCM16 = 32 KB/s; browsers send ~100 ms chunks
+NUM_QUESTIONS = 5
+MAX_FIELD_LEN = 120
+
+# One live session per user at a time (the API runs a single uvicorn worker).
+_active_users: set[int] = set()
+
+
+class SessionBusyError(Exception):
+    """The user already has a live interview open."""
+
+
+@contextlib.contextmanager
+def claim_user_slot(user_id: int) -> Iterator[None]:
+    if user_id in _active_users:
+        raise SessionBusyError
+    _active_users.add(user_id)
+    try:
+        yield
+    finally:
+        _active_users.discard(user_id)
+
+
+def build_system_prompt(university: str, major: str) -> str:
+    university = (university or "").strip()[:MAX_FIELD_LEN] or "the university"
+    major = (major or "").strip()[:MAX_FIELD_LEN] or "their intended major"
+    return LIVE_INTERVIEW_SYSTEM.format(
+        university=university, major=major, num_questions=NUM_QUESTIONS
+    )
+
+
+@dataclass
+class Transcript:
+    """Merges streamed transcription fragments into whole speaker turns."""
+
+    turns: list[dict[str, str]] = field(default_factory=list)
+
+    def add(self, role: str, fragment: str) -> None:
+        if not fragment:
+            return
+        if self.turns and self.turns[-1]["role"] == role:
+            self.turns[-1]["text"] += fragment
+        else:
+            self.turns.append({"role": role, "text": fragment})
+
+    def as_list(self) -> list[dict[str, str]]:
+        cleaned = ({"role": t["role"], "text": " ".join(t["text"].split())} for t in self.turns)
+        return [t for t in cleaned if t["text"]]
+
+
+class LiveInterviewSession:
+    """One browser <-> Gemini Live bridge. ``run()`` returns when it is over."""
+
+    def __init__(
+        self,
+        websocket: WebSocket,
+        *,
+        user_id: int,
+        university: str,
+        major: str,
+        client: GeminiLiveClient | None = None,
+        max_seconds: float | None = None,
+    ) -> None:
+        self._ws = websocket
+        self._user_id = user_id
+        self._max_seconds = max_seconds or MAX_SESSION_SECONDS
+        self._client = client or GeminiLiveClient(
+            api_key=settings.gemini_api_key,
+            system_instruction=build_system_prompt(university, major),
+        )
+        self.transcript = Transcript()
+
+    async def _send_json(self, payload: dict[str, Any]) -> None:
+        await self._ws.send_text(json.dumps(payload))
+
+    async def _upstream(self) -> str:
+        """Browser -> Gemini. Returns the reason the user side stopped."""
+        while True:
+            message = await self._ws.receive()
+            if message["type"] == "websocket.disconnect":
+                return "client_disconnected"
+            data = message.get("bytes")
+            if data is not None:
+                if len(data) > MAX_AUDIO_CHUNK_BYTES:
+                    await self._send_json({"type": "error", "message": "Audio chunk too large."})
+                    return "protocol_error"
+                await self._client.send_audio(data)
+                continue
+            try:
+                control = json.loads(message.get("text") or "")
+            except ValueError:
+                continue
+            kind = control.get("type") if isinstance(control, dict) else None
+            if kind == "end":
+                return "user_ended"
+            if kind == "audio_end":
+                await self._client.end_audio_stream()
+
+    async def _downstream(self) -> str:
+        """Gemini -> browser. Returns when the model side closes."""
+        async for event in self._client.receive():
+            await self._forward(event)
+        return "model_closed"
+
+    async def _forward(self, event: LiveEvent) -> None:
+        if event.audio is not None:
+            await self._ws.send_bytes(event.audio)
+        elif event.input_transcript is not None:
+            self.transcript.add("user", event.input_transcript)
+            await self._send_json(
+                {"type": "transcript", "role": "user", "text": event.input_transcript}
+            )
+        elif event.output_transcript is not None:
+            self.transcript.add("model", event.output_transcript)
+            await self._send_json(
+                {"type": "transcript", "role": "model", "text": event.output_transcript}
+            )
+        elif event.interrupted:
+            await self._send_json({"type": "interrupted"})
+        elif event.turn_complete:
+            await self._send_json({"type": "turn_complete"})
+
+    async def run(self) -> str:
+        """Run the bridge until the user ends, disconnects, or time runs out."""
+        try:
+            await self._client.connect()
+        except GeminiLiveError:
+            await self._send_json(
+                {"type": "error", "message": "Voice interviewer is unavailable. Try again later."}
+            )
+            return "connect_failed"
+
+        reason = "unknown"
+        tasks: list[asyncio.Task[str]] = []
+        try:
+            await self._send_json({"type": "ready", "max_seconds": self._max_seconds})
+            await self._client.send_text(LIVE_INTERVIEW_KICKOFF)
+
+            tasks = [
+                asyncio.create_task(self._upstream()),
+                asyncio.create_task(self._downstream()),
+            ]
+            done, _ = await asyncio.wait(
+                tasks, timeout=self._max_seconds, return_when=asyncio.FIRST_COMPLETED
+            )
+            if not done:
+                reason = "time_limit"
+            else:
+                task = done.pop()
+                exc = task.exception()
+                if isinstance(exc, WebSocketDisconnect):
+                    reason = "client_disconnected"
+                elif exc is not None:
+                    logger.error("live_interview_failed", user_id=self._user_id, error=repr(exc))
+                    reason = "error"
+                else:
+                    reason = task.result()
+        finally:
+            for task in tasks:
+                task.cancel()
+            for task in tasks:
+                with contextlib.suppress(asyncio.CancelledError, Exception):
+                    await task
+            await self._client.close()
+
+        if reason != "client_disconnected":
+            with contextlib.suppress(Exception):
+                await self._send_json(
+                    {
+                        "type": "session_end",
+                        "reason": reason,
+                        "transcript": self.transcript.as_list(),
+                    }
+                )
+        logger.info(
+            "live_interview_ended",
+            user_id=self._user_id,
+            reason=reason,
+            turns=len(self.transcript.turns),
+        )
+        return reason
