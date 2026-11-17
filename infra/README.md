@@ -32,7 +32,7 @@ docker compose logs -f backend
 | PostgreSQL | `localhost:5432` |
 | Redis | `localhost:6379` |
 
-The Makefile shortcuts `make docker-up`, `make docker-down` and `make docker-logs` target this stack.
+The Makefile shortcuts `make dev-up`, `make dev-down` and `make dev-logs` target this stack. Production uses the `make prod-*` and `make deploy` targets, which run against the root compose file.
 
 ## Known gaps
 
