@@ -21,6 +21,7 @@ const QUICK_ACTIONS: QuickAction[] = [
   { label: "Match Rate", icon: "match", to: ROUTES.MATCH_RATE },
   { label: "Activities", icon: "activity", to: ROUTES.ACTIVITIES, badge: "new" },
   { label: "Interview Prep", icon: "interview", to: ROUTES.INTERVIEW, badge: "new" },
+  { label: "Speaking Practice", icon: "mic", to: ROUTES.SPEAKING, badge: "new" },
   { label: "Flash Quiz", icon: "quiz", to: ROUTES.QUIZ },
   { label: "Deadlines", icon: "deadline", to: ROUTES.DEADLINES, badge: "new" },
   { label: "Portfolio", icon: "portfolio", to: ROUTES.PORTFOLIO, badge: "hot" },

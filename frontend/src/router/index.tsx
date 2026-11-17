@@ -20,6 +20,7 @@ const Profile = lazy(() => import("@/pages/Profile"));
 const Scholarships = lazy(() => import("@/pages/Scholarships"));
 const Activities = lazy(() => import("@/pages/Activities"));
 const Interview = lazy(() => import("@/pages/Interview"));
+const SpeakingPractice = lazy(() => import("@/pages/SpeakingPractice"));
 const Deadlines = lazy(() => import("@/pages/Deadlines"));
 const Portfolio = lazy(() => import("@/pages/Portfolio"));
 const LiveChat = lazy(() => import("@/pages/LiveChat"));
@@ -49,6 +50,7 @@ export function AppRouter() {
         <Route path={ROUTES.SCHOLARSHIPS} element={<AppShell title="Scholarships" showBack><Scholarships /></AppShell>} />
         <Route path={ROUTES.ACTIVITIES} element={<AppShell title="Activities" showBack><Activities /></AppShell>} />
         <Route path={ROUTES.INTERVIEW} element={<AppShell title="Interview Prep" showBack><Interview /></AppShell>} />
+        <Route path={ROUTES.SPEAKING} element={<AppShell title="Speaking Practice" showBack><SpeakingPractice /></AppShell>} />
         <Route path={ROUTES.DEADLINES} element={<AppShell title="Deadlines" showBack><Deadlines /></AppShell>} />
         <Route path={ROUTES.LIVE_CHAT} element={<AppShell title="Study Together" showBack={false}><LiveChat /></AppShell>} />
         <Route path={ROUTES.SETTINGS} element={<AppShell title="Settings" showBack><Settings /></AppShell>} />

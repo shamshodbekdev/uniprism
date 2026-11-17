@@ -24,6 +24,7 @@ export const ROUTES = {
   SCHOLARSHIPS: "/scholarships",
   ACTIVITIES: "/activities",
   INTERVIEW: "/interview",
+  SPEAKING: "/speaking",
   DEADLINES: "/deadlines",
   PORTFOLIO: "/portfolio",
   LIVE_CHAT: "/live-chat",
