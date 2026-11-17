@@ -9,7 +9,7 @@ Browser -> server
   {"type": "end"}              user finished the interview
 
 Server -> browser
-  {"type": "ready", "max_seconds": int}
+  {"type": "ready", "max_seconds": int, "session_id": int, "quota": {...}}
   binary frame                 24 kHz mono PCM16 model audio
   {"type": "transcript", "role": "user" | "model", "text": str}
   {"type": "interrupted"}      user barged in; drop queued playback
@@ -23,17 +23,22 @@ import contextlib
 import json
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta
 from typing import Any
 
 import structlog
 from fastapi import WebSocket, WebSocketDisconnect
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.integrations.gemini.live import GeminiLiveClient, GeminiLiveError, LiveEvent
 from app.integrations.gemini.prompts.interview import (
+    DEFAULT_LIVE_PERSONA,
     LIVE_INTERVIEW_KICKOFF,
-    LIVE_INTERVIEW_SYSTEM,
+    LIVE_PERSONAS,
 )
+from app.repositories.speaking import SpeakingSessionRepository
+from app.services.admin_service import local_day_start
 
 logger = structlog.get_logger(__name__)
 
@@ -41,6 +46,7 @@ MAX_SESSION_SECONDS = 10 * 60
 MAX_AUDIO_CHUNK_BYTES = 64 * 1024  # 16 kHz PCM16 = 32 KB/s; browsers send ~100 ms chunks
 NUM_QUESTIONS = 5
 MAX_FIELD_LEN = 120
+DAILY_SESSION_LIMIT = 5  # per user per Tashkent calendar day
 
 # One live session per user at a time (the API runs a single uvicorn worker).
 _active_users: set[int] = set()
@@ -61,12 +67,50 @@ def claim_user_slot(user_id: int) -> Iterator[None]:
         _active_users.discard(user_id)
 
 
-def build_system_prompt(university: str, major: str) -> str:
-    university = (university or "").strip()[:MAX_FIELD_LEN] or "the university"
-    major = (major or "").strip()[:MAX_FIELD_LEN] or "their intended major"
-    return LIVE_INTERVIEW_SYSTEM.format(
-        university=university, major=major, num_questions=NUM_QUESTIONS
+def clean_field(value: object) -> str:
+    return " ".join(str(value or "").split())[:MAX_FIELD_LEN]
+
+
+def resolve_persona(persona: object) -> str:
+    return (
+        persona if isinstance(persona, str) and persona in LIVE_PERSONAS else DEFAULT_LIVE_PERSONA
     )
+
+
+def build_system_prompt(persona: str, university: str, major: str) -> tuple[str, str]:
+    """Return (system prompt, voice name) for a persona."""
+    template, voice = LIVE_PERSONAS[resolve_persona(persona)]
+    prompt = template.format(
+        university=clean_field(university) or "the university",
+        major=clean_field(major) or "their intended major",
+        num_questions=NUM_QUESTIONS,
+    )
+    return prompt, voice
+
+
+@dataclass(frozen=True)
+class Quota:
+    limit: int
+    used: int
+    resets_at: datetime
+
+    @property
+    def remaining(self) -> int:
+        return max(0, self.limit - self.used)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "limit": self.limit,
+            "used": self.used,
+            "remaining": self.remaining,
+            "resets_at": self.resets_at.isoformat(),
+        }
+
+
+async def get_quota(db: AsyncSession, user_id: int, now: datetime | None = None) -> Quota:
+    day_start = local_day_start(now)
+    used = await SpeakingSessionRepository(db).count_since(user_id, day_start)
+    return Quota(DAILY_SESSION_LIMIT, used, day_start + timedelta(days=1))
 
 
 @dataclass
@@ -96,17 +140,20 @@ class LiveInterviewSession:
         websocket: WebSocket,
         *,
         user_id: int,
+        persona: str,
         university: str,
         major: str,
         client: GeminiLiveClient | None = None,
         max_seconds: float | None = None,
+        ready_info: dict[str, Any] | None = None,
     ) -> None:
         self._ws = websocket
         self._user_id = user_id
         self._max_seconds = max_seconds or MAX_SESSION_SECONDS
+        self._ready_info = ready_info or {}
+        prompt, voice = build_system_prompt(persona, university, major)
         self._client = client or GeminiLiveClient(
-            api_key=settings.gemini_api_key,
-            system_instruction=build_system_prompt(university, major),
+            api_key=settings.gemini_api_key, system_instruction=prompt, voice=voice
         )
         self.transcript = Transcript()
 
@@ -173,7 +220,9 @@ class LiveInterviewSession:
         reason = "unknown"
         tasks: list[asyncio.Task[str]] = []
         try:
-            await self._send_json({"type": "ready", "max_seconds": self._max_seconds})
+            await self._send_json(
+                {"type": "ready", "max_seconds": self._max_seconds, **self._ready_info}
+            )
             await self._client.send_text(LIVE_INTERVIEW_KICKOFF)
 
             tasks = [

@@ -14,6 +14,8 @@ from app.core.app_state import is_admin, is_maintenance
 from app.core.constants import COST_INTERVIEW_EVAL
 from app.core.security import decode_token
 from app.db.session import AsyncSessionLocal
+from app.integrations.gemini.live import DEFAULT_LIVE_MODEL
+from app.repositories.speaking import SpeakingSessionRepository
 from app.repositories.user import UserRepository
 from app.schemas.interview import (
     InterviewDimensions,
@@ -26,8 +28,12 @@ from app.services.billing import charge, ensure_affordable
 from app.services.interview_service import InterviewService, InterviewServiceError
 from app.services.live_interview_service import (
     LiveInterviewSession,
+    Quota,
     SessionBusyError,
     claim_user_slot,
+    clean_field,
+    get_quota,
+    resolve_persona,
 )
 
 logger = structlog.get_logger(__name__)
@@ -117,11 +123,12 @@ async def evaluate_answer(
 
 AUTH_TIMEOUT_SECONDS = 10
 # Application close codes (4000-4999): 4400 bad handshake, 4401 auth, 4403 banned,
-# 4409 a session is already open, 4503 maintenance.
+# 4409 a session is already open, 4429 daily limit reached, 4503 maintenance.
 WS_BAD_REQUEST = 4400
 WS_UNAUTHORIZED = 4401
 WS_FORBIDDEN = 4403
 WS_CONFLICT = 4409
+WS_DAILY_LIMIT = 4429
 WS_UNAVAILABLE = 4503
 
 
@@ -152,7 +159,8 @@ async def live_interview(websocket: WebSocket) -> None:
     """Live spoken interview, proxied to Gemini Live.
 
     The first message must be JSON within 10 s:
-    ``{"type": "auth", "token": "<JWT>", "university": "...", "major": "..."}``.
+    ``{"type": "auth", "token": "<JWT>", "persona": "friendly_officer" | "tough_tutor"
+    | "ielts_examiner", "university": "...", "major": "..."}``.
     See app/services/live_interview_service.py for the rest of the protocol.
     """
     await websocket.accept()
@@ -171,19 +179,83 @@ async def live_interview(websocket: WebSocket) -> None:
         return
     user_id = result
 
+    persona = resolve_persona(first.get("persona"))
+    university = clean_field(first.get("university")) or None
+    major = clean_field(first.get("major")) or None
+    if persona == "ielts_examiner":  # the IELTS test is not about a school
+        university = major = None
+
     try:
         with claim_user_slot(user_id):
+            # Quota check + row insert in one short transaction; the slot above
+            # stops the same user from racing two connects past the limit.
+            async with AsyncSessionLocal() as db, db.begin():
+                quota = await get_quota(db, user_id)
+                if quota.remaining <= 0:
+                    await _close_quietly(websocket, WS_DAILY_LIMIT, "Daily limit reached")
+                    return
+                row = await SpeakingSessionRepository(db).create(
+                    telegram_id=user_id,
+                    persona=persona,
+                    university=university,
+                    major=major,
+                    model=DEFAULT_LIVE_MODEL,
+                )
+                session_id = row.id
+            used = quota.used + 1
             session = LiveInterviewSession(
                 websocket,
                 user_id=user_id,
-                university=str(first.get("university") or ""),
-                major=str(first.get("major") or ""),
+                persona=persona,
+                university=university or "",
+                major=major or "",
+                ready_info={
+                    "session_id": session_id,
+                    "quota": Quota(quota.limit, used, quota.resets_at).as_dict(),
+                },
             )
-            await session.run()
+            reason = "error"
+            try:
+                reason = await session.run()
+            finally:
+                # Always close the row, so a crash never leaves it "running".
+                async with AsyncSessionLocal() as db, db.begin():
+                    await SpeakingSessionRepository(db).finish(
+                        session_id, end_reason=reason, transcript=session.transcript.as_list()
+                    )
     except SessionBusyError:
         await _close_quietly(websocket, WS_CONFLICT, "Interview already in progress")
         return
     await _close_quietly(websocket, 1000, "Interview finished")
+
+
+@router.get("/live/quota")
+async def live_quota(user: CurrentUser, db: DBSession) -> dict:
+    """How many live voice sessions the user has left today."""
+    return (await get_quota(db, user.telegram_id)).as_dict()
+
+
+@router.get("/live/sessions")
+async def live_sessions(user: CurrentUser, db: DBSession, limit: int = 20) -> dict:
+    """The user's finished live voice sessions, newest first, with transcripts."""
+    rows = await SpeakingSessionRepository(db).list_for_user(
+        user.telegram_id, limit=max(1, min(limit, 50))
+    )
+    return {
+        "sessions": [
+            {
+                "id": r.id,
+                "persona": r.persona,
+                "university": r.university,
+                "major": r.major,
+                "started_at": r.created_at.isoformat(),
+                "duration_seconds": r.duration_seconds,
+                "end_reason": r.end_reason,
+                "transcript": r.transcript,
+            }
+            for r in rows
+        ]
+    }
 
 
 async def _close_quietly(websocket: WebSocket, code: int, reason: str) -> None:
