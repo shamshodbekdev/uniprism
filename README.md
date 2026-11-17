@@ -17,6 +17,9 @@ to universities worldwide, and meet other students on the same path.
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![LiveKit](https://img.shields.io/badge/LiveKit-WebRTC-FF6352?logo=webrtc&logoColor=white)
+[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-FAB040?logo=pre-commit&logoColor=white)](.pre-commit-config.yaml)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![Conventional Commits](https://img.shields.io/badge/Conventional_Commits-1.0.0-FE5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 [Website](https://uniprism.site) · [Telegram bot](https://t.me/UniPrismBot) · [Channel](https://t.me/uni_prism)
@@ -235,8 +238,8 @@ npm install
 npm run dev            # http://localhost:5173, proxies /api to the backend
 ```
 
-The `Makefile` wraps the common tasks: `make install`, `make dev`, `make test`, `make lint`,
-`make format`, `make migrate`. Run `make help` to list them.
+The `Makefile` wraps the common tasks: `make install`, `make dev`, `make dev-up`, `make check`,
+`make format`, `make migrate`, `make deploy`. Run `make help` to list them all.
 
 > **Tip:** outside Telegram there is no `initData`. With `APP_ENV=development`, use
 > `POST /api/v1/auth/dev-login` to obtain a JWT for a local test user. This endpoint returns
@@ -293,14 +296,23 @@ Frontend build-time variables: `VITE_API_BASE_URL`, `VITE_TELEGRAM_BOT_USERNAME`
 ## Testing & Quality
 
 ```bash
+make check        # everything CI runs: lint, type-check, tests
+make test         # backend tests only
+make test-cov     # backend tests with a coverage report
+make pre-commit   # all pre-commit hooks against the whole tree
+```
+
+Or run the tools directly:
+
+```bash
 cd backend
-pytest -v                     # 73 unit tests
-pytest --cov=app              # with coverage
+pytest -v
 ruff check . && ruff format --check .
 mypy app
 
 cd ../frontend
 npm run lint
+npm run type-check
 npm run build
 ```
 
@@ -313,11 +325,12 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on 
 
 | Job | Steps |
 | --- | --- |
-| **Backend** | Ruff lint, Ruff format check, mypy, Alembic migrations, and pytest with coverage against real PostgreSQL 16 and Redis 7 service containers; coverage is uploaded to Codecov |
-| **Frontend** | `npm ci`, ESLint, production build |
+| **Backend** | Ruff lint, Ruff format check, mypy (advisory until the strict-typing migration lands), Alembic migrations, and pytest with coverage against real PostgreSQL 16 and Redis 7 service containers; coverage is uploaded to Codecov |
+| **Frontend** | `npm ci`, ESLint, TypeScript type check, production build |
 
-Locally, [pre-commit](.pre-commit-config.yaml) runs Ruff, mypy, YAML/TOML/JSON validation,
-private-key detection, and **gitleaks** secret scanning before each commit.
+Locally, [pre-commit](.pre-commit-config.yaml) (`make hooks`) runs Ruff lint and format, ESLint on
+staged frontend files, whitespace/EOL/BOM fixers, YAML/TOML/JSON validation, private-key
+detection, and **gitleaks** secret scanning before each commit.
 
 ---
 
@@ -334,7 +347,7 @@ private-key detection, and **gitleaks** secret scanning before each commit.
 | **Secrets** | Secrets are supplied only through environment variables; `.env` files and database dumps are git-ignored, and gitleaks runs in pre-commit |
 | **Resilience** | Telegram API calls fail closed, and the rate limiter fails open if Redis is unavailable so outages don't lock users out |
 
-Found a vulnerability? Please report it privately to the maintainer rather than opening a public issue.
+Found a vulnerability? Report it privately as described in [SECURITY.md](SECURITY.md). Please don't open a public issue.
 
 ---
 
@@ -405,15 +418,3 @@ Released under the [MIT License](LICENSE). Copyright © 2026 Shamshodbek Develop
 <div align="center">
 <sub>Built for students who aim high.</sub>
 </div>
-
-## Daily Log - Nov 6, 2026
-- LiveKit Video Chat
-- Post-call ratings
-- Friends & DM
-- Telegram avatars
-- Referral redesign
-- Flash Quiz overhaul
-- Admin Panel rewrite
-- Pricing update (15/25/free)
-- Faculty Connect optimization
-- Interview auth fix
