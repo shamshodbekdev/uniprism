@@ -33,11 +33,11 @@ const container = {
 
 const item = {
   hidden: { opacity: 0, y: 24, scale: 0.98 },
-  show: { 
-    opacity: 1, 
-    y: 0, 
-    scale: 1, 
-    transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } 
+  show: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] }
   },
 };
 
@@ -178,7 +178,7 @@ export default function SampleEssays() {
                       <h3 className="text-lg font-semibold text-content-primary leading-snug tracking-tight line-clamp-2 group-hover:text-accent transition-colors duration-300">
                         {essay.title}
                       </h3>
-                      
+
                       <div className="mt-2 flex items-center gap-2">
                         <img
                           src={essay.avatar_url || "/authors/anonymous-student.jpg"}

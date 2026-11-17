@@ -33,7 +33,7 @@ export default function App() {
           const parsed = JSON.parse(stored);
           // Agar xotira noto'g'ri formatda bo'lsa (eski persist'dan qolgan bo'lsa)
           const userObj = parsed?.state?.user ? parsed.state.user : parsed;
-          
+
           if (userObj?.telegram_id) {
             setUser(userObj);
           }

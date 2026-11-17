@@ -25,18 +25,18 @@ export function AppShell({
   return (
     <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-primary relative">
       <Header title={title} showBack={showBack} showSettings={showSettings} />
-      
+
       <motion.main
         key={location.pathname}
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2, ease: "easeOut" }}
-        // pb-[72px] pastki menyu (BottomNav) balandligiga teng. 
+        // pb-[72px] pastki menyu (BottomNav) balandligiga teng.
         className={`flex-1 overflow-y-auto px-4 pt-4 ${showNav ? "pb-[72px]" : "pb-4"}`}
       >
         {children}
       </motion.main>
-      
+
       {showNav && <BottomNav />}
     </div>
   );

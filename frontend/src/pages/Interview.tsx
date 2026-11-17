@@ -34,7 +34,7 @@ export default function Interview() {
   const [timeLeft, setTimeLeft] = useState(60);
   const [isRecording, setIsRecording] = useState(false);
   const [result, setResult] = useState<InterviewResult | null>(null);
-  
+
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -125,7 +125,7 @@ export default function Interview() {
           const { data } = await api.post("/interview/transcribe", formData, {
             headers: { "Content-Type": "multipart/form-data" },
           });
-          
+
           setAnswers((prev) => {
             const newAns = [...prev];
             newAns[currentQIndex] = (newAns[currentQIndex] || "") + " " + data.text;
@@ -180,17 +180,17 @@ export default function Interview() {
         </div>
 
         <div className="flex-1 flex flex-col min-h-0">
-          <textarea 
-            value={answers[currentQIndex]} 
-            onChange={(e) => { const newAns = [...answers]; newAns[currentQIndex] = e.target.value; setAnswers(newAns); }} 
-            placeholder="Type your answer here..." 
-            className="flex-1 w-full resize-none rounded-xl border border-border bg-surface-subtle p-3 text-sm text-content-primary placeholder:text-content-faint focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/20" 
+          <textarea
+            value={answers[currentQIndex]}
+            onChange={(e) => { const newAns = [...answers]; newAns[currentQIndex] = e.target.value; setAnswers(newAns); }}
+            placeholder="Type your answer here..."
+            className="flex-1 w-full resize-none rounded-xl border border-border bg-surface-subtle p-3 text-sm text-content-primary placeholder:text-content-faint focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/20"
           />
         </div>
 
         <div className="mt-3 flex gap-2">
-          <button 
-            onClick={toggleRecording} 
+          <button
+            onClick={toggleRecording}
             className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${isRecording ? "bg-danger text-white animate-pulse" : "bg-surface-subtle border border-border text-content-primary"}`}
           >
             <Icon name="mic" size={18} /> {isRecording ? "Stop" : "Mic"}
@@ -220,7 +220,7 @@ export default function Interview() {
           <ScoreRing score={result.overall_score} />
           <h2 className="text-xl font-bold text-content-primary mt-4">Interview Score</h2>
         </Card>
-        
+
         <Card>
           <h3 className="text-sm font-semibold text-content-primary mb-3">Breakdown</h3>
           <div className="space-y-3">
@@ -230,7 +230,7 @@ export default function Interview() {
             <ScoreBar label="Impact" score={result.dimensions.impact} weight={25} icon="sparkles" />
           </div>
         </Card>
-        
+
         <Card>
           <h3 className="text-sm font-semibold text-success mb-2">Strengths</h3>
           <ul className="space-y-2">
@@ -241,7 +241,7 @@ export default function Interview() {
             ))}
           </ul>
         </Card>
-        
+
         <Card>
           <h3 className="text-sm font-semibold text-danger mb-2">Improvements</h3>
           <ul className="space-y-2">
@@ -252,7 +252,7 @@ export default function Interview() {
             ))}
           </ul>
         </Card>
-        
+
         <Button fullWidth onClick={() => setStage("setup")}>Start New Interview</Button>
       </div>
     );

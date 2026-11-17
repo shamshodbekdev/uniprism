@@ -54,7 +54,7 @@ export default function AIChat() {
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
-  
+
   // Feedback (Yoqdi/Yoqmadi) uchun statelar
   const [likedMessages, setLikedMessages] = useState<Record<number, boolean>>({});
   const [dislikedMessages, setDislikedMessages] = useState<Record<number, boolean>>({});
@@ -150,7 +150,7 @@ export default function AIChat() {
 
   return (
     <div className="flex h-full flex-col bg-surface-primary relative">
-      
+
       {/* HEADER QISMI */}
       <div className="flex shrink-0 items-center justify-between border-b border-border bg-surface-elevated px-4 py-3">
         <div className="flex items-center gap-3">
@@ -165,7 +165,7 @@ export default function AIChat() {
             </p>
           </div>
         </div>
-        
+
         {messages.length > 1 && (
           <button
             onClick={clearChat}
@@ -190,7 +190,7 @@ export default function AIChat() {
                 className={`group flex w-full ${msg.role === "user" ? "justify-end" : "justify-start"}`}
               >
                 <div className={`flex max-w-[85%] gap-3 ${msg.role === "user" ? "flex-row-reverse" : "flex-row"}`}>
-                  
+
                   {msg.role === "assistant" && (
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent mt-1">
                       <Icon name="ai" size={16} strokeWidth={2} />
@@ -218,27 +218,27 @@ export default function AIChat() {
                       {msg.role === "assistant" ? (
                         <>
                           {/* LIKE BUTTON (Tanlanganda ko'k bo'ladi) */}
-                          <button 
-                            onClick={() => handleLike(idx)} 
-                            title="Helpful" 
+                          <button
+                            onClick={() => handleLike(idx)}
+                            title="Helpful"
                             className={`rounded-lg p-1.5 transition-colors ${likedMessages[idx] ? "bg-blue-500/20 text-blue-500" : "text-content-faint hover:bg-surface-subtle hover:text-accent"}`}
                           >
                             <svg width="14" height="14" viewBox="0 0 24 24" fill={likedMessages[idx] ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
                           </button>
-                          
+
                           {/* DISLIKE BUTTON (Tanlanganda qizil bo'ladi va modal ochadi) */}
-                          <button 
-                            onClick={() => handleDislikeClick(idx)} 
-                            title="Not helpful" 
+                          <button
+                            onClick={() => handleDislikeClick(idx)}
+                            title="Not helpful"
                             className={`rounded-lg p-1.5 transition-colors ${dislikedMessages[idx] ? "bg-danger/20 text-danger" : "text-content-faint hover:bg-surface-subtle hover:text-danger"}`}
                           >
                             <svg width="14" height="14" viewBox="0 0 24 24" fill={dislikedMessages[idx] ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"></path></svg>
                           </button>
-                          
+
                           <button onClick={() => handleRegenerate(idx)} title="Regenerate" className="rounded-lg p-1.5 text-content-faint hover:bg-surface-subtle hover:text-accent">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
                           </button>
-                          
+
                           <button onClick={() => copyToClipboard(msg.content, idx)} title="Copy" className="rounded-lg p-1.5 text-content-faint hover:bg-surface-subtle hover:text-accent">
                             {copiedIndex === idx ? (
                               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-success"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -326,7 +326,7 @@ export default function AIChat() {
               className="max-h-32 flex-1 resize-none bg-transparent px-3 py-2 text-[13px] text-content-primary placeholder:text-content-faint focus:outline-none"
               style={{ minHeight: '40px' }}
             />
-            
+
             <button
               onClick={() => send(input)}
               disabled={!input.trim() || isTyping}
@@ -345,16 +345,16 @@ export default function AIChat() {
       {/* DISLIKE (YOQMADI) MODAL OYNASI */}
       <AnimatePresence>
         {showFeedbackModal !== null && (
-          <motion.div 
-            initial={{ opacity: 0 }} 
-            animate={{ opacity: 1 }} 
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="absolute inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center pb-10 sm:pb-0"
             onClick={() => setShowFeedbackModal(null)}
           >
-            <motion.div 
-              initial={{ y: "100%" }} 
-              animate={{ y: 0 }} 
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
               className="w-full max-w-md rounded-t-2xl bg-surface-elevated p-5 shadow-xl sm:rounded-2xl"
@@ -362,7 +362,7 @@ export default function AIChat() {
             >
               <h3 className="text-base font-semibold text-content-primary">What went wrong?</h3>
               <p className="mt-1 text-xs text-content-muted">Your feedback helps UniPrism AI improve for everyone.</p>
-              
+
               <div className="mt-4 flex flex-col gap-2">
                 {FEEDBACK_REASONS.map((reason) => (
                   <button

@@ -1,7 +1,7 @@
 """add sample_essays table
 
 Revision ID: acfb58c72f70
-Revises: 
+Revises:
 Create Date: 2026-10-26
 
 """

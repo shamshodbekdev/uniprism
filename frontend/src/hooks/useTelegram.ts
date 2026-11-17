@@ -28,7 +28,7 @@ export function useTelegram() {
           );
           if (!resp.ok) throw new Error(`dev-login failed: ${resp.status}`);
           const data = await resp.json();
-          
+
           localStorage.setItem("access_token", data.access_token);
           setUser(data.user);
           setIsReady(true);
@@ -47,7 +47,7 @@ export function useTelegram() {
         );
         if (!resp.ok) throw new Error(`Telegram login failed: ${resp.status}`);
         const data = await resp.json();
-        
+
         localStorage.setItem("access_token", data.access_token);
         setUser(data.user);
         setIsReady(true);
