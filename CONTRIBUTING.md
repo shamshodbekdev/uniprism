@@ -1,4 +1,4 @@
-﻿# Contributing to UniPrism
+# Contributing to UniPrism
 
 We welcome contributions. Please follow our code style and testing guidelines.
 
