@@ -5,7 +5,7 @@ import tempfile
 from pathlib import Path
 
 import structlog
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, HTTPException, UploadFile, WebSocket
 from pydantic import BaseModel
 
 from app.api.v1.deps import CurrentUser, DBSession
@@ -101,3 +101,19 @@ async def evaluate_answer(
         coins_spent=COST_INTERVIEW_EVAL,
         remaining_balance=user.coin_balance,
     )
+
+
+# ---------- Live voice interview (Gemini Live API) — Phase 0 skeleton ----------
+
+
+@router.post("/live-token")
+async def create_live_token(_user: CurrentUser) -> dict:
+    """Short-lived Gemini Live token for the browser. Placeholder until Phase 1."""
+    return {"token": None, "expires_at": None, "status": "not_implemented"}
+
+
+@router.websocket("/live")
+async def live_interview(websocket: WebSocket) -> None:
+    """Voice chat proxy to Gemini Live. For now: accept, then close."""
+    await websocket.accept()
+    await websocket.close(code=1000, reason="Live interview is not available yet")
