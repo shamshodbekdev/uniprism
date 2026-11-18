@@ -229,13 +229,15 @@ async def live_interview(websocket: WebSocket) -> None:
     await _close_quietly(websocket, 1000, "Interview finished")
 
 
-@router.get("/live/quota")
+# Not under /live: LiteSpeed's `websocket /api/v1/interview/live` block
+# prefix-matches and would 404 plain HTTP requests below that path.
+@router.get("/speaking/quota")
 async def live_quota(user: CurrentUser, db: DBSession) -> dict:
     """How many live voice sessions the user has left today."""
     return (await get_quota(db, user.telegram_id)).as_dict()
 
 
-@router.get("/live/sessions")
+@router.get("/speaking/sessions")
 async def live_sessions(user: CurrentUser, db: DBSession, limit: int = 20) -> dict:
     """The user's finished live voice sessions, newest first, with transcripts."""
     rows = await SpeakingSessionRepository(db).list_for_user(

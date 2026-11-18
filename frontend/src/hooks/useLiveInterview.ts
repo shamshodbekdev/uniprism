@@ -94,7 +94,7 @@ export function useLiveInterview() {
   }, []);
 
   const refreshQuota = useCallback(async () => {
-    const { data } = await api.get<LiveQuota>("/interview/live/quota");
+    const { data } = await api.get<LiveQuota>("/interview/speaking/quota");
     setQuota(data);
     return data;
   }, []);
