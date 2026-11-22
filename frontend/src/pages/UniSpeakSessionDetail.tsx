@@ -93,6 +93,17 @@ export default function UniSpeakSessionDetail() {
 
       {session.evaluation ? (
         <EvaluationReport evaluation={session.evaluation} />
+      ) : !session.scorable ? (
+        <Card variant="glow" className="py-6 text-center">
+          <Icon name="info" size={28} className="mx-auto text-accent" />
+          <h2 className="mt-2 text-base font-bold text-content-primary">Too short to score</h2>
+          <p className="mx-auto mt-1 max-w-xs text-sm text-content-muted">
+            {session.user_words === 0
+              ? "The AI didn't hear any of your answers in this session."
+              : `The AI heard only ${session.user_words} of your words. Give a few full answers and you'll get a detailed score.`}
+            {!session.counted && " It didn't use up one of your daily sessions."}
+          </p>
+        </Card>
       ) : (
         <Card variant="glow" className="py-6 text-center">
           <Icon name="sparkles" size={28} className="mx-auto text-accent" />

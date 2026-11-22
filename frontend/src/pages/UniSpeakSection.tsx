@@ -18,6 +18,7 @@ const PREFS_KEY = "unispeak:prefs";
 interface Prefs {
   variants?: Record<string, string>;
   voice?: Gender;
+  uzbek?: boolean;
   university?: string;
   major?: string;
 }
@@ -156,6 +157,38 @@ function VoicePicker({ value, onChange }: { value: Gender; onChange: (g: Gender)
   );
 }
 
+function UzbekToggle({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={value}
+      onClick={() => onChange(!value)}
+      className="flex w-full items-center gap-3 rounded-2xl border border-border bg-surface-elevated p-3 text-left transition-colors hover:border-accent/40"
+    >
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-subtle text-xl" aria-hidden>
+        🇺🇿
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold text-content-primary">Help in Uzbek</span>
+        <span className="block text-xs leading-snug text-content-muted">
+          O‘zbekcha yordam: the AI explains in Uzbek when you’re stuck. Great for beginners (A1–A2).
+        </span>
+      </span>
+      <span
+        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${value ? "bg-accent" : "bg-border"}`}
+        aria-hidden
+      >
+        <motion.span
+          className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow"
+          animate={{ left: value ? 22 : 2 }}
+          transition={{ type: "spring", stiffness: 500, damping: 32 }}
+        />
+      </span>
+    </button>
+  );
+}
+
 // ---------- page ----------
 
 export default function UniSpeakSection() {
@@ -173,6 +206,7 @@ function SectionFlow({ section }: { section: Section }) {
     () => prefs.variants?.[section.id] ?? section.variants[0].key,
   );
   const [voice, setVoice] = useState<Gender>(prefs.voice ?? "female");
+  const [uzbek, setUzbek] = useState(prefs.uzbek ?? true);
   const [university, setUniversity] = useState(prefs.university ?? "");
   const [major, setMajor] = useState(prefs.major ?? "");
   const [step, setStep] = useState(0);
@@ -200,12 +234,14 @@ function SectionFlow({ section }: { section: Section }) {
       ...loadPrefs(),
       variants: { ...loadPrefs().variants, [section.id]: variant.key },
       voice,
+      uzbek,
       university,
       major,
     });
     void live.start({
       scenario: variant.key,
       voice,
+      uzbek,
       university: section.needsSchool ? university.trim() : "",
       major: section.needsSchool ? major.trim() : "",
     });
@@ -252,6 +288,8 @@ function SectionFlow({ section }: { section: Section }) {
           <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-content-faint">AI voice</h2>
           <VoicePicker value={voice} onChange={setVoice} />
         </div>
+
+        <UzbekToggle value={uzbek} onChange={setUzbek} />
 
         {section.needsSchool && (
           <Card>
@@ -300,7 +338,7 @@ function SectionFlow({ section }: { section: Section }) {
             {outOfSessions ? "No sessions left today" : "Start speaking · Free"}
           </Button>
           <p className="flex items-center justify-center gap-1.5 text-[11px] text-content-faint">
-            <Icon name="headphones" size={13} /> Headphones and a quiet room work best · up to {variant.minutes} min
+            <Icon name="headphones" size={13} /> Headphones and a quiet room work best · about {variant.minutes} min
           </p>
         </div>
       </div>
@@ -399,6 +437,15 @@ function SectionFlow({ section }: { section: Section }) {
 
       {live.endReason === "time_limit" && (
         <p className="px-1 text-center text-xs text-content-muted">You reached the time limit for this session.</p>
+      )}
+      {!live.counted && (
+        <Card variant="subtle" className="flex gap-2 text-xs text-content-muted">
+          <Icon name="info" size={16} className="shrink-0 text-accent" />
+          <span>
+            The AI couldn’t hear enough of your speech, so this session didn’t use up one of your daily sessions.
+            Check your microphone and try again.
+          </span>
+        </Card>
       )}
 
       {live.transcript.length > 0 && (

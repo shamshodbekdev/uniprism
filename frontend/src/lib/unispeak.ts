@@ -41,7 +41,7 @@ export const SECTIONS: Section[] = [
     title: "IELTS Speaking",
     tagline: "Band score 0–9",
     description:
-      "A real examiner runs Parts 1, 2 and 3, then you get a band score with feedback on all four official criteria.",
+      "A real examiner runs Parts 1, 2 and 3. In Part 2 your cue card stays on screen through the 1-minute preparation and the 2-minute talk. Then you get a band score on all four official criteria.",
     icon: "award",
     gradient: "from-rose-500 to-red-600",
     tint: "bg-rose-500/10 text-rose-600 dark:text-rose-400",
@@ -49,9 +49,9 @@ export const SECTIONS: Section[] = [
     variantLabel: "Choose a test",
     variants: [
       { key: "ielts_full", title: "Full test", subtitle: "Parts 1, 2 and 3, like exam day", minutes: 14 },
-      { key: "ielts_part1", title: "Part 1", subtitle: "Introduction and familiar topics", minutes: 6 },
-      { key: "ielts_part2", title: "Part 2", subtitle: "Cue card: speak for 2 minutes", minutes: 6 },
-      { key: "ielts_part3", title: "Part 3", subtitle: "Abstract discussion questions", minutes: 7 },
+      { key: "ielts_part1", title: "Part 1", subtitle: "Introduction and familiar topics", minutes: 5 },
+      { key: "ielts_part2", title: "Part 2", subtitle: "Cue card · 1 min to prepare, 2 min to speak", minutes: 5 },
+      { key: "ielts_part3", title: "Part 3", subtitle: "Abstract discussion questions", minutes: 6 },
     ],
     tips: [
       "Answer in full sentences and give reasons and examples.",
@@ -64,19 +64,19 @@ export const SECTIONS: Section[] = [
     title: "CEFR Speaking",
     tagline: "Level A1–C2 · 70 points",
     description:
-      "A multilevel-style speaking test: personal questions, a long turn, and an opinion task. You get your CEFR level and a 70-point score.",
+      "The exact multilevel format: 3 short questions, a picture to describe, a 2-minute talk and an advantages/disadvantages task, each with its own timer. You get your CEFR level and a 70-point score.",
     icon: "target",
     gradient: "from-sky-500 to-indigo-600",
     tint: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
     scoreLabel: "Level",
     variantLabel: "Test",
     variants: [
-      { key: "cefr_full", title: "Speaking test", subtitle: "Parts 1, 2 and 3 · about 12 minutes", minutes: 13 },
+      { key: "cefr_full", title: "Speaking test", subtitle: "Parts 1.1, 1.2, 2 and 3 · about 12 minutes", minutes: 12 },
     ],
     tips: [
-      "Part 3 rewards clear arguments for AND against before your conclusion.",
-      "Use linking words: however, on the other hand, as a result.",
-      "Speak until the examiner moves on.",
+      "Part 1.1: 30 seconds per answer. Part 1.2: 45 seconds for the picture, then 2 questions.",
+      "Parts 2 and 3: 1 minute to prepare (your mic is off), then 2 minutes to speak.",
+      "Part 3 rewards arguments for AND against before your conclusion.",
     ],
   },
   {
@@ -107,18 +107,18 @@ export const SECTIONS: Section[] = [
     title: "Visa Interview",
     tagline: "Approval chance %",
     description:
-      "Face a consular officer for your study visa. After the interview you get an estimated approval chance with the reasons behind it.",
+      "Face a consular officer for your study visa: one question at a time, 2–5 minutes, like a real window. Then you get an estimated approval chance with the reasons behind it.",
     icon: "plane",
     gradient: "from-emerald-500 to-teal-600",
     tint: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
     scoreLabel: "Chance",
     variantLabel: "Choose a country",
     variants: [
-      { key: "visa_us", title: "United States", subtitle: "F-1 student visa", minutes: 10, flag: "🇺🇸" },
-      { key: "visa_uk", title: "United Kingdom", subtitle: "Student visa credibility interview", minutes: 10, flag: "🇬🇧" },
-      { key: "visa_canada", title: "Canada", subtitle: "Study permit", minutes: 10, flag: "🇨🇦" },
-      { key: "visa_australia", title: "Australia", subtitle: "Genuine Student requirement", minutes: 10, flag: "🇦🇺" },
-      { key: "visa_schengen", title: "Schengen", subtitle: "National (D) study visa", minutes: 10, flag: "🇪🇺" },
+      { key: "visa_us", title: "United States", subtitle: "F-1 student visa", minutes: 5, flag: "🇺🇸" },
+      { key: "visa_uk", title: "United Kingdom", subtitle: "Student visa credibility interview", minutes: 5, flag: "🇬🇧" },
+      { key: "visa_canada", title: "Canada", subtitle: "Study permit", minutes: 5, flag: "🇨🇦" },
+      { key: "visa_australia", title: "Australia", subtitle: "Genuine Student requirement", minutes: 5, flag: "🇦🇺" },
+      { key: "visa_schengen", title: "Schengen", subtitle: "National (D) study visa", minutes: 5, flag: "🇪🇺" },
     ],
     tips: [
       "Answer directly and briefly. Officers dislike memorised speeches.",
@@ -139,8 +139,8 @@ export const SECTIONS: Section[] = [
     variantLabel: "Interviewer style",
     needsSchool: true,
     variants: [
-      { key: "admissions_friendly", title: "Friendly officer", subtitle: "Warm and encouraging, great first run", minutes: 12 },
-      { key: "admissions_tough", title: "Tough Oxbridge tutor", subtitle: "Probes your reasoning and pushes back", minutes: 12 },
+      { key: "admissions_friendly", title: "Friendly officer", subtitle: "Warm and encouraging, great first run", minutes: 10 },
+      { key: "admissions_tough", title: "Tough Oxbridge tutor", subtitle: "Probes your reasoning and pushes back", minutes: 10 },
     ],
     tips: [
       "Use real stories: situation, what you did, and the result.",
@@ -225,11 +225,46 @@ export interface SessionSummary {
   score: number | null;
   score_label: string | null;
   evaluated: boolean;
+  /** False when the session didn't use up a daily session (e.g. the AI couldn't hear you). */
+  counted: boolean;
 }
 
 export interface SessionDetail extends SessionSummary {
   transcript: TranscriptTurn[];
   evaluation: Evaluation | null;
+  user_words: number;
+  /** Enough of the user's speech to produce a score. */
+  scorable: boolean;
+}
+
+// ---------- live session stages (backend live_interview_service.py) ----------
+
+export interface StageCard {
+  kind: "cue_card" | "topic" | "picture" | "statement";
+  title: string;
+  intro?: string;
+  bullets?: string[];
+  pros?: string[];
+  cons?: string[];
+  /** Path under /unispeak/ in the app's public folder. */
+  image?: string;
+}
+
+export type StagePhase = "listen" | "answer" | "prep" | "talk" | "closing";
+
+export interface StageInfo {
+  index: number;
+  total: number;
+  kind: "talk" | "say" | "ask" | "prep" | "close";
+  part: string;
+  label: string;
+  phase: StagePhase;
+  seconds: number | null;
+  card: StageCard | null;
+}
+
+export function stageImageUrl(path: string): string {
+  return `${import.meta.env.BASE_URL}unispeak/${path}`;
 }
 
 // ---------- display helpers ----------

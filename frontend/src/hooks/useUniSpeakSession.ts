@@ -14,6 +14,7 @@ import type {
   Gender,
   Quota,
   SectionId,
+  StageInfo,
   TranscriptTurn,
 } from "@/lib/unispeak";
 import { apiErrorMessage, unispeakService } from "@/services/unispeak";
@@ -21,7 +22,8 @@ import { apiErrorMessage, unispeakService } from "@/services/unispeak";
 /**
  * Client for WS /api/v1/interview/live (protocol: backend
  * app/services/live_interview_service.py). Auth = JWT in the first message.
- * After the call the server scores it on the same socket, then closes.
+ * The server conducts the session (exam stages, timers, task cards) and,
+ * after the call, scores it on the same socket, then closes.
  */
 
 export type SessionStatus =
@@ -38,6 +40,8 @@ export type EvaluationIssue = "too_short" | "failed" | null;
 export interface StartOptions {
   scenario: string;
   voice: Gender;
+  /** Let the AI help in Uzbek (beginners). */
+  uzbek: boolean;
   university?: string;
   major?: string;
 }
@@ -56,12 +60,18 @@ type ServerMessage =
       scenario: string;
       mode: SectionId;
       persona: Persona;
+      parts: string[];
+      uzbek: boolean;
     }
+  | ({ type: "stage" } & StageInfo)
   | { type: "transcript"; role: "user" | "model"; text: string }
+  | { type: "transcript_sync"; turns: TranscriptTurn[] }
+  | { type: "notice"; code: "not_heard" }
+  | { type: "finished" }
   | { type: "emotion"; value: Emotion }
   | { type: "interrupted" }
   | { type: "turn_complete" }
-  | { type: "session_end"; reason: string; transcript: TranscriptTurn[] }
+  | { type: "session_end"; reason: string; counted: boolean; transcript: TranscriptTurn[] }
   | { type: "evaluating" }
   | { type: "evaluation"; session_id: number; result: Evaluation }
   | { type: "evaluation_unavailable"; reason: "too_short" | "failed" }
@@ -82,16 +92,24 @@ function liveSocketUrl(): string {
   return `${base.replace(/^http/, "ws")}/api/v1/interview/live`;
 }
 
-/** Append a streamed fragment to the last turn of the same speaker. */
-function appendFragment(turns: TranscriptTurn[], role: TranscriptTurn["role"], text: string) {
+/** Append a streamed fragment to the last turn of the same speaker (unless it ended). */
+function appendFragment(
+  turns: TranscriptTurn[],
+  role: TranscriptTurn["role"],
+  text: string,
+  newTurn = false,
+) {
   const last = turns[turns.length - 1];
-  if (last && last.role === role) {
+  if (last && last.role === role && !newTurn) {
     return [...turns.slice(0, -1), { role, text: last.text + text }];
   }
   return [...turns, { role, text }];
 }
 
 type WakeLock = { release: () => Promise<void> };
+
+/** Longest wait for the last line to finish playing before ending a finished test. */
+const FINISH_PLAYOUT_MS = 12_000;
 
 export function useUniSpeakSession() {
   const [status, setStatus] = useState<SessionStatus>("idle");
@@ -109,6 +127,13 @@ export function useUniSpeakSession() {
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [evaluationIssue, setEvaluationIssue] = useState<EvaluationIssue>(null);
   const [retrying, setRetrying] = useState(false);
+  const [stage, setStage] = useState<StageInfo | null>(null);
+  const [stageSecondsLeft, setStageSecondsLeft] = useState(0);
+  const [parts, setParts] = useState<string[]>([]);
+  const [uzbek, setUzbek] = useState(false);
+  const [notHeard, setNotHeard] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const [counted, setCounted] = useState(true);
 
   const wsRef = useRef<WebSocket | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
@@ -120,6 +145,9 @@ export function useUniSpeakSession() {
   const statusRef = useRef<SessionStatus>("idle");
   const deadlineRef = useRef(0);
   const sessionIdRef = useRef<number | null>(null);
+  const stageDeadlineRef = useRef(0);
+  const modelTurnDoneRef = useRef(false);
+  const finishTimerRef = useRef<number | null>(null);
 
   const setStatusBoth = useCallback((s: SessionStatus) => {
     statusRef.current = s;
@@ -137,6 +165,8 @@ export function useUniSpeakSession() {
 
   /** Stop mic + audio. Leaves transcript/status for the result screen. */
   const teardown = useCallback(() => {
+    if (finishTimerRef.current !== null) window.clearInterval(finishTimerRef.current);
+    finishTimerRef.current = null;
     micRef.current?.stop();
     micRef.current = null;
     playerRef.current?.flush();
@@ -170,6 +200,8 @@ export function useUniSpeakSession() {
           setEmotion(msg.persona.emotion);
           setSessionId(msg.session_id);
           sessionIdRef.current = msg.session_id;
+          setParts(msg.parts ?? []);
+          setUzbek(Boolean(msg.uzbek));
           deadlineRef.current = Date.now() + msg.max_seconds * 1000;
           setSecondsLeft(msg.max_seconds);
           setStatusBoth("live");
@@ -183,9 +215,52 @@ export function useUniSpeakSession() {
             .catch(() => undefined);
           break;
         }
-        case "transcript":
-          setTranscript((t) => appendFragment(t, msg.role, msg.text));
+        case "stage": {
+          const { type: _type, ...info } = msg;
+          setStage(info);
+          stageDeadlineRef.current = info.seconds ? Date.now() + info.seconds * 1000 : 0;
+          setStageSecondsLeft(info.seconds ?? 0);
+          // Answers and preparation start fresh: never carry a muted mic into them.
+          if (info.phase === "answer" || info.phase === "prep") {
+            mutedRef.current = false;
+            setMuted(false);
+          }
           break;
+        }
+        case "transcript": {
+          const newTurn = msg.role === "model" && modelTurnDoneRef.current;
+          if (msg.role === "model") modelTurnDoneRef.current = false;
+          setTranscript((t) => appendFragment(t, msg.role, msg.text, newTurn));
+          if (msg.role === "user") setNotHeard(false);
+          break;
+        }
+        case "transcript_sync":
+          setTranscript(msg.turns);
+          break;
+        case "turn_complete":
+          modelTurnDoneRef.current = true;
+          break;
+        case "notice":
+          if (msg.code === "not_heard") setNotHeard(true);
+          break;
+        case "finished": {
+          // The test is over: let the closing line play out, then end.
+          setFinished(true);
+          const started = Date.now();
+          if (finishTimerRef.current !== null) window.clearInterval(finishTimerRef.current);
+          finishTimerRef.current = window.setInterval(() => {
+            const playing = playerRef.current?.isPlaying ?? false;
+            if (playing && Date.now() - started < FINISH_PLAYOUT_MS) return;
+            if (finishTimerRef.current !== null) window.clearInterval(finishTimerRef.current);
+            finishTimerRef.current = null;
+            const ws = wsRef.current;
+            if (ws && ws.readyState === WebSocket.OPEN) {
+              setStatusBoth("ending");
+              ws.send(JSON.stringify({ type: "end" }));
+            }
+          }, 250);
+          break;
+        }
         case "emotion":
           setEmotion(msg.value);
           break;
@@ -195,6 +270,8 @@ export function useUniSpeakSession() {
         case "session_end":
           setTranscript(msg.transcript);
           setEndReason(msg.reason);
+          setCounted(msg.counted !== false);
+          setStage(null);
           if (statusRef.current === "live") setStatusBoth("ending");
           teardown();
           break;
@@ -233,6 +310,12 @@ export function useUniSpeakSession() {
       setMuted(false);
       mutedRef.current = false;
       audioEndSentRef.current = false;
+      setStage(null);
+      setParts([]);
+      setNotHeard(false);
+      setFinished(false);
+      setCounted(true);
+      modelTurnDoneRef.current = false;
       setStatusBoth("connecting");
 
       // 1) Audio context + mic inside the tap (gesture-only on iOS / Telegram).
@@ -289,6 +372,7 @@ export function useUniSpeakSession() {
             token: localStorage.getItem("access_token") ?? "",
             scenario: opts.scenario,
             voice: opts.voice,
+            uzbek: opts.uzbek,
             university: opts.university ?? "",
             major: opts.major ?? "",
           }),
@@ -343,6 +427,17 @@ export function useUniSpeakSession() {
     }
   }, [setStatusBoth, teardown]);
 
+  const sendControl = useCallback((type: "next" | "help") => {
+    const ws = wsRef.current;
+    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type }));
+  }, []);
+
+  /** Done with this answer / skip the rest of the preparation time. */
+  const next = useCallback(() => sendControl("next"), [sendControl]);
+
+  /** Ask the examiner to explain the current question in Uzbek. */
+  const askHelp = useCallback(() => sendControl("help"), [sendControl]);
+
   const toggleMute = useCallback(() => {
     mutedRef.current = !mutedRef.current;
     setMuted(mutedRef.current);
@@ -377,6 +472,10 @@ export function useUniSpeakSession() {
     setPersona(null);
     setSessionId(null);
     sessionIdRef.current = null;
+    setStage(null);
+    setParts([]);
+    setNotHeard(false);
+    setFinished(false);
   }, [setStatusBoth]);
 
   // Countdown + "AI is speaking" indicator while live.
@@ -384,6 +483,9 @@ export function useUniSpeakSession() {
     if (status !== "live") return;
     const id = setInterval(() => {
       setSecondsLeft(Math.max(0, Math.round((deadlineRef.current - Date.now()) / 1000)));
+      if (stageDeadlineRef.current) {
+        setStageSecondsLeft(Math.max(0, Math.ceil((stageDeadlineRef.current - Date.now()) / 1000)));
+      }
       setModelSpeaking(playerRef.current?.isPlaying ?? false);
     }, 200);
     return () => clearInterval(id);
@@ -416,9 +518,18 @@ export function useUniSpeakSession() {
     evaluation,
     evaluationIssue,
     retrying,
+    stage,
+    stageSecondsLeft,
+    parts,
+    uzbek,
+    notHeard,
+    finished,
+    counted,
     getModelLevel,
     start,
     stop,
+    next,
+    askHelp,
     toggleMute,
     retryEvaluation,
     reset,
