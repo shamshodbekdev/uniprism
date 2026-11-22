@@ -1,4 +1,4 @@
-"""Live voice interview: Gemini Live client helpers and the /interview/live bridge."""
+"""UniSpeak live sessions: Gemini Live client helpers and the /interview/live bridge."""
 
 import asyncio
 import json
@@ -19,9 +19,11 @@ from app.integrations.gemini.live import (
     LiveEvent,
     events_from_message,
 )
+from app.integrations.gemini.prompts import unispeak
 from app.models.user import User
 from app.repositories.speaking import SpeakingSessionRepository
 from app.services import live_interview_service as svc
+from app.services.unispeak_scoring import ScoringError
 
 USER_ID = 777
 
@@ -55,7 +57,8 @@ class FakeLiveClient:
 
     async def send_audio(self, chunk: bytes) -> None:
         self.audio.append(chunk)
-        self._queue.put_nowait(LiveEvent(input_transcript="I am Ali."))
+        if len(self.audio) == 1:  # the user's words arrive once per answer
+            self._queue.put_nowait(LiveEvent(input_transcript="I am Ali."))
 
     async def end_audio_stream(self) -> None:
         self.audio_ends += 1
@@ -97,6 +100,26 @@ class FakeRepo:
     async def finish(self, session_id: int, *, end_reason: str, transcript: list) -> None:
         FakeRepo.rows[session_id - 1].update(end_reason=end_reason, transcript=transcript)
 
+    async def save_evaluation(self, session_id: int, evaluation: dict) -> None:
+        FakeRepo.rows[session_id - 1]["evaluation"] = evaluation
+
+
+FAKE_RESULT = {"mode": "admissions", "headline": {"value": 80, "max": 100, "label": "80"}}
+
+
+class FakeScorer:
+    """Stands in for score_session; records what it was asked to score."""
+
+    calls: ClassVar[list[dict]] = []
+    error: ClassVar[str | None] = None
+
+    @classmethod
+    async def score(cls, scenario, turns, *, audio_wav=None, university=None, major=None):
+        cls.calls.append({"scenario": scenario.key, "turns": turns, "audio": audio_wav})
+        if cls.error:
+            raise ScoringError(cls.error)
+        return FAKE_RESULT
+
 
 async def fake_get_quota(_db, user_id: int) -> svc.Quota:
     used = sum(1 for r in FakeRepo.rows if r["telegram_id"] == user_id)
@@ -115,16 +138,43 @@ def app(monkeypatch: pytest.MonkeyPatch) -> FastAPI:
     monkeypatch.setattr(interview, "AsyncSessionLocal", FakeDB)
     monkeypatch.setattr(interview, "SpeakingSessionRepository", FakeRepo)
     monkeypatch.setattr(interview, "get_quota", fake_get_quota)
+    FakeScorer.calls.clear()
+    FakeScorer.error = None
+    monkeypatch.setattr(interview, "score_session", FakeScorer.score)
+    monkeypatch.setattr(interview, "MIN_WORDS_TO_SCORE", 3)  # "I am Ali." scores
+
+    async def no_emotion(_line: str, _base: str) -> None:
+        return None
+
+    monkeypatch.setattr(svc, "classify_emotion", no_emotion)
     svc._active_users.clear()
     app = FastAPI()
     app.include_router(interview.router, prefix="/interview")
     return app
 
 
-def _auth(ws, token: str = "good", persona: str = "friendly_officer") -> None:  # noqa: S107
+def _auth(ws, token: str = "good", scenario: str = "admissions_friendly", **extra) -> None:  # noqa: S107
     ws.send_json(
-        {"type": "auth", "token": token, "persona": persona, "university": "MIT", "major": "CS"}
+        {
+            "type": "auth",
+            "token": token,
+            "scenario": scenario,
+            "university": "MIT",
+            "major": "CS",
+            **extra,
+        }
     )
+
+
+def _drain_until_close(ws) -> list[dict]:
+    """All JSON messages until the close frame."""
+    messages = []
+    while True:
+        msg = ws.receive()
+        if msg["type"] == "websocket.close":
+            return messages
+        if msg.get("text"):
+            messages.append(json.loads(msg["text"]))
 
 
 def _close_code(ws) -> int:
@@ -168,18 +218,25 @@ def test_transcript_merges_fragments_into_turns() -> None:
     ]
 
 
-def test_system_prompt_truncates_and_defaults() -> None:
-    prompt, voice = svc.build_system_prompt("friendly_officer", "X" * 500, "  ")
+def test_transcript_last_turn_by_role() -> None:
+    t = svc.Transcript()
+    for role, text in [("model", "Hi."), ("user", "Hello"), ("model", "Name?")]:
+        t.add(role, text)
+    assert t.last("model") == "Name?" and t.last("user") == "Hello"
+    assert svc.Transcript().last("model") == ""
+
+
+def test_session_prompt_uses_scenario_voice_and_school() -> None:
+    scenario = unispeak.SCENARIOS["admissions_friendly"]
+    session = svc.LiveInterviewSession(
+        None, user_id=1, scenario=scenario, gender="male", university="X" * 500, major="  "
+    )
+    kwargs = session._client.__dict__
+    prompt = kwargs["_system_instruction"]
     assert "X" * svc.MAX_FIELD_LEN in prompt and "X" * (svc.MAX_FIELD_LEN + 1) not in prompt
-    assert "their intended major" in prompt
-    assert voice == "Aoede"
-
-
-def test_unknown_persona_falls_back_to_default() -> None:
-    assert svc.resolve_persona("hacker") == "friendly_officer"
-    assert svc.resolve_persona(None) == "friendly_officer"
-    prompt, voice = svc.build_system_prompt("ielts_examiner", "", "")
-    assert "IELTS" in prompt and voice == "Kore"
+    assert "their intended major" in prompt and "David" in prompt
+    assert kwargs["_voice"] == "Puck" and session.persona_name == "David"
+    assert session._max_seconds == scenario.max_seconds
 
 
 def test_live_client_requires_api_key() -> None:
@@ -222,18 +279,22 @@ def test_second_session_for_same_user_is_rejected(app: FastAPI) -> None:
         assert _close_code(ws) == interview.WS_CONFLICT
 
 
-def test_full_conversation_round_trip(app: FastAPI) -> None:
+def test_full_conversation_round_trip_with_scoring(app: FastAPI) -> None:
     with TestClient(app).websocket_connect("/interview/live") as ws:
-        _auth(ws)
+        _auth(ws, voice="female")
         ready = ws.receive_json()
-        assert ready["type"] == "ready" and ready["max_seconds"] == svc.MAX_SESSION_SECONDS
+        assert ready["type"] == "ready" and ready["max_seconds"] == 12 * 60
         assert ready["session_id"] == 1 and ready["quota"]["remaining"] == 4
+        assert ready["scenario"] == "admissions_friendly" and ready["mode"] == "admissions"
+        assert ready["persona"] == {"name": "Emily", "emotion": "neutral"}
         assert ws.receive_bytes() == b"\x01\x02"  # model audio is relayed as-is
         assert ws.receive_json()["role"] == "model"
         assert ws.receive_json()["text"] == "about yourself."
         assert ws.receive_json() == {"type": "turn_complete"}
 
-        ws.send_bytes(b"\x00" * 3200)  # 100 ms of 16 kHz PCM16
+        speech = b"\x00\x10" * 1600  # 100 ms of loud 16 kHz PCM16
+        for _ in range(12):  # 1.2 s: enough voice to send to the scorer
+            ws.send_bytes(speech)
         assert ws.receive_json() == {"type": "transcript", "role": "user", "text": "I am Ali."}
         ws.send_text(json.dumps({"type": "audio_end"}))
         ws.send_text(json.dumps({"type": "end"}))
@@ -244,15 +305,45 @@ def test_full_conversation_round_trip(app: FastAPI) -> None:
             {"role": "model", "text": "Tell me about yourself."},
             {"role": "user", "text": "I am Ali."},
         ]
+        assert ws.receive_json() == {"type": "evaluating"}
+        assert ws.receive_json() == {"type": "evaluation", "session_id": 1, "result": FAKE_RESULT}
         assert _close_code(ws) == 1000
 
     fake = FakeLiveClient.instances[0]
-    assert fake.audio == [b"\x00" * 3200] and fake.audio_ends == 1 and fake.closed
+    assert fake.audio == [speech] * 12 and fake.audio_ends == 1 and fake.closed
     assert fake.kwargs["voice"] == "Aoede" and "MIT" in fake.kwargs["system_instruction"]
     assert USER_ID not in svc._active_users  # slot released
-    row = FakeRepo.rows[0]  # transcript persisted when the session ended
-    assert row["persona"] == "friendly_officer" and row["end_reason"] == "user_ended"
+    row = FakeRepo.rows[0]  # transcript and score persisted
+    assert row["persona"] == "admissions_friendly" and row["mode"] == "admissions"
+    assert row["voice"] == "female" and row["end_reason"] == "user_ended"
     assert row["transcript"][1] == {"role": "user", "text": "I am Ali."}
+    assert row["evaluation"] == FAKE_RESULT
+    call = FakeScorer.calls[0]  # the candidate's speech went to the scorer as WAV
+    assert call["scenario"] == "admissions_friendly" and call["audio"][:4] == b"RIFF"
+
+
+def test_too_little_speech_is_not_scored(app: FastAPI) -> None:
+    with TestClient(app).websocket_connect("/interview/live") as ws:
+        _auth(ws)
+        assert ws.receive_json()["type"] == "ready"
+        ws.send_text(json.dumps({"type": "end"}))
+        messages = _drain_until_close(ws)
+    assert messages[-1] == {"type": "evaluation_unavailable", "reason": "too_short"}
+    assert not FakeScorer.calls and "evaluation" not in FakeRepo.rows[0]
+
+
+def test_scoring_failure_is_reported(app: FastAPI) -> None:
+    FakeScorer.error = "failed"
+    with TestClient(app).websocket_connect("/interview/live") as ws:
+        _auth(ws)
+        assert ws.receive_json()["type"] == "ready"
+        ws.send_bytes(b"\x00" * 3200)
+        ws.send_text(json.dumps({"type": "end"}))
+        messages = _drain_until_close(ws)
+    assert {"type": "evaluating"} in messages
+    assert messages[-1] == {"type": "evaluation_unavailable", "reason": "failed"}
+    assert "evaluation" not in FakeRepo.rows[0]
+    assert 1 not in interview._scoring
 
 
 def test_daily_limit_closes_with_4429(app: FastAPI) -> None:
@@ -266,16 +357,47 @@ def test_daily_limit_closes_with_4429(app: FastAPI) -> None:
     assert not FakeLiveClient.instances  # never reached Gemini
 
 
-def test_ielts_persona_drops_school_fields(app: FastAPI) -> None:
+def test_exam_scenario_drops_school_fields_and_uses_male_voice(app: FastAPI) -> None:
     with TestClient(app).websocket_connect("/interview/live") as ws:
-        _auth(ws, persona="ielts_examiner")
-        assert ws.receive_json()["type"] == "ready"
+        _auth(ws, scenario="ielts_part2", voice="male")
+        ready = ws.receive_json()
+        assert ready["persona"]["name"] == "James" and ready["max_seconds"] == 6 * 60
         ws.send_text(json.dumps({"type": "end"}))
-        while ws.receive().get("type") != "websocket.close":
-            pass
+        _drain_until_close(ws)
     row = FakeRepo.rows[0]
-    assert row["persona"] == "ielts_examiner" and row["university"] is None
-    assert FakeLiveClient.instances[0].kwargs["voice"] == "Kore"
+    assert row["persona"] == "ielts_part2" and row["mode"] == "ielts"
+    assert row["university"] is None and row["voice"] == "male"
+    assert FakeLiveClient.instances[0].kwargs["voice"] == "Charon"
+    assert "Part 2" in FakeLiveClient.instances[0].kwargs["system_instruction"]
+
+
+def test_legacy_persona_field_still_works(app: FastAPI) -> None:
+    with TestClient(app).websocket_connect("/interview/live") as ws:
+        ws.send_json({"type": "auth", "token": "good", "persona": "ielts_examiner"})
+        assert ws.receive_json()["scenario"] == "ielts_full"
+        ws.send_text(json.dumps({"type": "end"}))
+        _drain_until_close(ws)
+    assert FakeRepo.rows[0]["persona"] == "ielts_full"
+
+
+def test_daily_talk_sends_avatar_emotions(app: FastAPI, monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[tuple[str, str]] = []
+
+    async def angry(line: str, base: str) -> str:
+        seen.append((line, base))
+        return "angry"
+
+    monkeypatch.setattr(svc, "classify_emotion", angry)
+    with TestClient(app).websocket_connect("/interview/live") as ws:
+        _auth(ws, scenario="daily_happy")
+        ready = ws.receive_json()
+        assert ready["mode"] == "daily" and ready["persona"]["emotion"] == "happy"
+        for _ in range(4):  # greeting audio, 2 transcript parts, turn_complete
+            ws.receive()
+        assert ws.receive_json() == {"type": "emotion", "value": "angry"}
+        ws.send_text(json.dumps({"type": "end"}))
+        _drain_until_close(ws)
+    assert seen == [("Tell me about yourself.", "happy")]
 
 
 def test_oversized_audio_chunk_ends_session(app: FastAPI) -> None:
@@ -290,7 +412,7 @@ def test_oversized_audio_chunk_ends_session(app: FastAPI) -> None:
 
 
 def test_time_limit_ends_session(app: FastAPI, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(svc, "MAX_SESSION_SECONDS", 0.2)
+    monkeypatch.setattr(svc, "MAX_SESSION_SECONDS", 0.2)  # ceiling beats the scenario
     with TestClient(app).websocket_connect("/interview/live") as ws:
         _auth(ws)
         while True:
@@ -318,25 +440,36 @@ async def _make_user(db) -> User:
     return user
 
 
-async def test_repository_quota_and_history(db_session) -> None:
+async def test_repository_quota_history_and_scores(db_session) -> None:
     user = await _make_user(db_session)
     repo = SpeakingSessionRepository(db_session)
     common = {"telegram_id": user.telegram_id, "university": None, "major": None, "model": "m"}
 
-    done = await repo.create(persona="ielts_examiner", **common)
-    failed = await repo.create(persona="tough_tutor", **common)
-    running = await repo.create(persona="friendly_officer", **common)
+    done = await repo.create(persona="ielts_full", mode="ielts", voice="male", **common)
+    failed = await repo.create(persona="admissions_tough", **common)
+    daily = await repo.create(persona="daily_happy", mode="daily", **common)
+    running = await repo.create(persona="visa_us", mode="visa", **common)
     transcript = [{"role": "model", "text": "Hi"}, {"role": "user", "text": "Hello"}]
     later = done.created_at + timedelta(seconds=95)
     await repo.finish(done.id, end_reason="user_ended", transcript=transcript, now=later)
     await repo.finish(failed.id, end_reason="connect_failed", transcript=[])
+    await repo.finish(daily.id, end_reason="time_limit", transcript=transcript)
 
     assert done.duration_seconds == 95 and done.turn_count == 2
     # connect_failed is free; a still-running session counts.
     quota = await svc.get_quota(db_session, user.telegram_id)
-    assert quota.used == 2 and quota.remaining == svc.DAILY_SESSION_LIMIT - 2
-    # History shows finished sessions only.
+    assert quota.used == 3 and quota.remaining == svc.DAILY_SESSION_LIMIT - 3
+    # History shows finished sessions only, newest first, filterable by mode.
     history = await repo.list_for_user(user.telegram_id)
-    assert [r.id for r in history] == [done.id]
-    assert history[0].transcript == transcript
+    assert {r.id for r in history} == {done.id, daily.id}
+    assert [r.id for r in await repo.list_for_user(user.telegram_id, mode="ielts")] == [done.id]
     assert running.end_reason is None
+
+    evaluation = {"headline": {"value": 6.5, "max": 9, "label": "6.5"}}
+    saved = await repo.save_evaluation(done.id, evaluation)
+    assert saved is not None and saved.score == 6.5 and saved.score_label == "6.5"
+    assert saved.evaluated_at is not None and saved.evaluation == evaluation
+    assert await repo.save_evaluation(999_999_999, evaluation) is None
+    # Users only ever see their own sessions.
+    assert (await repo.get_for_user(done.id, user.telegram_id)) is done
+    assert await repo.get_for_user(done.id, user.telegram_id + 1) is None

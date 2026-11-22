@@ -106,6 +106,52 @@ class GeminiClient:
             parse_json=True,
         )
 
+    async def generate_json_quick(
+        self,
+        contents: Any,
+        schema: dict[str, Any],
+        *,
+        models: list[str],
+        system_instruction: str | None = None,
+        temperature: float = 0.2,
+        per_model_timeout: float = 60,
+        max_output_tokens: int | None = None,
+        thinking_budget: int | None = None,
+    ) -> dict[str, Any]:
+        """One attempt per model, in order, with a per-call timeout.
+
+        For latency-sensitive calls (the user is waiting on screen): an
+        overloaded model is skipped at once instead of backed off for minutes.
+        ``contents`` may mix text and ``types.Part`` (e.g. audio).
+        """
+        config = types.GenerateContentConfig(
+            temperature=temperature,
+            max_output_tokens=max_output_tokens or settings.gemini_max_tokens,
+            response_mime_type="application/json",
+            response_schema=schema,
+            system_instruction=system_instruction,
+        )
+        if thinking_budget is not None:
+            # Unlimited thinking made scoring take ~40 s; 1k tokens scores the same in ~5 s.
+            config.thinking_config = types.ThinkingConfig(thinking_budget=thinking_budget)
+        last_error: Exception | None = None
+        for model in models:
+            try:
+                response = await asyncio.wait_for(
+                    self._client.aio.models.generate_content(
+                        model=model, contents=contents, config=config
+                    ),
+                    per_model_timeout,
+                )
+                result = json.loads(response.text or "")
+                if isinstance(result, dict):
+                    return result
+                last_error = GeminiError("non-object JSON")
+            except (genai_errors.APIError, json.JSONDecodeError, TimeoutError) as exc:
+                last_error = exc
+                logger.warning("gemini_quick_failed", model=model, error=repr(exc)[:200])
+        raise GeminiError(f"All models failed. Last error: {last_error!r}")
+
     async def _call_with_retry(
         self,
         prompt: str,

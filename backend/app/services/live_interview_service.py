@@ -1,27 +1,32 @@
 """
-Live voice interview: bridges the browser WebSocket and a Gemini Live session.
+UniSpeak live session: bridges the browser WebSocket and a Gemini Live session.
 
 Wire protocol (after the auth handshake done by the endpoint):
 
 Browser -> server
   binary frame                 16 kHz mono PCM16 microphone audio
   {"type": "audio_end"}        mic paused; lets the model flush its buffer
-  {"type": "end"}              user finished the interview
+  {"type": "end"}              user finished the session
 
 Server -> browser
-  {"type": "ready", "max_seconds": int, "session_id": int, "quota": {...}}
+  {"type": "ready", "max_seconds": int, "session_id": int, "quota": {...},
+   "scenario": str, "mode": str, "persona": {"name": str, "emotion": str}}
   binary frame                 24 kHz mono PCM16 model audio
   {"type": "transcript", "role": "user" | "model", "text": str}
+  {"type": "emotion", "value": "happy" | ...}   Daily Talk only, after AI turns
   {"type": "interrupted"}      user barged in; drop queued playback
   {"type": "turn_complete"}
   {"type": "session_end", "reason": str, "transcript": [{"role", "text"}]}
+  {"type": "evaluating"}       scoring started (sent by the endpoint)
+  {"type": "evaluation", "session_id": int, "result": {...}}
+  {"type": "evaluation_unavailable", "reason": "too_short" | "failed"}
   {"type": "error", "message": str}
 """
 
 import asyncio
 import contextlib
 import json
-from collections.abc import Iterator
+from collections.abc import Awaitable, Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
@@ -32,28 +37,26 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.integrations.gemini.live import GeminiLiveClient, GeminiLiveError, LiveEvent
-from app.integrations.gemini.prompts.interview import (
-    DEFAULT_LIVE_PERSONA,
-    LIVE_INTERVIEW_KICKOFF,
-    LIVE_PERSONAS,
-)
+from app.integrations.gemini.prompts.unispeak import Scenario, render_prompt
 from app.repositories.speaking import SpeakingSessionRepository
 from app.services.admin_service import local_day_start
+from app.services.unispeak_scoring import SpeechRecorder, classify_emotion
 
 logger = structlog.get_logger(__name__)
 
-MAX_SESSION_SECONDS = 10 * 60
+MAX_SESSION_SECONDS = 15 * 60  # hard ceiling; each scenario sets its own limit
 MAX_AUDIO_CHUNK_BYTES = 64 * 1024  # 16 kHz PCM16 = 32 KB/s; browsers send ~100 ms chunks
-NUM_QUESTIONS = 5
 MAX_FIELD_LEN = 120
-DAILY_SESSION_LIMIT = 5  # per user per Tashkent calendar day
+DAILY_SESSION_LIMIT = 5  # per user per Tashkent calendar day, all sections together
+
+EmotionClassifier = Callable[[str, str], Awaitable[str | None]]
 
 # One live session per user at a time (the API runs a single uvicorn worker).
 _active_users: set[int] = set()
 
 
 class SessionBusyError(Exception):
-    """The user already has a live interview open."""
+    """The user already has a live session open."""
 
 
 @contextlib.contextmanager
@@ -69,23 +72,6 @@ def claim_user_slot(user_id: int) -> Iterator[None]:
 
 def clean_field(value: object) -> str:
     return " ".join(str(value or "").split())[:MAX_FIELD_LEN]
-
-
-def resolve_persona(persona: object) -> str:
-    return (
-        persona if isinstance(persona, str) and persona in LIVE_PERSONAS else DEFAULT_LIVE_PERSONA
-    )
-
-
-def build_system_prompt(persona: str, university: str, major: str) -> tuple[str, str]:
-    """Return (system prompt, voice name) for a persona."""
-    template, voice = LIVE_PERSONAS[resolve_persona(persona)]
-    prompt = template.format(
-        university=clean_field(university) or "the university",
-        major=clean_field(major) or "their intended major",
-        num_questions=NUM_QUESTIONS,
-    )
-    return prompt, voice
 
 
 @dataclass(frozen=True)
@@ -127,6 +113,12 @@ class Transcript:
         else:
             self.turns.append({"role": role, "text": fragment})
 
+    def last(self, role: str) -> str:
+        for turn in reversed(self.turns):
+            if turn["role"] == role:
+                return turn["text"]
+        return ""
+
     def as_list(self) -> list[dict[str, str]]:
         cleaned = ({"role": t["role"], "text": " ".join(t["text"].split())} for t in self.turns)
         return [t for t in cleaned if t["text"]]
@@ -140,22 +132,39 @@ class LiveInterviewSession:
         websocket: WebSocket,
         *,
         user_id: int,
-        persona: str,
-        university: str,
-        major: str,
+        scenario: Scenario,
+        gender: str = "female",
+        university: str = "",
+        major: str = "",
         client: GeminiLiveClient | None = None,
         max_seconds: float | None = None,
         ready_info: dict[str, Any] | None = None,
+        emotion_classifier: EmotionClassifier | None = None,
     ) -> None:
         self._ws = websocket
         self._user_id = user_id
-        self._max_seconds = max_seconds or MAX_SESSION_SECONDS
+        self.scenario = scenario
+        self.persona_name = scenario.persona_name(gender)
+        self._max_seconds = min(max_seconds or scenario.max_seconds, MAX_SESSION_SECONDS)
         self._ready_info = ready_info or {}
-        prompt, voice = build_system_prompt(persona, university, major)
+        self._emotion = scenario.emotion
+        self._classify = (
+            (emotion_classifier or classify_emotion) if scenario.mode == "daily" else None
+        )
+        self._side_tasks: set[asyncio.Task[None]] = set()
+        prompt = render_prompt(
+            scenario,
+            gender=gender,
+            university=clean_field(university),
+            major=clean_field(major),
+        )
         self._client = client or GeminiLiveClient(
-            api_key=settings.gemini_api_key, system_instruction=prompt, voice=voice
+            api_key=settings.gemini_api_key,
+            system_instruction=prompt,
+            voice=scenario.voice(gender),
         )
         self.transcript = Transcript()
+        self.recorder = SpeechRecorder()
 
     async def _send_json(self, payload: dict[str, Any]) -> None:
         await self._ws.send_text(json.dumps(payload))
@@ -171,6 +180,7 @@ class LiveInterviewSession:
                 if len(data) > MAX_AUDIO_CHUNK_BYTES:
                     await self._send_json({"type": "error", "message": "Audio chunk too large."})
                     return "protocol_error"
+                self.recorder.add(data)
                 await self._client.send_audio(data)
                 continue
             try:
@@ -206,6 +216,26 @@ class LiveInterviewSession:
             await self._send_json({"type": "interrupted"})
         elif event.turn_complete:
             await self._send_json({"type": "turn_complete"})
+            self._react_to_last_turn()
+
+    def _react_to_last_turn(self) -> None:
+        """Daily Talk: classify the AI's last line and update the avatar's mood."""
+        if self._classify is None:
+            return
+        line = self.transcript.last("model")
+        if not line:
+            return
+        task = asyncio.create_task(self._send_emotion(line))
+        self._side_tasks.add(task)
+        task.add_done_callback(self._side_tasks.discard)
+
+    async def _send_emotion(self, line: str) -> None:
+        assert self._classify is not None
+        emotion = await self._classify(line, self.scenario.emotion)
+        if emotion and emotion != self._emotion:
+            self._emotion = emotion
+            with contextlib.suppress(Exception):
+                await self._send_json({"type": "emotion", "value": emotion})
 
     async def run(self) -> str:
         """Run the bridge until the user ends, disconnects, or time runs out."""
@@ -213,7 +243,7 @@ class LiveInterviewSession:
             await self._client.connect()
         except GeminiLiveError:
             await self._send_json(
-                {"type": "error", "message": "Voice interviewer is unavailable. Try again later."}
+                {"type": "error", "message": "The AI speaker is unavailable. Try again later."}
             )
             return "connect_failed"
 
@@ -221,9 +251,16 @@ class LiveInterviewSession:
         tasks: list[asyncio.Task[str]] = []
         try:
             await self._send_json(
-                {"type": "ready", "max_seconds": self._max_seconds, **self._ready_info}
+                {
+                    "type": "ready",
+                    "max_seconds": self._max_seconds,
+                    "scenario": self.scenario.key,
+                    "mode": self.scenario.mode,
+                    "persona": {"name": self.persona_name, "emotion": self.scenario.emotion},
+                    **self._ready_info,
+                }
             )
-            await self._client.send_text(LIVE_INTERVIEW_KICKOFF)
+            await self._client.send_text(self.scenario.kickoff)
 
             tasks = [
                 asyncio.create_task(self._upstream()),
@@ -245,9 +282,9 @@ class LiveInterviewSession:
                 else:
                     reason = task.result()
         finally:
-            for task in tasks:
+            for task in [*tasks, *self._side_tasks]:
                 task.cancel()
-            for task in tasks:
+            for task in [*tasks, *self._side_tasks]:
                 with contextlib.suppress(asyncio.CancelledError, Exception):
                     await task
             await self._client.close()
@@ -264,7 +301,9 @@ class LiveInterviewSession:
         logger.info(
             "live_interview_ended",
             user_id=self._user_id,
+            scenario=self.scenario.key,
             reason=reason,
             turns=len(self.transcript.turns),
+            speech_seconds=round(self.recorder.seconds),
         )
         return reason

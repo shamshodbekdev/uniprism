@@ -7,6 +7,7 @@ from pathlib import Path
 
 import structlog
 from fastapi import APIRouter, File, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel
 
 from app.api.v1.deps import CurrentUser, DBSession
@@ -15,6 +16,8 @@ from app.core.constants import COST_INTERVIEW_EVAL
 from app.core.security import decode_token
 from app.db.session import AsyncSessionLocal
 from app.integrations.gemini.live import DEFAULT_LIVE_MODEL
+from app.integrations.gemini.prompts.unispeak import MODES, resolve_gender, resolve_scenario
+from app.models.speaking import SpeakingSession
 from app.repositories.speaking import SpeakingSessionRepository
 from app.repositories.user import UserRepository
 from app.schemas.interview import (
@@ -33,7 +36,12 @@ from app.services.live_interview_service import (
     claim_user_slot,
     clean_field,
     get_quota,
-    resolve_persona,
+)
+from app.services.unispeak_scoring import (
+    MIN_WORDS_TO_SCORE,
+    ScoringError,
+    score_session,
+    user_word_count,
 )
 
 logger = structlog.get_logger(__name__)
@@ -119,7 +127,7 @@ async def evaluate_answer(
     )
 
 
-# ---------- Live voice interview (Gemini Live API) ----------
+# ---------- UniSpeak: live voice sessions (Gemini Live API) ----------
 
 AUTH_TIMEOUT_SECONDS = 10
 # Application close codes (4000-4999): 4400 bad handshake, 4401 auth, 4403 banned,
@@ -130,6 +138,10 @@ WS_FORBIDDEN = 4403
 WS_CONFLICT = 4409
 WS_DAILY_LIMIT = 4429
 WS_UNAVAILABLE = 4503
+
+# Sessions being scored right now (single uvicorn worker), so a retry from the
+# history screen never scores the same session twice in parallel.
+_scoring: set[int] = set()
 
 
 async def _authenticate_ws(token: object) -> int:
@@ -156,12 +168,12 @@ async def _authenticate_ws(token: object) -> int:
 
 @router.websocket("/live")
 async def live_interview(websocket: WebSocket) -> None:
-    """Live spoken interview, proxied to Gemini Live.
+    """UniSpeak live session, proxied to Gemini Live, then scored.
 
     The first message must be JSON within 10 s:
-    ``{"type": "auth", "token": "<JWT>", "persona": "friendly_officer" | "tough_tutor"
-    | "ielts_examiner", "university": "...", "major": "..."}``.
-    See app/services/live_interview_service.py for the rest of the protocol.
+    ``{"type": "auth", "token": "<JWT>", "scenario": "ielts_part2", "voice": "female" |
+    "male", "university": "...", "major": "..."}`` (school fields only for
+    admissions scenarios). See app/services/live_interview_service.py for the rest.
     """
     await websocket.accept()
     try:
@@ -179,12 +191,16 @@ async def live_interview(websocket: WebSocket) -> None:
         return
     user_id = result
 
-    persona = resolve_persona(first.get("persona"))
-    university = clean_field(first.get("university")) or None
-    major = clean_field(first.get("major")) or None
-    if persona == "ielts_examiner":  # the IELTS test is not about a school
-        university = major = None
+    # "persona" is the first release's field name (old cached clients).
+    scenario = resolve_scenario(first.get("scenario") or first.get("persona"))
+    gender = resolve_gender(first.get("voice"))
+    university = major = None
+    if scenario.needs_school:
+        university = clean_field(first.get("university")) or None
+        major = clean_field(first.get("major")) or None
 
+    session: LiveInterviewSession | None = None
+    reason = "error"
     try:
         with claim_user_slot(user_id):
             # Quota check + row insert in one short transaction; the slot above
@@ -196,25 +212,26 @@ async def live_interview(websocket: WebSocket) -> None:
                     return
                 row = await SpeakingSessionRepository(db).create(
                     telegram_id=user_id,
-                    persona=persona,
+                    mode=scenario.mode,
+                    persona=scenario.key,
+                    voice=gender,
                     university=university,
                     major=major,
                     model=DEFAULT_LIVE_MODEL,
                 )
                 session_id = row.id
-            used = quota.used + 1
             session = LiveInterviewSession(
                 websocket,
                 user_id=user_id,
-                persona=persona,
+                scenario=scenario,
+                gender=gender,
                 university=university or "",
                 major=major or "",
                 ready_info={
                     "session_id": session_id,
-                    "quota": Quota(quota.limit, used, quota.resets_at).as_dict(),
+                    "quota": Quota(quota.limit, quota.used + 1, quota.resets_at).as_dict(),
                 },
             )
-            reason = "error"
             try:
                 reason = await session.run()
             finally:
@@ -224,9 +241,59 @@ async def live_interview(websocket: WebSocket) -> None:
                         session_id, end_reason=reason, transcript=session.transcript.as_list()
                     )
     except SessionBusyError:
-        await _close_quietly(websocket, WS_CONFLICT, "Interview already in progress")
+        await _close_quietly(websocket, WS_CONFLICT, "Session already in progress")
         return
-    await _close_quietly(websocket, 1000, "Interview finished")
+
+    # Scored outside the slot, so the user can start another session meanwhile.
+    # A user who closed the app still gets the score saved to their history.
+    if reason != "connect_failed":
+        await _score_live_session(
+            websocket,
+            session_id,
+            session,
+            connected=reason != "client_disconnected",
+            university=university,
+            major=major,
+        )
+    await _close_quietly(websocket, 1000, "Session finished")
+
+
+async def _score_live_session(
+    websocket: WebSocket,
+    session_id: int,
+    session: LiveInterviewSession,
+    *,
+    connected: bool,
+    university: str | None,
+    major: str | None,
+) -> None:
+    async def send(payload: dict) -> None:
+        if connected:
+            with contextlib.suppress(Exception):
+                await websocket.send_json(payload)
+
+    turns = session.transcript.as_list()
+    if user_word_count(turns) < MIN_WORDS_TO_SCORE:
+        await send({"type": "evaluation_unavailable", "reason": "too_short"})
+        return
+    await send({"type": "evaluating"})
+    _scoring.add(session_id)
+    try:
+        result = await score_session(
+            session.scenario,
+            turns,
+            audio_wav=session.recorder.wav(),
+            university=university,
+            major=major,
+        )
+        async with AsyncSessionLocal() as db, db.begin():
+            await SpeakingSessionRepository(db).save_evaluation(session_id, result)
+    except ScoringError as exc:
+        await send({"type": "evaluation_unavailable", "reason": exc.reason})
+        return
+    finally:
+        _scoring.discard(session_id)
+    await send({"type": "evaluation", "session_id": session_id, "result": result})
 
 
 # Not under /live: LiteSpeed's `websocket /api/v1/interview/live` block
@@ -237,27 +304,90 @@ async def live_quota(user: CurrentUser, db: DBSession) -> dict:
     return (await get_quota(db, user.telegram_id)).as_dict()
 
 
-@router.get("/speaking/sessions")
-async def live_sessions(user: CurrentUser, db: DBSession, limit: int = 20) -> dict:
-    """The user's finished live voice sessions, newest first, with transcripts."""
-    rows = await SpeakingSessionRepository(db).list_for_user(
-        user.telegram_id, limit=max(1, min(limit, 50))
-    )
+def _session_summary(row: SpeakingSession) -> dict:
+    scenario = resolve_scenario(row.persona)
     return {
-        "sessions": [
-            {
-                "id": r.id,
-                "persona": r.persona,
-                "university": r.university,
-                "major": r.major,
-                "started_at": r.created_at.isoformat(),
-                "duration_seconds": r.duration_seconds,
-                "end_reason": r.end_reason,
-                "transcript": r.transcript,
-            }
-            for r in rows
-        ]
+        "id": row.id,
+        "mode": row.mode,
+        "scenario": row.persona,
+        "title": scenario.title,
+        "persona_name": scenario.persona_name(row.voice or "female"),
+        "voice": row.voice,
+        "university": row.university,
+        "major": row.major,
+        "started_at": row.created_at,
+        "duration_seconds": row.duration_seconds,
+        "end_reason": row.end_reason,
+        "turn_count": row.turn_count,
+        "score": row.score,
+        "score_label": row.score_label,
+        "evaluated": row.evaluation is not None,
     }
+
+
+def _session_detail(row: SpeakingSession) -> dict:
+    return {**_session_summary(row), "transcript": row.transcript, "evaluation": row.evaluation}
+
+
+@router.get("/speaking/sessions")
+async def live_sessions(
+    user: CurrentUser, db: DBSession, limit: int = 20, mode: str | None = None
+) -> dict:
+    """The user's finished UniSpeak sessions, newest first (no transcripts)."""
+    rows = await SpeakingSessionRepository(db).list_for_user(
+        user.telegram_id,
+        limit=max(1, min(limit, 50)),
+        mode=mode if mode in MODES else None,
+    )
+    return jsonable_encoder({"sessions": [_session_summary(r) for r in rows]})
+
+
+@router.get("/speaking/sessions/{session_id}")
+async def live_session_detail(session_id: int, user: CurrentUser, db: DBSession) -> dict:
+    """One session with its transcript and score report."""
+    row = await SpeakingSessionRepository(db).get_for_user(session_id, user.telegram_id)
+    if row is None or row.end_reason is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+    return jsonable_encoder(_session_detail(row))
+
+
+@router.post("/speaking/sessions/{session_id}/evaluate")
+async def evaluate_live_session(session_id: int, user: CurrentUser, db: DBSession) -> dict:
+    """Score a finished session that has no report yet (transcript only, no audio).
+
+    Used when live scoring failed or the user left before it finished.
+    Idempotent: an already-scored session is returned as is.
+    """
+    repo = SpeakingSessionRepository(db)
+    row = await repo.get_for_user(session_id, user.telegram_id)
+    if row is None or row.end_reason is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+    if row.evaluation is not None:
+        return jsonable_encoder(_session_detail(row))
+    if session_id in _scoring:
+        raise HTTPException(status_code=409, detail="This session is being scored. Try again soon.")
+    _scoring.add(session_id)
+    try:
+        result = await score_session(
+            resolve_scenario(row.persona),
+            row.transcript,
+            university=row.university,
+            major=row.major,
+        )
+    except ScoringError as exc:
+        if exc.reason == "too_short":
+            raise HTTPException(
+                status_code=422, detail="You didn't speak enough in this session to score it."
+            ) from exc
+        raise HTTPException(
+            status_code=503, detail="Scoring is busy right now. Please try again in a minute."
+        ) from exc
+    finally:
+        _scoring.discard(session_id)
+    row = await repo.save_evaluation(session_id, result)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+    return jsonable_encoder(_session_detail(row))
 
 
 async def _close_quietly(websocket: WebSocket, code: int, reason: str) -> None:
