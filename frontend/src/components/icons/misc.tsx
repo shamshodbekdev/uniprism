@@ -429,3 +429,38 @@ export function MinimizeIcon({ size = 24, strokeWidth = 2, ...rest }: IconProps)
     </svg>
   );
 }
+
+export function PlaneIcon({ size = 24, strokeWidth = 1.75, ...rest }: IconProps) {
+  return (
+    <svg {...baseProps} width={size} height={size} strokeWidth={strokeWidth} {...rest}>
+      <path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
+    </svg>
+  );
+}
+
+export function AwardIcon({ size = 24, strokeWidth = 1.75, ...rest }: IconProps) {
+  return (
+    <svg {...baseProps} width={size} height={size} strokeWidth={strokeWidth} {...rest}>
+      <circle cx="12" cy="8" r="6" />
+      <path d="M15.5 13.2L17 22l-5-3-5 3 1.5-8.8" />
+    </svg>
+  );
+}
+
+export function HeadphonesIcon({ size = 24, strokeWidth = 1.75, ...rest }: IconProps) {
+  return (
+    <svg {...baseProps} width={size} height={size} strokeWidth={strokeWidth} {...rest}>
+      <path d="M3 18v-6a9 9 0 0118 0v6" />
+      <path d="M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z" />
+    </svg>
+  );
+}
+
+export function HistoryIcon({ size = 24, strokeWidth = 1.75, ...rest }: IconProps) {
+  return (
+    <svg {...baseProps} width={size} height={size} strokeWidth={strokeWidth} {...rest}>
+      <path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8" />
+      <path d="M3 3v5h5M12 7v5l4 2" />
+    </svg>
+  );
+}

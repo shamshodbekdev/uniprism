@@ -101,4 +101,8 @@ export type IconName =
   | "at-sign"
   | "eraser"
   | "qr-code"
-  | "scan";
+  | "scan"
+  | "plane"
+  | "award"
+  | "headphones"
+  | "history";

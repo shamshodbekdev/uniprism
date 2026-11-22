@@ -99,6 +99,10 @@ import {
   EraserIcon,
   QrCodeIcon,
   ScanIcon,
+  PlaneIcon,
+  AwardIcon,
+  HeadphonesIcon,
+  HistoryIcon,
   MaximizeIcon,
   MinimizeIcon,
 } from "./misc";
@@ -207,6 +211,10 @@ const ICONS: Record<
   eraser: EraserIcon,
   "qr-code": QrCodeIcon,
   scan: ScanIcon,
+  plane: PlaneIcon,
+  award: AwardIcon,
+  headphones: HeadphonesIcon,
+  history: HistoryIcon,
 };
 
 export function Icon({ name, ...props }: IconPropsWithName) {
