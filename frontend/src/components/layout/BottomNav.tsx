@@ -13,11 +13,12 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { to: ROUTES.HOME, label: "Home", icon: "home" },
   { to: ROUTES.ESSAY_AUDIT, label: "Essay", icon: "essay" },
-  // Scholarships in the main nav (Match Rate is still on the Home grid).
+  // UniSpeak is the core feature, so it sits in the middle. Invite moved to
+  // Profile and Wallet (both already link to it) to keep the bar at 6 items.
+  { to: ROUTES.UNISPEAK, label: "UniSpeak", icon: "mic" },
   // "Grants": "Scholarships" doesn't fit a 6-item bar on small phones.
   { to: ROUTES.SCHOLARSHIPS, label: "Grants", icon: "scholarship" },
   { to: ROUTES.LIVE_CHAT, label: "Study", icon: "users" },
-  { to: ROUTES.REFERRAL, label: "Invite", icon: "gift" },
   { to: ROUTES.PROFILE, label: "Profile", icon: "profile" },
 ];
 

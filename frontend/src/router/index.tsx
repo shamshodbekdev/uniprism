@@ -1,5 +1,5 @@
 import { Suspense, lazy } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 
 import { useFriendLinkCapture } from "@/hooks/useFriendLinkCapture";
 import { StudyInviteBanner } from "@/components/social/StudyInviteBanner";
@@ -19,8 +19,10 @@ const Quiz = lazy(() => import("@/pages/Quiz"));
 const Profile = lazy(() => import("@/pages/Profile"));
 const Scholarships = lazy(() => import("@/pages/Scholarships"));
 const Activities = lazy(() => import("@/pages/Activities"));
-const Interview = lazy(() => import("@/pages/Interview"));
-const SpeakingPractice = lazy(() => import("@/pages/SpeakingPractice"));
+const UniSpeakHub = lazy(() => import("@/pages/UniSpeakHub"));
+const UniSpeakSection = lazy(() => import("@/pages/UniSpeakSection"));
+const UniSpeakHistory = lazy(() => import("@/pages/UniSpeakHistory"));
+const UniSpeakSessionDetail = lazy(() => import("@/pages/UniSpeakSessionDetail"));
 const Deadlines = lazy(() => import("@/pages/Deadlines"));
 const Portfolio = lazy(() => import("@/pages/Portfolio"));
 const LiveChat = lazy(() => import("@/pages/LiveChat"));
@@ -49,8 +51,14 @@ export function AppRouter() {
         <Route path={ROUTES.QUIZ} element={<AppShell title="Flash Quiz" showBack><Quiz /></AppShell>} />
         <Route path={ROUTES.SCHOLARSHIPS} element={<AppShell title="Scholarships" showBack><Scholarships /></AppShell>} />
         <Route path={ROUTES.ACTIVITIES} element={<AppShell title="Activities" showBack><Activities /></AppShell>} />
-        <Route path={ROUTES.INTERVIEW} element={<AppShell title="Interview Prep" showBack><Interview /></AppShell>} />
-        <Route path={ROUTES.SPEAKING} element={<AppShell title="Speaking Practice" showBack><SpeakingPractice /></AppShell>} />
+        {/* UniSpeak: speaking hub (IELTS, CEFR, Daily Talk, Visa, University interview) */}
+        <Route path={ROUTES.UNISPEAK} element={<AppShell title="UniSpeak"><UniSpeakHub /></AppShell>} />
+        <Route path={ROUTES.UNISPEAK_HISTORY} element={<AppShell title="UniSpeak History" showBack><UniSpeakHistory /></AppShell>} />
+        <Route path={`${ROUTES.UNISPEAK_HISTORY}/:id`} element={<AppShell title="Session" showBack><UniSpeakSessionDetail /></AppShell>} />
+        <Route path={`${ROUTES.UNISPEAK}/:section`} element={<AppShell title="UniSpeak" showBack><UniSpeakSection /></AppShell>} />
+        {/* Old Speaking Practice / Interview Prep links */}
+        <Route path="/speaking" element={<Navigate to={ROUTES.UNISPEAK} replace />} />
+        <Route path="/interview" element={<Navigate to={`${ROUTES.UNISPEAK}/admissions`} replace />} />
         <Route path={ROUTES.DEADLINES} element={<AppShell title="Deadlines" showBack><Deadlines /></AppShell>} />
         <Route path={ROUTES.LIVE_CHAT} element={<AppShell title="Study Together" showBack={false}><LiveChat /></AppShell>} />
         <Route path={ROUTES.SETTINGS} element={<AppShell title="Settings" showBack><Settings /></AppShell>} />

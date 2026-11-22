@@ -1,5 +1,5 @@
 /**
- * Audio plumbing for the Gemini Live speaking practice.
+ * Audio plumbing for UniSpeak live sessions (Gemini Live).
  *
  * - MicCapture: microphone -> 16 kHz mono PCM16 chunks (~100 ms) via an AudioWorklet.
  * - PcmPlayer:  24 kHz mono PCM16 chunks -> gapless playback, cancellable on barge-in.
@@ -147,8 +147,28 @@ export class MicCapture {
 export class PcmPlayer {
   private nextStart = 0;
   private sources = new Set<AudioBufferSourceNode>();
+  private readonly out: GainNode;
+  private readonly analyser: AnalyserNode;
+  private readonly samples: Float32Array<ArrayBuffer>;
 
-  constructor(private readonly ctx: AudioContext) {}
+  constructor(private readonly ctx: AudioContext) {
+    // sources -> out -> analyser -> speakers; the analyser drives the avatar's mouth.
+    this.out = ctx.createGain();
+    this.analyser = ctx.createAnalyser();
+    this.analyser.fftSize = 512;
+    this.samples = new Float32Array(this.analyser.fftSize);
+    this.out.connect(this.analyser);
+    this.analyser.connect(ctx.destination);
+  }
+
+  /** Loudness of what is playing right now, 0..1 (RMS, boosted for speech). */
+  level(): number {
+    if (!this.isPlaying) return 0;
+    this.analyser.getFloatTimeDomainData(this.samples);
+    let sum = 0;
+    for (let i = 0; i < this.samples.length; i++) sum += this.samples[i] * this.samples[i];
+    return Math.min(1, Math.sqrt(sum / this.samples.length) * 5);
+  }
 
   /** Queue one chunk of 24 kHz PCM16 right after what is already queued. */
   play(chunk: ArrayBuffer): void {
@@ -160,7 +180,7 @@ export class PcmPlayer {
 
     const src = this.ctx.createBufferSource();
     src.buffer = buffer;
-    src.connect(this.ctx.destination);
+    src.connect(this.out);
     // Small lead-in so the first chunk of a turn doesn't start mid-click.
     const start = Math.max(this.nextStart, this.ctx.currentTime + 0.05);
     src.start(start);

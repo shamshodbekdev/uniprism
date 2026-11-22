@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import api from "@/services/api";
 import { API_BASE_URL } from "@/lib/constants";
 import {
   MicCapture,
@@ -9,47 +8,71 @@ import {
   createAudioContext,
   requestMicrophone,
 } from "@/lib/liveAudio";
+import type {
+  Emotion,
+  Evaluation,
+  Gender,
+  Quota,
+  SectionId,
+  TranscriptTurn,
+} from "@/lib/unispeak";
+import { apiErrorMessage, unispeakService } from "@/services/unispeak";
 
 /**
  * Client for WS /api/v1/interview/live (protocol: backend
  * app/services/live_interview_service.py). Auth = JWT in the first message.
+ * After the call the server scores it on the same socket, then closes.
  */
 
-export type PersonaId = "friendly_officer" | "tough_tutor" | "ielts_examiner";
-export type LiveStatus = "idle" | "connecting" | "live" | "ending" | "ended" | "error";
+export type SessionStatus =
+  | "idle"
+  | "connecting"
+  | "live"
+  | "ending"
+  | "evaluating"
+  | "ended"
+  | "error";
 
-export interface TranscriptTurn {
-  role: "user" | "model";
-  text: string;
-}
-
-export interface LiveQuota {
-  limit: number;
-  used: number;
-  remaining: number;
-  resets_at: string;
-}
+export type EvaluationIssue = "too_short" | "failed" | null;
 
 export interface StartOptions {
-  persona: PersonaId;
+  scenario: string;
+  voice: Gender;
   university?: string;
   major?: string;
 }
 
+interface Persona {
+  name: string;
+  emotion: Emotion;
+}
+
 type ServerMessage =
-  | { type: "ready"; max_seconds: number; session_id: number; quota: LiveQuota }
+  | {
+      type: "ready";
+      max_seconds: number;
+      session_id: number;
+      quota: Quota;
+      scenario: string;
+      mode: SectionId;
+      persona: Persona;
+    }
   | { type: "transcript"; role: "user" | "model"; text: string }
+  | { type: "emotion"; value: Emotion }
   | { type: "interrupted" }
   | { type: "turn_complete" }
   | { type: "session_end"; reason: string; transcript: TranscriptTurn[] }
+  | { type: "evaluating" }
+  | { type: "evaluation"; session_id: number; result: Evaluation }
+  | { type: "evaluation_unavailable"; reason: "too_short" | "failed" }
   | { type: "error"; message: string };
 
 const CLOSE_MESSAGES: Record<number, string> = {
   4400: "Could not start the session. Please try again.",
   4401: "Your login expired. Close and reopen UniPrism, then try again.",
   4403: "Your account has been suspended.",
-  4409: "You already have a speaking session open (maybe in another tab).",
-  4429: "You've used all your speaking sessions for today. Come back tomorrow!",
+  4409: "You already have a UniSpeak session open (maybe in another tab).",
+  4429: "You've used all your UniSpeak sessions for today. Come back tomorrow!",
   4503: "UniPrism is under maintenance. Please try again shortly.",
 };
 
@@ -68,38 +91,51 @@ function appendFragment(turns: TranscriptTurn[], role: TranscriptTurn["role"], t
   return [...turns, { role, text }];
 }
 
-export function useLiveInterview() {
-  const [status, setStatus] = useState<LiveStatus>("idle");
+type WakeLock = { release: () => Promise<void> };
+
+export function useUniSpeakSession() {
+  const [status, setStatus] = useState<SessionStatus>("idle");
   const [transcript, setTranscript] = useState<TranscriptTurn[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [endReason, setEndReason] = useState<string | null>(null);
-  const [quota, setQuota] = useState<LiveQuota | null>(null);
+  const [quota, setQuota] = useState<Quota | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [micLevel, setMicLevel] = useState(0);
   const [muted, setMuted] = useState(false);
   const [modelSpeaking, setModelSpeaking] = useState(false);
+  const [persona, setPersona] = useState<Persona | null>(null);
+  const [emotion, setEmotion] = useState<Emotion>("neutral");
+  const [sessionId, setSessionId] = useState<number | null>(null);
+  const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
+  const [evaluationIssue, setEvaluationIssue] = useState<EvaluationIssue>(null);
+  const [retrying, setRetrying] = useState(false);
 
   const wsRef = useRef<WebSocket | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
   const micRef = useRef<MicCapture | null>(null);
   const playerRef = useRef<PcmPlayer | null>(null);
+  const wakeLockRef = useRef<WakeLock | null>(null);
   const mutedRef = useRef(false);
   const audioEndSentRef = useRef(false);
-  const statusRef = useRef<LiveStatus>("idle");
+  const statusRef = useRef<SessionStatus>("idle");
   const deadlineRef = useRef(0);
+  const sessionIdRef = useRef<number | null>(null);
 
-  const setStatusBoth = useCallback((s: LiveStatus) => {
+  const setStatusBoth = useCallback((s: SessionStatus) => {
     statusRef.current = s;
     setStatus(s);
   }, []);
 
   const refreshQuota = useCallback(async () => {
-    const { data } = await api.get<LiveQuota>("/interview/speaking/quota");
+    const data = await unispeakService.quota();
     setQuota(data);
     return data;
   }, []);
 
-  /** Stop mic + audio. Leaves the transcript and status for the result screen. */
+  /** For the avatar's mouth: read every animation frame, no re-renders. */
+  const getModelLevel = useCallback(() => playerRef.current?.level() ?? 0, []);
+
+  /** Stop mic + audio. Leaves transcript/status for the result screen. */
   const teardown = useCallback(() => {
     micRef.current?.stop();
     micRef.current = null;
@@ -107,6 +143,8 @@ export function useLiveInterview() {
     playerRef.current = null;
     void ctxRef.current?.close().catch(() => undefined);
     ctxRef.current = null;
+    void wakeLockRef.current?.release().catch(() => undefined);
+    wakeLockRef.current = null;
     setMicLevel(0);
     setModelSpeaking(false);
   }, []);
@@ -128,18 +166,28 @@ export function useLiveInterview() {
       switch (msg.type) {
         case "ready": {
           setQuota(msg.quota);
+          setPersona(msg.persona);
+          setEmotion(msg.persona.emotion);
+          setSessionId(msg.session_id);
+          sessionIdRef.current = msg.session_id;
           deadlineRef.current = Date.now() + msg.max_seconds * 1000;
           setSecondsLeft(msg.max_seconds);
           setStatusBoth("live");
-          const ctx = ctxRef.current;
-          const mic = micRef.current;
-          if (ctx && mic) {
-            mic.start().catch(() => fail("Could not start the microphone."));
-          }
+          micRef.current?.start().catch(() => fail("Could not start the microphone."));
+          // Keep the phone awake during a long test (best effort).
+          const wl = (navigator as Navigator & {
+            wakeLock?: { request: (t: "screen") => Promise<WakeLock> };
+          }).wakeLock;
+          wl?.request("screen")
+            .then((lock) => (wakeLockRef.current = lock))
+            .catch(() => undefined);
           break;
         }
         case "transcript":
           setTranscript((t) => appendFragment(t, msg.role, msg.text));
+          break;
+        case "emotion":
+          setEmotion(msg.value);
           break;
         case "interrupted":
           playerRef.current?.flush();
@@ -147,6 +195,19 @@ export function useLiveInterview() {
         case "session_end":
           setTranscript(msg.transcript);
           setEndReason(msg.reason);
+          if (statusRef.current === "live") setStatusBoth("ending");
+          teardown();
+          break;
+        case "evaluating":
+          setStatusBoth("evaluating");
+          break;
+        case "evaluation":
+          setEvaluation(msg.result);
+          setStatusBoth("ended");
+          break;
+        case "evaluation_unavailable":
+          setEvaluationIssue(msg.reason);
+          setStatusBoth("ended");
           break;
         case "error":
           setError(msg.message);
@@ -155,15 +216,20 @@ export function useLiveInterview() {
           break;
       }
     },
-    [fail, setStatusBoth],
+    [fail, setStatusBoth, teardown],
   );
 
   const start = useCallback(
     async (opts: StartOptions) => {
-      if (statusRef.current === "connecting" || statusRef.current === "live") return;
+      if (["connecting", "live", "ending", "evaluating"].includes(statusRef.current)) return;
       setError(null);
       setEndReason(null);
       setTranscript([]);
+      setEvaluation(null);
+      setEvaluationIssue(null);
+      setSessionId(null);
+      sessionIdRef.current = null;
+      setPersona(null);
       setMuted(false);
       mutedRef.current = false;
       audioEndSentRef.current = false;
@@ -221,7 +287,8 @@ export function useLiveInterview() {
           JSON.stringify({
             type: "auth",
             token: localStorage.getItem("access_token") ?? "",
-            persona: opts.persona,
+            scenario: opts.scenario,
+            voice: opts.voice,
             university: opts.university ?? "",
             major: opts.major ?? "",
           }),
@@ -248,18 +315,20 @@ export function useLiveInterview() {
           return;
         }
         if (statusRef.current === "connecting") {
-          fail("Could not reach the voice interviewer. Try again in a moment.");
+          fail("Could not reach the AI speaker. Try again in a moment.");
           return;
         }
         teardown();
-        setStatusBoth("ended");
+        // Socket dropped while scoring: the server still saves the score; offer a retry.
+        if (statusRef.current === "evaluating") setEvaluationIssue("failed");
+        if (statusRef.current !== "error") setStatusBoth("ended");
         void refreshQuota().catch(() => undefined);
       };
     },
     [fail, onServerMessage, refreshQuota, setStatusBoth, teardown],
   );
 
-  /** Finish the interview; the server replies with session_end + the transcript. */
+  /** Finish the session; the server replies with session_end, then the score. */
   const stop = useCallback(() => {
     const ws = wsRef.current;
     micRef.current?.stop();
@@ -279,11 +348,35 @@ export function useLiveInterview() {
     setMuted(mutedRef.current);
   }, []);
 
+  /** Ask the server to score again (live scoring failed or the socket dropped). */
+  const retryEvaluation = useCallback(async () => {
+    const id = sessionIdRef.current;
+    if (id === null) return;
+    setRetrying(true);
+    setError(null);
+    try {
+      const detail = await unispeakService.evaluate(id);
+      if (detail.evaluation) {
+        setEvaluation(detail.evaluation);
+        setEvaluationIssue(null);
+      }
+    } catch (err) {
+      setError(apiErrorMessage(err, "Scoring failed. Please try again in a minute."));
+    } finally {
+      setRetrying(false);
+    }
+  }, []);
+
   const reset = useCallback(() => {
     setStatusBoth("idle");
     setTranscript([]);
     setError(null);
     setEndReason(null);
+    setEvaluation(null);
+    setEvaluationIssue(null);
+    setPersona(null);
+    setSessionId(null);
+    sessionIdRef.current = null;
   }, [setStatusBoth]);
 
   // Countdown + "AI is speaking" indicator while live.
@@ -296,7 +389,7 @@ export function useLiveInterview() {
     return () => clearInterval(id);
   }, [status]);
 
-  // Leaving the page ends the session.
+  // Leaving the page ends the session (the server still scores and saves it).
   useEffect(
     () => () => {
       const ws = wsRef.current;
@@ -317,9 +410,17 @@ export function useLiveInterview() {
     micLevel,
     muted,
     modelSpeaking,
+    persona,
+    emotion,
+    sessionId,
+    evaluation,
+    evaluationIssue,
+    retrying,
+    getModelLevel,
     start,
     stop,
     toggleMute,
+    retryEvaluation,
     reset,
     refreshQuota,
   };

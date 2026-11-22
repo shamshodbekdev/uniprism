@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 
 import { Card } from "@/components/ui/Card";
 import { Icon, type IconName } from "@/components/icons";
+import { Avatar } from "@/components/unispeak/Avatar";
 
 import { useUserStore } from "@/store/userStore";
 import { ROUTES } from "@/lib/constants";
@@ -20,8 +21,7 @@ const QUICK_ACTIONS: QuickAction[] = [
   { label: "Sample Essays", icon: "star", to: ROUTES.SAMPLE_ESSAYS, badge: "new" },
   { label: "Match Rate", icon: "match", to: ROUTES.MATCH_RATE },
   { label: "Activities", icon: "activity", to: ROUTES.ACTIVITIES, badge: "new" },
-  { label: "Interview Prep", icon: "interview", to: ROUTES.INTERVIEW, badge: "new" },
-  { label: "Speaking Practice", icon: "mic", to: ROUTES.SPEAKING, badge: "new" },
+  { label: "UniSpeak", icon: "mic", to: ROUTES.UNISPEAK, badge: "new" },
   { label: "Flash Quiz", icon: "quiz", to: ROUTES.QUIZ },
   { label: "Deadlines", icon: "deadline", to: ROUTES.DEADLINES, badge: "new" },
   { label: "Portfolio", icon: "portfolio", to: ROUTES.PORTFOLIO, badge: "hot" },
@@ -87,6 +87,32 @@ export default function Home() {
           </div>
         </Card>
       </motion.div>
+
+      {/* UniSpeak: the core speaking coach */}
+      <motion.button
+        type="button"
+        onClick={() => navigate(ROUTES.UNISPEAK)}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.05 }}
+        whileTap={{ scale: 0.98 }}
+        className="relative flex w-full items-center gap-3 overflow-hidden rounded-2xl bg-accent-gradient p-4 text-left text-white shadow-accent"
+      >
+        <span className="absolute -right-6 -top-8 h-24 w-24 rounded-full bg-white/10" />
+        <Avatar emotion="happy" size={64} className="shrink-0" />
+        <span className="relative min-w-0 flex-1">
+          <span className="flex items-center gap-1.5">
+            <span className="text-lg font-bold">UniSpeak</span>
+            <span className="rounded-full bg-white/25 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider">
+              New
+            </span>
+          </span>
+          <span className="mt-0.5 block text-xs leading-snug text-white/85">
+            IELTS · CEFR · Daily Talk · Visa · University interviews, scored by AI
+          </span>
+        </span>
+        <Icon name="chevron-right" size={20} className="relative shrink-0" />
+      </motion.button>
 
       {/* Quick actions */}
       <Card>
