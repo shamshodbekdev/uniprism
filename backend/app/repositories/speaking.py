@@ -19,11 +19,16 @@ class SpeakingSessionRepository:
         self.db = db
 
     async def count_since(self, telegram_id: int, since: datetime) -> int:
+        """Sessions that use up the daily quota: running ones, plus finished ones
+        where the user actually spoke (a session the AI never heard is free)."""
         stmt = select(func.count(SpeakingSession.id)).where(
             SpeakingSession.telegram_id == telegram_id,
             SpeakingSession.created_at >= since,
             SpeakingSession.end_reason.is_(None)
-            | SpeakingSession.end_reason.not_in(NOT_COUNTED_REASONS),
+            | (
+                SpeakingSession.end_reason.not_in(NOT_COUNTED_REASONS)
+                & SpeakingSession.transcript.contains([{"role": "user"}])
+            ),
         )
         return int((await self.db.execute(stmt)).scalar_one())
 

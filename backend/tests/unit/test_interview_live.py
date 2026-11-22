@@ -454,14 +454,17 @@ async def test_repository_quota_history_and_scores(db_session) -> None:
     await repo.finish(done.id, end_reason="user_ended", transcript=transcript, now=later)
     await repo.finish(failed.id, end_reason="connect_failed", transcript=[])
     await repo.finish(daily.id, end_reason="time_limit", transcript=transcript)
+    silent = await repo.create(persona="visa_uk", mode="visa", **common)
+    await repo.finish(silent.id, end_reason="user_ended", transcript=transcript[:1])
 
     assert done.duration_seconds == 95 and done.turn_count == 2
-    # connect_failed is free; a still-running session counts.
+    # connect_failed and sessions where the user never spoke are free;
+    # a still-running session counts.
     quota = await svc.get_quota(db_session, user.telegram_id)
     assert quota.used == 3 and quota.remaining == svc.DAILY_SESSION_LIMIT - 3
     # History shows finished sessions only, newest first, filterable by mode.
     history = await repo.list_for_user(user.telegram_id)
-    assert {r.id for r in history} == {done.id, daily.id}
+    assert {r.id for r in history} == {done.id, daily.id, silent.id}
     assert [r.id for r in await repo.list_for_user(user.telegram_id, mode="ielts")] == [done.id]
     assert running.end_reason is None
 
