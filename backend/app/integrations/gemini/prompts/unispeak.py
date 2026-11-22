@@ -18,7 +18,7 @@ MODES = ("ielts", "cefr", "daily", "visa", "admissions")
 GENDERS = ("female", "male")
 EMOTIONS = ("neutral", "happy", "passionate", "angry", "frustrated")
 
-# Gemini Live prebuilt voices, verified on gemini-3.8-live.
+# Gemini Live prebuilt voices, verified on gemini-3.1-flash-live-preview and 2.5 native audio.
 VOICE_EXAMINER = ("Kore", "Charon")  # (female, male): firm, clear
 VOICE_FRIENDLY = ("Aoede", "Puck")  # (female, male): warm, upbeat
 

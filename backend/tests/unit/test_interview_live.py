@@ -244,6 +244,38 @@ def test_live_client_requires_api_key() -> None:
         GeminiLiveClient(api_key="")
 
 
+async def test_live_client_falls_back_to_next_model(monkeypatch) -> None:
+    from contextlib import asynccontextmanager
+
+    from app.integrations.gemini import live
+
+    tried: list[str] = []
+
+    class FakeLive:
+        @asynccontextmanager
+        async def connect(self, *, model, config):
+            tried.append(model)
+            if model == live.LIVE_MODELS[0]:
+                raise RuntimeError("1008 model not found")
+            yield SimpleNamespace(model=model)
+
+    class FakeGenai:
+        def __init__(self, **_kwargs) -> None:
+            self.aio = SimpleNamespace(live=FakeLive())
+
+    monkeypatch.setattr(live.genai, "Client", FakeGenai)
+    client = GeminiLiveClient(api_key="k")
+    await client.connect()
+    assert tried == list(live.LIVE_MODELS) and client.model == live.LIVE_MODELS[1]
+    await client.close()
+
+    tried.clear()
+    only = GeminiLiveClient(api_key="k", model=live.LIVE_MODELS[0])
+    with pytest.raises(GeminiLiveError):
+        await only.connect()
+    assert tried == [live.LIVE_MODELS[0]]
+
+
 async def test_live_client_not_connected_guards() -> None:
     client = GeminiLiveClient(api_key="test-key")
     with pytest.raises(GeminiLiveError):

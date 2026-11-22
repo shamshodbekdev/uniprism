@@ -21,7 +21,11 @@ from google.genai.live import AsyncSession
 logger = structlog.get_logger(__name__)
 
 LIVE_API_VERSION = "v1alpha"
-DEFAULT_LIVE_MODEL = "gemini-3.8-live"
+# Tried in order at connect. gemini-3.8-live was dropped on 2026-11-22: it
+# kept speaking but silently ignored all incoming audio (verified with a
+# raw SDK probe); these two heard and answered the same audio correctly.
+LIVE_MODELS = ("gemini-3.1-flash-live-preview", "gemini-2.5-flash-native-audio-latest")
+DEFAULT_LIVE_MODEL = LIVE_MODELS[0]
 INPUT_SAMPLE_RATE = 16_000
 OUTPUT_SAMPLE_RATE = 24_000
 INPUT_MIME_TYPE = f"audio/pcm;rate={INPUT_SAMPLE_RATE}"
@@ -73,14 +77,16 @@ class GeminiLiveClient:
     def __init__(
         self,
         api_key: str,
-        model: str = DEFAULT_LIVE_MODEL,
+        model: str | None = None,
         system_instruction: str | None = None,
         voice: str | None = None,
     ) -> None:
         if not api_key:
             raise GeminiLiveError("GEMINI_API_KEY is not configured")
         self._api_key = api_key
-        self._model = model
+        # An explicit model is used alone; by default fall back through LIVE_MODELS.
+        self._models = (model,) if model else LIVE_MODELS
+        self._model = self._models[0]
         self._system_instruction = system_instruction
         self._voice = voice
         self._stack: AsyncExitStack | None = None
@@ -114,17 +120,28 @@ class GeminiLiveClient:
             api_key=self._api_key,
             http_options=types.HttpOptions(api_version=LIVE_API_VERSION),
         )
-        stack = AsyncExitStack()
-        try:
-            self._session = await stack.enter_async_context(
-                client.aio.live.connect(model=self._model, config=self._config())
-            )
-        except Exception as exc:
-            await stack.aclose()
-            logger.error("gemini_live_connect_failed", model=self._model, error=str(exc))
-            raise GeminiLiveError("Could not connect to Gemini Live.") from exc
-        self._stack = stack
-        logger.info("gemini_live_connected", model=self._model)
+        last_error: Exception | None = None
+        for model in self._models:
+            stack = AsyncExitStack()
+            try:
+                self._session = await stack.enter_async_context(
+                    client.aio.live.connect(model=model, config=self._config())
+                )
+            except Exception as exc:
+                await stack.aclose()
+                last_error = exc
+                logger.error("gemini_live_connect_failed", model=model, error=str(exc))
+                continue
+            self._stack = stack
+            self._model = model
+            logger.info("gemini_live_connected", model=model)
+            return
+        raise GeminiLiveError("Could not connect to Gemini Live.") from last_error
+
+    @property
+    def model(self) -> str:
+        """The model in use (after connect: the one that accepted the session)."""
+        return self._model
 
     def _require_session(self) -> AsyncSession:
         if self._session is None:
