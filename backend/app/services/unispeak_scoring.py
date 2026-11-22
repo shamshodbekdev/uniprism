@@ -38,8 +38,14 @@ from app.integrations.gemini.prompts.unispeak import EMOTIONS, Scenario
 logger = structlog.get_logger(__name__)
 
 # Best quality-for-speed first; a busy model is skipped at once (generate_json_quick).
-# gemini-3.8-flash was left out: it 503s or times out too often for an on-screen wait.
-SCORING_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+# gemini-3.7/3.8-flash were left out: they 503 or time out too often for an on-screen wait.
+# gemini-3.5-flash moved last on 2026-11-23: it returns 429 (quota exhausted) for our key.
+SCORING_MODELS = [
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash",
+]
 EMOTION_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
 SCORING_TIMEOUT_SECONDS = 12  # per model attempt; a slow model falls through to the next
 SCORING_DEADLINE_SECONDS = 90  # whole job, including retry rounds when Gemini is overloaded
@@ -92,10 +98,14 @@ class SpeechRecorder:
             return 0.0
         return math.sqrt(sum(s * s for s in samples) / len(samples))
 
-    def add(self, chunk: bytes) -> None:
-        if self._size >= self._max_bytes or not chunk:
-            return
-        if self.rms(chunk) >= SPEECH_RMS_THRESHOLD:
+    def add(self, chunk: bytes) -> bool:
+        """Keep the chunk if it is speech. Returns True when it is voiced."""
+        if not chunk:
+            return False
+        voiced = self.rms(chunk) >= SPEECH_RMS_THRESHOLD
+        if self._size >= self._max_bytes:
+            return voiced
+        if voiced:
             if self._hangover == 0 and self._previous is not None:
                 self._keep(self._previous)
             self._hangover = SPEECH_HANGOVER_CHUNKS
@@ -104,6 +114,7 @@ class SpeechRecorder:
             self._hangover -= 1
             self._keep(chunk)
         self._previous = chunk
+        return voiced
 
     def _keep(self, chunk: bytes) -> None:
         room = self._max_bytes - self._size
@@ -471,6 +482,11 @@ candidate's words may contain recognition errors: do not penalise grammar or
 vocabulary for obvious mis-hearings. Judge only the CANDIDATE's lines, never the
 {ai_label}'s. If the candidate said very little, the scores must be low.
 
+The {ai_label} may have helped in Uzbek, and the candidate may have answered
+partly in Uzbek. Score only their English: Uzbek answers show the ideas but not
+English ability, so they must lower the language scores. If they used Uzbek,
+say so kindly in the summary and encourage them to try English next time.
+
 Write every comment to the candidate in the second person ("you", "your"), never
 by name or as "he"/"she".
 - summary: 2-3 sentences on overall performance.
@@ -635,6 +651,42 @@ async def score_session(
                 raise ScoringError("failed") from exc
             logger.warning("unispeak_scoring_retry", scenario=scenario.key, attempt=attempt)
             await asyncio.sleep(SCORING_RETRY_PAUSE_SECONDS)
+
+
+# ---------------------------------------------------------------- answers
+
+TRANSCRIBE_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash"]
+TRANSCRIBE_TIMEOUT_SECONDS = 15
+
+_TRANSCRIBE_SCHEMA = {
+    "type": "object",
+    "properties": {"text": {"type": "string"}},
+    "required": ["text"],
+}
+
+_TRANSCRIBE_PROMPT = """Transcribe this recording of a language learner answering an
+exam question. Write exactly what they say, word for word, keeping their
+grammar mistakes; do not correct or summarise. Leave out filler sounds like
+"um". They may speak English or Uzbek: write Uzbek in the Latin alphabet.
+If there is no clear speech, return an empty text."""
+
+
+async def transcribe_answer(wav: bytes) -> str:
+    """Words of one scripted answer (the examiner model does not hear those).
+    Returns "" when nothing intelligible was said or transcription failed."""
+    try:
+        raw = await get_gemini_client().generate_json_quick(
+            [_TRANSCRIBE_PROMPT, types.Part.from_bytes(data=wav, mime_type="audio/wav")],
+            _TRANSCRIBE_SCHEMA,
+            models=TRANSCRIBE_MODELS,
+            temperature=0,
+            per_model_timeout=TRANSCRIBE_TIMEOUT_SECONDS,
+            max_output_tokens=2048,  # gemini-3.5-flash-lite rejects thinking_budget=0
+        )
+    except Exception as exc:
+        logger.warning("unispeak_transcribe_failed", error=repr(exc)[:200])
+        return ""
+    return " ".join(str(raw.get("text") or "").split())
 
 
 # ---------------------------------------------------------------- emotion

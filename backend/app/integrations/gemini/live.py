@@ -29,6 +29,11 @@ DEFAULT_LIVE_MODEL = LIVE_MODELS[0]
 INPUT_SAMPLE_RATE = 16_000
 OUTPUT_SAMPLE_RATE = 24_000
 INPUT_MIME_TYPE = f"audio/pcm;rate={INPUT_SAMPLE_RATE}"
+# A Live connection lasts ~10 minutes, then the server sends GoAway. With a
+# resumption handle we reconnect transparently; compression lifts the 15-minute
+# cap on audio sessions.
+MAX_RESUMES = 4
+COMPRESSION_TRIGGER_TOKENS = 100_000
 
 
 class GeminiLiveError(Exception):
@@ -91,6 +96,9 @@ class GeminiLiveClient:
         self._voice = voice
         self._stack: AsyncExitStack | None = None
         self._session: AsyncSession | None = None
+        self._client: genai.Client | None = None
+        self._handle: str | None = None  # latest session resumption handle
+        self._resumes = 0
 
     @property
     def is_connected(self) -> bool:
@@ -101,6 +109,11 @@ class GeminiLiveClient:
             response_modalities=[types.Modality.AUDIO],
             input_audio_transcription=types.AudioTranscriptionConfig(),
             output_audio_transcription=types.AudioTranscriptionConfig(),
+            session_resumption=types.SessionResumptionConfig(handle=self._handle),
+            context_window_compression=types.ContextWindowCompressionConfig(
+                sliding_window=types.SlidingWindow(),
+                trigger_tokens=COMPRESSION_TRIGGER_TOKENS,
+            ),
         )
         if self._system_instruction:
             config.system_instruction = self._system_instruction
@@ -116,27 +129,53 @@ class GeminiLiveClient:
         """Open the Live WebSocket session (``client.aio.live.connect``)."""
         if self._session is not None:
             return
-        client = genai.Client(
+        self._client = genai.Client(
             api_key=self._api_key,
             http_options=types.HttpOptions(api_version=LIVE_API_VERSION),
         )
         last_error: Exception | None = None
         for model in self._models:
-            stack = AsyncExitStack()
             try:
-                self._session = await stack.enter_async_context(
-                    client.aio.live.connect(model=model, config=self._config())
-                )
+                self._stack, self._session = await self._open(model)
             except Exception as exc:
-                await stack.aclose()
                 last_error = exc
                 logger.error("gemini_live_connect_failed", model=model, error=str(exc))
                 continue
-            self._stack = stack
             self._model = model
             logger.info("gemini_live_connected", model=model)
             return
         raise GeminiLiveError("Could not connect to Gemini Live.") from last_error
+
+    async def _open(self, model: str) -> tuple[AsyncExitStack, AsyncSession]:
+        assert self._client is not None
+        stack = AsyncExitStack()
+        try:
+            session = await stack.enter_async_context(
+                self._client.aio.live.connect(model=model, config=self._config())
+            )
+        except BaseException:
+            await stack.aclose()
+            raise
+        return stack, session
+
+    async def _resume(self) -> bool:
+        """Reconnect with the latest resumption handle; the conversation carries on."""
+        if self._handle is None or self._resumes >= MAX_RESUMES or self._session is None:
+            return False
+        self._resumes += 1
+        try:
+            stack, session = await self._open(self._model)
+        except Exception as exc:
+            logger.error("gemini_live_resume_failed", model=self._model, error=str(exc))
+            return False
+        old_stack, self._stack, self._session = self._stack, stack, session
+        logger.info("gemini_live_resumed", model=self._model, resumes=self._resumes)
+        if old_stack is not None:
+            try:
+                await old_stack.aclose()
+            except Exception as exc:
+                logger.warning("gemini_live_close_failed", error=str(exc))
+        return True
 
     @property
     def model(self) -> str:
@@ -148,37 +187,63 @@ class GeminiLiveClient:
             raise GeminiLiveError("Live session is not connected")
         return self._session
 
+    async def _send(self, **kwargs: object) -> None:
+        session = self._require_session()
+        try:
+            await session.send_realtime_input(**kwargs)  # type: ignore[arg-type]
+        except Exception:
+            if self._session is not session:  # swapped by a resume mid-send: drop it
+                return
+            raise
+
     async def send_audio(self, audio_chunk: bytes) -> None:
         """Stream one chunk of 16 kHz PCM microphone audio to the model."""
         if not audio_chunk:
             return
-        await self._require_session().send_realtime_input(
-            audio=types.Blob(data=audio_chunk, mime_type=INPUT_MIME_TYPE)
-        )
+        await self._send(audio=types.Blob(data=audio_chunk, mime_type=INPUT_MIME_TYPE))
 
     async def send_text(self, text: str) -> None:
         """Send a text cue (e.g. "start the interview") as realtime input."""
-        await self._require_session().send_realtime_input(text=text)
+        await self._send(text=text)
 
     async def end_audio_stream(self) -> None:
         """Tell the model the mic was paused, so it flushes buffered audio."""
-        await self._require_session().send_realtime_input(audio_stream_end=True)
+        await self._send(audio_stream_end=True)
 
     async def receive(self) -> AsyncIterator[LiveEvent]:
         """Yield model audio (24 kHz PCM) and transcriptions as they arrive.
 
         The SDK's ``receive()`` stops after every completed turn, so loop over
-        turns until the server closes the session.
+        turns until the server closes the session. On GoAway (or a dropped
+        connection) the session is resumed with the latest handle.
         """
-        session = self._require_session()
         while self._session is not None:
+            session = self._session
             got_any = False
-            async for message in session.receive():
-                got_any = True
-                if message.go_away is not None:
-                    logger.info("gemini_live_go_away", time_left=message.go_away.time_left)
-                for event in events_from_message(message):
-                    yield event
+            go_away = False
+            try:
+                async for message in session.receive():
+                    got_any = True
+                    update = message.session_resumption_update
+                    if update is not None and update.resumable and update.new_handle:
+                        self._handle = update.new_handle
+                    if message.go_away is not None:
+                        logger.info("gemini_live_go_away", time_left=message.go_away.time_left)
+                        go_away = True
+                        break
+                    for event in events_from_message(message):
+                        yield event
+            except Exception as exc:
+                if self._session is not session:  # replaced by a resume meanwhile
+                    continue
+                logger.warning("gemini_live_receive_failed", error=repr(exc)[:200])
+                if await self._resume():
+                    continue
+                raise
+            if go_away:
+                if await self._resume():
+                    continue
+                return
             if not got_any:  # connection closed by the server
                 return
 

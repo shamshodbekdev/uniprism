@@ -16,7 +16,12 @@ from app.core.constants import COST_INTERVIEW_EVAL
 from app.core.security import decode_token
 from app.db.session import AsyncSessionLocal
 from app.integrations.gemini.live import DEFAULT_LIVE_MODEL
-from app.integrations.gemini.prompts.unispeak import MODES, resolve_gender, resolve_scenario
+from app.integrations.gemini.prompts.unispeak import (
+    MODES,
+    Scenario,
+    resolve_gender,
+    resolve_scenario,
+)
 from app.models.speaking import SpeakingSession
 from app.repositories.speaking import SpeakingSessionRepository
 from app.repositories.user import UserRepository
@@ -36,6 +41,8 @@ from app.services.live_interview_service import (
     claim_user_slot,
     clean_field,
     get_quota,
+    is_counted,
+    stored_end_reason,
 )
 from app.services.unispeak_scoring import (
     MIN_WORDS_TO_SCORE,
@@ -139,9 +146,11 @@ WS_CONFLICT = 4409
 WS_DAILY_LIMIT = 4429
 WS_UNAVAILABLE = 4503
 
-# Sessions being scored right now (single uvicorn worker), so a retry from the
-# history screen never scores the same session twice in parallel.
-_scoring: set[int] = set()
+# Scoring jobs in flight (single uvicorn worker). "Get my score" on the history
+# screen joins a running job instead of scoring the same session twice.
+_scoring: dict[int, asyncio.Future[dict]] = {}
+# The history endpoint must answer before the proxy's 60 s timeout.
+HTTP_SCORING_WAIT_SECONDS = 50
 
 
 async def _authenticate_ws(token: object) -> int:
@@ -172,8 +181,8 @@ async def live_interview(websocket: WebSocket) -> None:
 
     The first message must be JSON within 10 s:
     ``{"type": "auth", "token": "<JWT>", "scenario": "ielts_part2", "voice": "female" |
-    "male", "university": "...", "major": "..."}`` (school fields only for
-    admissions scenarios). See app/services/live_interview_service.py for the rest.
+    "male", "uzbek": true, "university": "...", "major": "..."}`` (school fields only
+    for admissions scenarios; ``uzbek`` lets the AI help in Uzbek, default on). See app/services/live_interview_service.py for the rest.
     """
     await websocket.accept()
     try:
@@ -194,6 +203,7 @@ async def live_interview(websocket: WebSocket) -> None:
     # "persona" is the first release's field name (old cached clients).
     scenario = resolve_scenario(first.get("scenario") or first.get("persona"))
     gender = resolve_gender(first.get("voice"))
+    uzbek = first.get("uzbek") is not False
     university = major = None
     if scenario.needs_school:
         university = clean_field(first.get("university")) or None
@@ -227,6 +237,7 @@ async def live_interview(websocket: WebSocket) -> None:
                 gender=gender,
                 university=university or "",
                 major=major or "",
+                uzbek=uzbek,
                 ready_info={
                     "session_id": session_id,
                     "quota": Quota(quota.limit, quota.used + 1, quota.resets_at).as_dict(),
@@ -236,9 +247,12 @@ async def live_interview(websocket: WebSocket) -> None:
                 reason = await session.run()
             finally:
                 # Always close the row, so a crash never leaves it "running".
+                turns = session.transcript.as_list()
                 async with AsyncSessionLocal() as db, db.begin():
                     await SpeakingSessionRepository(db).finish(
-                        session_id, end_reason=reason, transcript=session.transcript.as_list()
+                        session_id,
+                        end_reason=stored_end_reason(reason, turns),
+                        transcript=turns,
                     )
     except SessionBusyError:
         await _close_quietly(websocket, WS_CONFLICT, "Session already in progress")
@@ -277,23 +291,48 @@ async def _score_live_session(
         await send({"type": "evaluation_unavailable", "reason": "too_short"})
         return
     await send({"type": "evaluating"})
-    _scoring.add(session_id)
     try:
-        result = await score_session(
+        result = await _score_once(
+            session_id,
             session.scenario,
             turns,
             audio_wav=session.recorder.wav(),
             university=university,
             major=major,
         )
-        async with AsyncSessionLocal() as db, db.begin():
-            await SpeakingSessionRepository(db).save_evaluation(session_id, result)
     except ScoringError as exc:
         await send({"type": "evaluation_unavailable", "reason": exc.reason})
         return
-    finally:
-        _scoring.discard(session_id)
     await send({"type": "evaluation", "session_id": session_id, "result": result})
+
+
+async def _score_once(
+    session_id: int,
+    scenario: Scenario,
+    turns: list[dict[str, str]],
+    *,
+    audio_wav: bytes | None,
+    university: str | None,
+    major: str | None,
+) -> dict:
+    """Score and save a session, or join the job already scoring it."""
+    running = _scoring.get(session_id)
+    if running is not None:
+        return await asyncio.shield(running)
+
+    async def job() -> dict:
+        result = await score_session(
+            scenario, turns, audio_wav=audio_wav, university=university, major=major
+        )
+        async with AsyncSessionLocal() as db, db.begin():
+            await SpeakingSessionRepository(db).save_evaluation(session_id, result)
+        return result
+
+    task = asyncio.ensure_future(job())
+    _scoring[session_id] = task
+    task.add_done_callback(lambda _t: _scoring.pop(session_id, None))
+    # Shielded: a client that leaves mid-way never cancels the saved score.
+    return await asyncio.shield(task)
 
 
 # Not under /live: LiteSpeed's `websocket /api/v1/interview/live` block
@@ -322,11 +361,19 @@ def _session_summary(row: SpeakingSession) -> dict:
         "score": row.score,
         "score_label": row.score_label,
         "evaluated": row.evaluation is not None,
+        "counted": is_counted(row.end_reason or ""),
     }
 
 
 def _session_detail(row: SpeakingSession) -> dict:
-    return {**_session_summary(row), "transcript": row.transcript, "evaluation": row.evaluation}
+    words = user_word_count(row.transcript or [])
+    return {
+        **_session_summary(row),
+        "transcript": row.transcript,
+        "evaluation": row.evaluation,
+        "user_words": words,
+        "scorable": words >= MIN_WORDS_TO_SCORE,
+    }
 
 
 @router.get("/speaking/sessions")
@@ -364,30 +411,40 @@ async def evaluate_live_session(session_id: int, user: CurrentUser, db: DBSessio
         raise HTTPException(status_code=404, detail="Session not found")
     if row.evaluation is not None:
         return jsonable_encoder(_session_detail(row))
-    if session_id in _scoring:
-        raise HTTPException(status_code=409, detail="This session is being scored. Try again soon.")
-    _scoring.add(session_id)
+    if user_word_count(row.transcript) < MIN_WORDS_TO_SCORE:
+        raise HTTPException(
+            status_code=422, detail="You didn't speak enough in this session to score it."
+        )
     try:
-        result = await score_session(
-            resolve_scenario(row.persona),
-            row.transcript,
-            university=row.university,
-            major=row.major,
+        result = await asyncio.wait_for(
+            _score_once(
+                session_id,
+                resolve_scenario(row.persona),
+                row.transcript,
+                audio_wav=None,
+                university=row.university,
+                major=row.major,
+            ),
+            HTTP_SCORING_WAIT_SECONDS,
         )
     except ScoringError as exc:
-        if exc.reason == "too_short":
-            raise HTTPException(
-                status_code=422, detail="You didn't speak enough in this session to score it."
-            ) from exc
         raise HTTPException(
             status_code=503, detail="Scoring is busy right now. Please try again in a minute."
         ) from exc
-    finally:
-        _scoring.discard(session_id)
-    row = await repo.save_evaluation(session_id, result)
-    if row is None:
-        raise HTTPException(status_code=404, detail="Session not found")
-    return jsonable_encoder(_session_detail(row))
+    except TimeoutError as exc:  # the job keeps running and saves the score
+        raise HTTPException(
+            status_code=503,
+            detail="Scoring is taking longer than usual. Open this session again in a minute.",
+        ) from exc
+    return jsonable_encoder(
+        {
+            **_session_detail(row),
+            "evaluation": result,
+            "score": result["headline"]["value"],
+            "score_label": result["headline"]["label"],
+            "evaluated": True,
+        }
+    )
 
 
 async def _close_quietly(websocket: WebSocket, code: int, reason: str) -> None:

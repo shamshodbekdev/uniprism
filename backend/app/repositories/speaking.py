@@ -10,8 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.speaking import SpeakingSession
 
-# Sessions that never reached Gemini don't use up the user's daily quota.
-NOT_COUNTED_REASONS = ("connect_failed",)
+# Free sessions: never reached Gemini, failed on our side, or the AI barely heard the user.
+NOT_COUNTED_REASONS = ("connect_failed", "error", "no_speech")
 
 
 class SpeakingSessionRepository:
@@ -83,7 +83,7 @@ class SpeakingSessionRepository:
         stmt = select(SpeakingSession).where(
             SpeakingSession.telegram_id == telegram_id,
             SpeakingSession.end_reason.is_not(None),
-            SpeakingSession.end_reason.not_in(NOT_COUNTED_REASONS),
+            SpeakingSession.end_reason != "connect_failed",  # nothing happened in those
         )
         if mode:
             stmt = stmt.where(SpeakingSession.mode == mode)

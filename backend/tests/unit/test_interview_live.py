@@ -142,6 +142,7 @@ def app(monkeypatch: pytest.MonkeyPatch) -> FastAPI:
     FakeScorer.error = None
     monkeypatch.setattr(interview, "score_session", FakeScorer.score)
     monkeypatch.setattr(interview, "MIN_WORDS_TO_SCORE", 3)  # "I am Ali." scores
+    monkeypatch.setattr(svc, "MIN_HEARD_WORDS", 3)  # ...and counts as heard
 
     async def no_emotion(_line: str, _base: str) -> None:
         return None
@@ -315,10 +316,13 @@ def test_full_conversation_round_trip_with_scoring(app: FastAPI) -> None:
     with TestClient(app).websocket_connect("/interview/live") as ws:
         _auth(ws, voice="female")
         ready = ws.receive_json()
-        assert ready["type"] == "ready" and ready["max_seconds"] == 12 * 60
+        assert ready["type"] == "ready" and ready["max_seconds"] == 10 * 60
         assert ready["session_id"] == 1 and ready["quota"]["remaining"] == 4
         assert ready["scenario"] == "admissions_friendly" and ready["mode"] == "admissions"
         assert ready["persona"] == {"name": "Emily", "emotion": "neutral"}
+        assert ready["parts"] == ["Interview", "Finish"] and ready["uzbek"] is True
+        stage = ws.receive_json()
+        assert stage["type"] == "stage" and stage["kind"] == "talk" and stage["phase"] == "talk"
         assert ws.receive_bytes() == b"\x01\x02"  # model audio is relayed as-is
         assert ws.receive_json()["role"] == "model"
         assert ws.receive_json()["text"] == "about yourself."
@@ -333,6 +337,7 @@ def test_full_conversation_round_trip_with_scoring(app: FastAPI) -> None:
 
         end = ws.receive_json()
         assert end["type"] == "session_end" and end["reason"] == "user_ended"
+        assert end["counted"] is True
         assert end["transcript"] == [
             {"role": "model", "text": "Tell me about yourself."},
             {"role": "user", "text": "I am Ali."},
@@ -399,8 +404,9 @@ def test_exam_scenario_drops_school_fields_and_uses_male_voice(app: FastAPI) -> 
     row = FakeRepo.rows[0]
     assert row["persona"] == "ielts_part2" and row["mode"] == "ielts"
     assert row["university"] is None and row["voice"] == "male"
-    assert FakeLiveClient.instances[0].kwargs["voice"] == "Charon"
-    assert "Part 2" in FakeLiveClient.instances[0].kwargs["system_instruction"]
+    fake = FakeLiveClient.instances[0]
+    assert fake.kwargs["voice"] == "Charon" and "IELTS" in fake.kwargs["system_instruction"]
+    assert "Part 2" in fake.texts[0] and "You should say" in fake.texts[0]
 
 
 def test_legacy_persona_field_still_works(app: FastAPI) -> None:
@@ -424,6 +430,7 @@ def test_daily_talk_sends_avatar_emotions(app: FastAPI, monkeypatch: pytest.Monk
         _auth(ws, scenario="daily_happy")
         ready = ws.receive_json()
         assert ready["mode"] == "daily" and ready["persona"]["emotion"] == "happy"
+        assert ws.receive_json()["type"] == "stage"
         for _ in range(4):  # greeting audio, 2 transcript parts, turn_complete
             ws.receive()
         assert ws.receive_json() == {"type": "emotion", "value": "angry"}
@@ -436,7 +443,7 @@ def test_oversized_audio_chunk_ends_session(app: FastAPI) -> None:
     with TestClient(app).websocket_connect("/interview/live") as ws:
         _auth(ws)
         assert ws.receive_json()["type"] == "ready"
-        for _ in range(4):  # drain the greeting turn
+        for _ in range(5):  # drain the stage and the greeting turn
             ws.receive()
         ws.send_bytes(b"\x00" * (svc.MAX_AUDIO_CHUNK_BYTES + 1))
         assert ws.receive_json()["type"] == "error"
@@ -488,6 +495,9 @@ async def test_repository_quota_history_and_scores(db_session) -> None:
     await repo.finish(daily.id, end_reason="time_limit", transcript=transcript)
     silent = await repo.create(persona="visa_uk", mode="visa", **common)
     await repo.finish(silent.id, end_reason="user_ended", transcript=transcript[:1])
+    for reason in ("no_speech", "error"):  # the AI didn't hear them / our failure
+        free = await repo.create(persona="daily_angry", mode="daily", **common)
+        await repo.finish(free.id, end_reason=reason, transcript=transcript)
 
     assert done.duration_seconds == 95 and done.turn_count == 2
     # connect_failed and sessions where the user never spoke are free;
@@ -496,7 +506,7 @@ async def test_repository_quota_history_and_scores(db_session) -> None:
     assert quota.used == 3 and quota.remaining == svc.DAILY_SESSION_LIMIT - 3
     # History shows finished sessions only, newest first, filterable by mode.
     history = await repo.list_for_user(user.telegram_id)
-    assert {r.id for r in history} == {done.id, daily.id, silent.id}
+    assert {done.id, daily.id, silent.id} <= {r.id for r in history} and len(history) == 5
     assert [r.id for r in await repo.list_for_user(user.telegram_id, mode="ielts")] == [done.id]
     assert running.end_reason is None
 
@@ -508,3 +518,274 @@ async def test_repository_quota_history_and_scores(db_session) -> None:
     # Users only ever see their own sessions.
     assert (await repo.get_for_user(done.id, user.telegram_id)) is done
     assert await repo.get_for_user(done.id, user.telegram_id + 1) is None
+
+
+# ---------- conductor (exam stages) ----------
+
+
+def _tiny_plan(*_args, **_kwargs) -> unispeak.SessionPlan:
+    card = unispeak.Card("cue_card", "Describe a place", intro="You should say:", bullets=("a",))
+    cue = unispeak.CUE_PREFIX
+    return unispeak.SessionPlan(
+        "You are an examiner.",
+        (
+            unispeak.Stage("say", "Part 2", "Read your card", f"{cue} read", card=card),
+            unispeak.Stage("prep", "Part 2", "Preparation time", seconds=30, card=card),
+            unispeak.Stage("ask", "Part 2", "Speak", f"{cue} start", 30, card=card),
+            unispeak.Stage("close", "Finish", "End", f"{cue} bye"),
+        ),
+    )
+
+
+class ChattyLiveClient(FakeLiveClient):
+    """Also "replies" to the candidate's audio, like a real model would."""
+
+    async def send_audio(self, chunk: bytes) -> None:
+        await super().send_audio(chunk)
+        if len(self.audio) == 1:
+            for event in (
+                LiveEvent(audio=b"\x09"),
+                LiveEvent(output_transcript="Great answer!"),
+                LiveEvent(turn_complete=True),
+            ):
+                self._queue.put_nowait(event)
+
+
+def _until(ws, kind: str) -> tuple[dict, list[dict]]:
+    """Read until a JSON message of ``kind``; returns it and what came before."""
+    seen: list[dict] = []
+    while True:
+        msg = ws.receive()
+        if msg.get("bytes") is not None:
+            seen.append({"type": "audio"})
+            continue
+        data = json.loads(msg["text"])
+        if data["type"] == kind:
+            return data, seen
+        seen.append(data)
+
+
+def test_conductor_runs_card_prep_answer_and_finish(
+    app: FastAPI, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    heard: list[bytes] = []
+
+    async def transcribe(wav: bytes) -> str:
+        heard.append(wav)
+        return "I am Ali and I like this place."
+
+    monkeypatch.setattr(svc, "build_plan", _tiny_plan)
+    monkeypatch.setattr(svc, "GeminiLiveClient", ChattyLiveClient)
+    monkeypatch.setattr(svc, "transcribe_answer", transcribe)
+    monkeypatch.setattr(svc, "FINISH_GRACE", 5)
+    speech = b"\x00\x10" * 1600
+    with TestClient(app).websocket_connect("/interview/live") as ws:
+        _auth(ws, scenario="ielts_part2", uzbek=False)
+        ready = ws.receive_json()
+        assert ready["parts"] == ["Part 2", "Finish"] and ready["uzbek"] is False
+
+        say, _ = _until(ws, "stage")
+        assert (say["kind"], say["phase"], say["index"], say["total"]) == ("say", "listen", 0, 4)
+        assert say["card"]["title"] == "Describe a place" and say["card"]["bullets"] == ["a"]
+        _until(ws, "turn_complete")  # the examiner read the card
+
+        prep, _ = _until(ws, "stage")
+        assert (prep["phase"], prep["seconds"]) == ("prep", 30) and prep["card"]
+        ws.send_bytes(speech)  # mic is paused while preparing: not sent to the model
+        ws.send_text(json.dumps({"type": "next"}))  # "Start speaking now"
+
+        listen, _ = _until(ws, "stage")
+        assert listen["phase"] == "listen" and listen["label"] == "Speak"
+        _until(ws, "turn_complete")
+        answer, _ = _until(ws, "stage")
+        assert (answer["phase"], answer["seconds"]) == ("answer", 30)
+        for _ in range(12):  # 1.2 s of speech: recorded, never sent to the examiner
+            ws.send_bytes(speech)
+        ws.send_text(json.dumps({"type": "help"}))  # Uzbek help is off: ignored
+        ws.send_text(json.dumps({"type": "next"}))  # "I've finished"
+
+        closing, before = _until(ws, "stage")
+        assert closing["phase"] == "closing"
+        assert not any(m["type"] == "stage" for m in before)  # help did nothing
+        sync, _ = _until(ws, "transcript_sync")  # the answer's words, in place
+        assert sync["turns"][-1] == {"role": "user", "text": "I am Ali and I like this place."}
+        _until(ws, "finished")
+        ws.send_text(json.dumps({"type": "end"}))  # the last line finished playing
+        end, _ = _until(ws, "session_end")
+        assert end["reason"] == "completed" and end["counted"] is True
+        roles = [t["role"] for t in end["transcript"]]
+        assert roles == ["model", "model", "user", "model"] or roles == [
+            "model",
+            "user",
+            "model",
+        ]
+        assert "Great answer!" not in json.dumps(end["transcript"])
+        _drain_until_close(ws)
+
+    fake = FakeLiveClient.instances[0]
+    assert fake.texts == [f"{unispeak.CUE_PREFIX} {x}" for x in ("read", "start", "bye")]
+    assert fake.audio == []  # preparation and the scripted answer never reached the model
+    assert len(heard) == 1 and heard[0][:4] == b"RIFF"
+    assert FakeRepo.rows[0]["end_reason"] == "completed"
+
+
+def test_uzbek_help_pauses_the_answer_clock(app: FastAPI, monkeypatch: pytest.MonkeyPatch) -> None:
+    async def transcribe(_wav: bytes) -> str:
+        return ""
+
+    monkeypatch.setattr(svc, "build_plan", _tiny_plan)
+    monkeypatch.setattr(svc, "transcribe_answer", transcribe)
+    monkeypatch.setattr(svc, "FINISH_GRACE", 0.1)
+    with TestClient(app).websocket_connect("/interview/live") as ws:
+        _auth(ws, scenario="ielts_part2")  # Uzbek help is on by default
+        _until(ws, "stage")
+        _until(ws, "stage")  # prep
+        ws.send_text(json.dumps({"type": "next"}))
+        _until(ws, "stage")  # listen
+        answer, _ = _until(ws, "stage")
+        assert answer["phase"] == "answer"
+        ws.send_text(json.dumps({"type": "help"}))
+        again, before = _until(ws, "stage")  # the examiner explained, the clock resumed
+        assert again["phase"] == "answer" and 25 <= again["seconds"] <= 30
+        assert {"type": "turn_complete"} in before
+        ws.send_text(json.dumps({"type": "next"}))
+        _until(ws, "finished")
+        ws.send_text(json.dumps({"type": "end"}))
+        _drain_until_close(ws)
+    texts = FakeLiveClient.instances[0].texts
+    assert texts[2] == unispeak.help_cue() and "Uzbek" in texts[2]
+
+
+def test_conductor_moves_on_when_the_model_closes(
+    app: FastAPI, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class ClosingClient(FakeLiveClient):
+        async def send_text(self, text: str) -> None:
+            self.texts.append(text)
+            for event in (
+                LiveEvent(output_transcript="Thank you, that is all. "),
+                LiveEvent(output_transcript="You will be informed of the decision."),
+                LiveEvent(turn_complete=True),
+            ):
+                self._queue.put_nowait(event)
+
+    monkeypatch.setattr(svc, "GeminiLiveClient", ClosingClient)
+    monkeypatch.setattr(svc, "FINISH_GRACE", 0.1)
+    with TestClient(app).websocket_connect("/interview/live") as ws:
+        _auth(ws, scenario="visa_us")
+        assert ws.receive_json()["max_seconds"] == 5 * 60
+        _until(ws, "finished")  # no need to wait out the 4-minute budget
+        end, _ = _until(ws, "session_end")
+        assert end["reason"] == "completed"
+        assert end["counted"] is False  # the user never spoke: free
+        _drain_until_close(ws)
+    assert len(FakeLiveClient.instances[0].texts) == 1  # no separate closing cue
+    assert FakeRepo.rows[0]["end_reason"] == "no_speech"
+
+
+def test_stored_end_reason_and_counting() -> None:
+    heard = [{"role": "user", "text": "one two three four five six seven eight"}]
+    assert svc.stored_end_reason("completed", heard) == "completed"
+    assert svc.stored_end_reason("user_ended", heard[:0]) == "no_speech"
+    assert svc.stored_end_reason("error", heard) == "error"
+    assert svc.is_counted("completed") and svc.is_counted("time_limit")
+    assert not any(svc.is_counted(r) for r in ("no_speech", "error", "connect_failed"))
+
+
+def test_not_heard_notice(app: FastAPI, monkeypatch: pytest.MonkeyPatch) -> None:
+    class DeafClient(FakeLiveClient):
+        async def send_audio(self, chunk: bytes) -> None:
+            self.audio.append(chunk)  # hears audio, never transcribes it
+
+    monkeypatch.setattr(svc, "GeminiLiveClient", DeafClient)
+    monkeypatch.setattr(svc, "NOT_HEARD_SPEECH_SECONDS", 0.5)
+    with TestClient(app).websocket_connect("/interview/live") as ws:
+        _auth(ws, scenario="daily_happy")
+        for _ in range(8):
+            ws.send_bytes(b"\x00\x10" * 1600)
+        notice, _ = _until(ws, "notice")
+        assert notice == {"type": "notice", "code": "not_heard"}
+        ws.send_text(json.dumps({"type": "end"}))
+        end, _ = _until(ws, "session_end")
+        assert end["counted"] is False
+        _drain_until_close(ws)
+
+
+async def test_parallel_scoring_requests_share_one_job(
+    app: FastAPI, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    gate = asyncio.Event()
+    calls: list[int] = []
+
+    async def slow_score(scenario, turns, **_kwargs):
+        calls.append(1)
+        await gate.wait()
+        return FAKE_RESULT
+
+    monkeypatch.setattr(interview, "score_session", slow_score)
+    FakeRepo.rows.append({"id": 1, "telegram_id": USER_ID})
+    scenario = unispeak.SCENARIOS["ielts_part1"]
+    first = asyncio.ensure_future(
+        interview._score_once(1, scenario, [], audio_wav=None, university=None, major=None)
+    )
+    await asyncio.sleep(0)
+    second = asyncio.ensure_future(
+        interview._score_once(1, scenario, [], audio_wav=None, university=None, major=None)
+    )
+    await asyncio.sleep(0)
+    gate.set()
+    assert await first == FAKE_RESULT and await second == FAKE_RESULT
+    assert calls == [1] and FakeRepo.rows[0]["evaluation"] == FAKE_RESULT
+    assert 1 not in interview._scoring
+
+
+async def test_live_client_resumes_after_go_away(monkeypatch) -> None:
+    from contextlib import asynccontextmanager
+
+    from app.integrations.gemini import live
+
+    configs: list[types.LiveConnectConfig] = []
+
+    def msg(**kwargs) -> types.LiveServerMessage:
+        return types.LiveServerMessage(**kwargs)
+
+    class FakeSession:
+        def __init__(self, messages: list[types.LiveServerMessage]) -> None:
+            self.messages = messages
+
+        async def receive(self):
+            while self.messages:
+                yield self.messages.pop(0)
+
+    first = FakeSession(
+        [
+            msg(
+                session_resumption_update=types.LiveServerSessionResumptionUpdate(
+                    new_handle="h1", resumable=True
+                )
+            ),
+            msg(server_content=types.LiveServerContent(turn_complete=True)),
+            msg(go_away=types.LiveServerGoAway(time_left="5s")),
+        ]
+    )
+    second = FakeSession([msg(server_content=types.LiveServerContent(interrupted=True))])
+    sessions = [first, second]
+
+    class FakeLive:
+        @asynccontextmanager
+        async def connect(self, *, model, config):
+            configs.append(config)
+            yield sessions.pop(0)
+
+    class FakeGenai:
+        def __init__(self, **_kwargs) -> None:
+            self.aio = SimpleNamespace(live=FakeLive())
+
+    monkeypatch.setattr(live.genai, "Client", FakeGenai)
+    client = GeminiLiveClient(api_key="k")
+    await client.connect()
+    events = [event async for event in client.receive()]
+    assert events == [LiveEvent(turn_complete=True), LiveEvent(interrupted=True)]
+    assert configs[0].session_resumption.handle is None
+    assert configs[1].session_resumption.handle == "h1"  # resumed the same conversation
+    await client.close()
