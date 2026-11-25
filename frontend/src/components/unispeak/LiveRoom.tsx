@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/icons";
 import { Avatar } from "@/components/unispeak/Avatar";
+import { RoleplayWarning } from "@/components/unispeak/RoleplayWarning";
 import { StageCard } from "@/components/unispeak/StageCard";
 import { TranscriptView } from "@/components/unispeak/TranscriptView";
 import type { useUniSpeakSession } from "@/hooks/useUniSpeakSession";
@@ -76,6 +77,8 @@ export function LiveRoom({ live, section, variant, gender }: LiveRoomProps) {
           </p>
         </div>
       </div>
+
+      {variant.warning && <RoleplayWarning text={variant.warning} className="mb-2" />}
 
       {live.notHeard && (
         <div className="mb-2 flex gap-2 rounded-xl border border-warning/40 bg-warning/10 p-2.5 text-xs text-content-primary">

@@ -17,7 +17,11 @@ export interface Variant {
   /** Daily Talk: the avatar mood; Visa: a flag. */
   emotion?: Emotion;
   flag?: string;
+  /** Shown before and during the session (e.g. harsh-language roleplay). */
+  warning?: string;
 }
+
+export const ROLEPLAY_WARNING = "This is a roleplay. The AI may use harsh language. Do not take it personally.";
 
 export interface Section {
   id: SectionId;
@@ -93,12 +97,19 @@ export const SECTIONS: Section[] = [
     variants: [
       { key: "daily_happy", title: "Happy", subtitle: "Cheerful and encouraging", minutes: 10, emotion: "happy" },
       { key: "daily_passionate", title: "Passionate", subtitle: "Energetic, loves a debate", minutes: 10, emotion: "passionate" },
-      { key: "daily_angry", title: "Angry", subtitle: "Grumpy after a terrible day", minutes: 10, emotion: "angry" },
+      {
+        key: "daily_angry",
+        title: "Angry",
+        subtitle: "Strict, harsh teacher",
+        minutes: 10,
+        emotion: "angry",
+        warning: ROLEPLAY_WARNING,
+      },
       { key: "daily_frustrated", title: "Frustrated", subtitle: "Stressed, needs your advice", minutes: 10, emotion: "frustrated" },
     ],
     tips: [
       "Ask questions back. Real conversations go both ways.",
-      "React to their mood: calm the angry one, cheer up the frustrated one.",
+      "React to their mood: stand up to the angry teacher, cheer up the frustrated one.",
       "Don't worry about mistakes, just keep talking.",
     ],
   },

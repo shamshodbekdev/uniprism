@@ -8,6 +8,7 @@ import { Icon } from "@/components/icons";
 import { Avatar } from "@/components/unispeak/Avatar";
 import { EvaluationReport } from "@/components/unispeak/EvaluationReport";
 import { LiveRoom } from "@/components/unispeak/LiveRoom";
+import { RoleplayWarning } from "@/components/unispeak/RoleplayWarning";
 import { TranscriptView } from "@/components/unispeak/TranscriptView";
 import { useUniSpeakSession } from "@/hooks/useUniSpeakSession";
 import { ROUTES } from "@/lib/constants";
@@ -281,6 +282,7 @@ function SectionFlow({ section }: { section: Section }) {
           <div>
             <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-content-faint">{section.variantLabel}</h2>
             <VariantPicker section={section} value={variant.key} onChange={setVariantKey} gender={voice} />
+            {variant.warning && <RoleplayWarning text={variant.warning} className="mt-2" />}
           </div>
         )}
 
