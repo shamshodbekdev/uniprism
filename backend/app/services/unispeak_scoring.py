@@ -150,6 +150,7 @@ class Criterion:
     key: str
     name: str
     guide: str  # what the model looks for
+    max_score: int | None = None  # overrides the rubric's max (CEFR parts differ)
 
 
 @dataclass(frozen=True)
@@ -157,6 +158,9 @@ class Rubric:
     max_score: int
     criteria: tuple[Criterion, ...]
     instructions: str
+
+    def top(self, criterion: Criterion) -> int:
+        return criterion.max_score or self.max_score
 
 
 _IELTS = Rubric(
@@ -202,33 +206,74 @@ Be a strict, realistic examiner: do not inflate. Short or one-word answers
 cannot reach Band 6+ in Fluency & Coherence.""",
 )
 
+# CEFR multilevel: like the national exam, each part gets a raw score (Parts
+# 1.1, 1.2 and 2 out of 5, Part 3 out of 6, 21 in all) that is converted to the
+# 0-75 scale. Every part is judged on grammar, vocabulary, fluency and
+# coherence; the raw points describe the CEFR level shown in that part, so a
+# candidate at one level throughout lands in that level's 75-point band.
+_CEFR_ASPECTS = (
+    "grammatical range and accuracy, vocabulary range and precision, fluency, and "
+    "coherence and cohesion"
+)
 _CEFR = Rubric(
-    15,
+    5,
     (
         Criterion(
-            "fluency",
-            "Fluency & Coherence",
-            "pace, hesitation, length of turns, and how well ideas are connected",
+            "part1_1",
+            "Part 1.1 · Personal questions",
+            "the three short personal answers: relevant, extended answers with reasons; "
+            + _CEFR_ASPECTS,
+            5,
         ),
-        Criterion("vocabulary", "Vocabulary", "range, precision and appropriacy of words"),
-        Criterion("grammar", "Grammar", "range and accuracy of structures"),
-        Criterion("pronunciation", "Pronunciation", "clarity, stress and intonation"),
         Criterion(
-            "interaction",
-            "Task & Interaction",
-            "answering the questions fully, developing the long turn, and arguing for and "
-            "against in Part 3",
+            "part1_2",
+            "Part 1.2 · Picture comparison",
+            "describing and comparing both pictures, then answering the two questions with "
+            "reasons and examples; " + _CEFR_ASPECTS,
+            5,
+        ),
+        Criterion(
+            "part2",
+            "Part 2 · Long turn",
+            "a sustained, well-organised two-minute talk that covers every question on the "
+            "card with detail and examples; " + _CEFR_ASPECTS,
+            5,
+        ),
+        Criterion(
+            "part3",
+            "Part 3 · Argument",
+            "a balanced two-minute argument using points for and against the statement, "
+            "developed with reasons and examples, ending in a clear opinion; " + _CEFR_ASPECTS,
+            6,
         ),
     ),
-    """Assess like a CEFR multilevel speaking examiner. Give each criterion a whole
-number from 0 to 15 (15 = C2 mastery, 13 = C1, 11 = B2, 8 = B1, 4 = A2,
-2 = A1, 0 = no rateable language). Levels:
-- C2: effortless, precise, nuanced; C1: fluent and spontaneous, well
-  structured, wide vocabulary; B2: clear detailed speech, can argue a view
-  with some fluency and few errors that cause misunderstanding; B1: can keep
-  going on familiar topics with pauses and simple linking; A2: short simple
-  phrases about familiar things; A1: isolated words and memorised phrases.
-Be strict and realistic.""",
+    """Assess like an examiner for the national CEFR multilevel speaking test.
+Score each PART of the test separately, from what the candidate said in that
+part only (the EXAMINER's lines say which part is running: Part 1.1, Part
+1.2, Part 2, Part 3). In every part judge the same four aspects: grammatical
+range and accuracy, vocabulary, fluency, and coherence and cohesion.
+Pronunciation only counts where it makes the candidate hard to understand.
+
+Parts 1.1, 1.2 and 2 are scored 0-5:
+- 5 = C1: fluent and spontaneous, wide precise vocabulary, complex structures
+  used accurately, well-organised, fully developed answers.
+- 4 = B2: clear and detailed, can give reasons and examples, some complex
+  sentences, occasional errors that do not block understanding.
+- 3 = B1: keeps going on familiar topics with some pauses, simple linking
+  (and, but, because), mostly simple sentences, noticeable errors.
+- 2 = A2: short simple phrases and sentences, basic vocabulary, frequent
+  pauses and errors, answers barely developed.
+- 1 = A1: isolated words or memorised phrases.
+- 0 = no answer, nothing rateable, off-topic, or answered only in Uzbek.
+Part 3 is scored 0-6: 6 = C1, 5 = strong B2 (close to C1), 4 = B2, 3 = B1,
+2 = A2, 1 = A1, 0 = no answer.
+
+Task completion caps the score: an answer that is much too short for its time
+(a few words for a 30-second answer, under a minute in Part 2 or 3), ignores
+the question, describes only one picture, or argues only one side of the
+statement cannot get the top score of that part. A part the candidate never
+reached (the test ended early) scores 0. Be a strict, realistic examiner: do
+not inflate.""",
 )
 
 _DAILY = Rubric(
@@ -316,10 +361,16 @@ RUBRICS: dict[str, Rubric] = {
 }
 
 CEFR_LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
-# UniSpeak CEFR scale: 0-75 points (five criteria, 0-15 each). Thresholds follow
-# the national multilevel exam proportions, extended down to A1 and up to C2.
-CEFR_POINT_BANDS = (("C2", 72), ("C1", 64), ("B2", 50), ("B1", 38), ("A2", 19), ("A1", 0))
+# National CEFR multilevel scale: 0-75 points, highest level C1.
+CEFR_POINT_BANDS = (("C1", 65), ("B2", 51), ("B1", 38), ("A2", 20), ("A1", 0))
 CEFR_MAX_POINTS = 75
+CEFR_RAW_MAX = 21  # 5 + 5 + 5 + 6 raw points over the four parts
+
+
+def cefr_points(raw_total: int) -> int:
+    """Raw part scores (0-21) on the 0-75 scale, linearly."""
+    return round(max(0, min(CEFR_RAW_MAX, raw_total)) * CEFR_MAX_POINTS / CEFR_RAW_MAX)
+
 
 IELTS_BAND_NAMES = {
     9: "Expert user",
@@ -459,7 +510,9 @@ def build_scoring_prompt(
         university=university or "the university",
         major=major or "their intended major",
     )
-    criteria = "\n".join(f"- {c.key} ({c.name}): {c.guide}" for c in rubric.criteria)
+    criteria = "\n".join(
+        f"- {c.key} ({c.name}, 0-{rubric.top(c)}): {c.guide}" for c in rubric.criteria
+    )
     ai_label = AI_LABELS[scenario.mode]
     if has_audio:
         audio_note = (
@@ -483,7 +536,7 @@ def build_scoring_prompt(
 
 {instructions}
 
-Score these criteria from 0 to {rubric.max_score}:
+Score these criteria (whole numbers, range in brackets):
 {criteria}
 
 {audio_note}
@@ -541,8 +594,8 @@ def normalise(mode: str, raw: dict[str, Any], *, audio_used: bool) -> dict[str, 
             {
                 "key": c.key,
                 "name": c.name,
-                "score": max(0, min(rubric.max_score, score)),
-                "max": rubric.max_score,
+                "score": max(0, min(rubric.top(c), score)),
+                "max": rubric.top(c),
                 "feedback": str(item.get("feedback") or "").strip(),
             }
         )
@@ -585,7 +638,7 @@ def normalise(mode: str, raw: dict[str, Any], *, audio_used: bool) -> dict[str, 
         }
         result["estimated_cefr"] = cefr_for_ielts(band)
     elif mode == "cefr":
-        points = sum(scores)
+        points = cefr_points(sum(scores))
         level = cefr_level_for_points(points)
         result["headline"] = {
             "value": points,

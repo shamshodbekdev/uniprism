@@ -4,6 +4,7 @@ import io
 import random
 import re
 import wave
+from pathlib import Path
 
 import pytest
 
@@ -155,9 +156,13 @@ def test_cefr_follows_the_exact_multilevel_format() -> None:
     ]
     assert plan.parts == ["Part 1.1", "Part 1.2", "Part 2", "Part 3", "Finish"]
     picture = next(s.card for s in plan.stages if s.part == "Part 1.2")
-    assert picture is not None and picture.kind == "picture" and picture.image
+    assert picture is not None and picture.kind == "picture" and len(picture.images) == 2
+    assert picture.as_dict()["images"] == list(picture.images)
     debate = next(s.card for s in plan.stages if s.part == "Part 3")
     assert debate is not None and len(debate.pros) == 3 and len(debate.cons) == 3
+    # Every part is announced, so the scorer can tell the parts apart.
+    cues = " ".join(s.cue for s in plan.stages)
+    assert all(f"Part {p}" in cues for p in ("1.1", "1.2", "2", "3"))
     # About 12 minutes in total (answers, preparation and the examiner's turns).
     assert 9 * 60 <= sum(s.seconds for s in plan.stages) <= 12 * 60
 
@@ -183,6 +188,61 @@ def test_visa_is_short_and_one_question_at_a_time() -> None:
         assert unispeak.is_closing_line(
             "Thank you, that is all. You will be informed of the decision."
         )
+
+
+FRONTEND_PUBLIC = Path(__file__).resolve().parents[3] / "frontend" / "public" / "unispeak"
+
+
+def test_cefr_bank_is_complete_and_well_formed() -> None:
+    bank = unispeak.CEFR_BANK
+    assert len(bank.part1_sets) == 10 and all(len(s) == 3 for s in bank.part1_sets)
+    assert all(len(bank.part1_pools[name]) >= 20 for name in unispeak.CEFR_POOL_ORDER)
+    assert len(bank.pictures) >= 20 and len(bank.topics) >= 100 and len(bank.debates) >= 100
+    for item in (*bank.pictures, *bank.topics, *bank.debates):
+        assert item.weight >= 1
+    for picture in (p.value for p in bank.pictures):
+        assert len(picture.images) == 2 and all(d.strip() for d in picture.descriptions)
+        assert all(q.endswith(("?", ".")) for q in picture.questions)
+    for topic in (t.value for t in bank.topics):
+        assert topic.title.endswith((".", "?")) and 2 <= len(topic.questions) <= 4
+    for debate in (d.value for d in bank.debates):
+        assert len(debate.pros) == 3 and len(debate.cons) == 3
+        assert all(p == p.strip() and len(p) > 15 for p in debate.pros + debate.cons)
+    texts = [d.value.statement for d in bank.debates] + [t.value.title for t in bank.topics]
+    assert all("{" not in t and "}" not in t for t in texts)  # prompts are str.format()-ed
+
+
+def test_cefr_pictures_exist_in_the_frontend() -> None:
+    if not FRONTEND_PUBLIC.is_dir():
+        pytest.skip("frontend is not checked out next to the backend")
+    for picture in (p.value for p in unispeak.CEFR_BANK.pictures):
+        for image in picture.images:
+            assert (FRONTEND_PUBLIC / image).is_file(), image
+
+
+def test_cefr_part1_follows_the_exam_pattern() -> None:
+    pools = {name: {w.value for w in unispeak.CEFR_BANK.part1_pools[name]}
+             for name in unispeak.CEFR_POOL_ORDER}  # fmt: skip
+    real_sets = composed = 0
+    for seed in range(200):
+        questions = unispeak.cefr_part1_questions(random.Random(seed))
+        if questions in unispeak.CEFR_BANK.part1_sets:
+            real_sets += 1
+            continue
+        composed += 1
+        order = unispeak.CEFR_POOL_ORDER
+        assert all(q in pools[name] for q, name in zip(questions, order, strict=True))
+    assert 20 < real_sets < 90 and composed > 100
+
+
+def test_frequent_cefr_topics_come_up_most() -> None:
+    rng = random.Random(7)
+    counts: dict[str, int] = {}
+    for _ in range(3000):
+        statement = unispeak._pick(rng, unispeak.CEFR_BANK.debates).statement
+        counts[statement] = counts.get(statement, 0) + 1
+    top = max(counts, key=counts.__getitem__)
+    assert top == "Public transport should be free for everyone."
 
 
 def test_exam_topics_vary_between_sessions() -> None:
@@ -244,8 +304,8 @@ def test_ielts_overall_rounding(bands: list[int], overall: float) -> None:
 
 @pytest.mark.parametrize(
     ("points", "level"),
-    [(0, "A1"), (18, "A1"), (19, "A2"), (37, "A2"), (38, "B1"), (49, "B1"), (50, "B2"),
-     (63, "B2"), (64, "C1"), (71, "C1"), (72, "C2"), (75, "C2")],
+    [(0, "A1"), (19, "A1"), (20, "A2"), (37, "A2"), (38, "B1"), (50, "B1"), (51, "B2"),
+     (64, "B2"), (65, "C1"), (75, "C1")],
 )  # fmt: skip
 def test_cefr_points_to_level(points: int, level: str) -> None:
     assert scoring.cefr_level_for_points(points) == level
@@ -301,22 +361,57 @@ def test_normalise_clamps_and_tolerates_missing_criteria() -> None:
     assert result["headline"]["value"] == 7.0  # 6.75 -> 7
 
 
-def test_normalise_cefr_sums_to_75_point_scale() -> None:
-    result = scoring.normalise("cefr", _raw("cefr", 11), audio_used=True)
-    assert result["headline"]["value"] == 55 and result["headline"]["max"] == 75
+def test_cefr_raw_points_convert_to_75() -> None:
+    assert [scoring.cefr_points(r) for r in (0, 8, 12, 16, 20, 21, 99)] == [
+        0,
+        29,
+        43,
+        57,
+        71,
+        75,
+        75,
+    ]
+
+
+def test_normalise_cefr_scores_each_part_like_the_exam() -> None:
+    raw = _raw("cefr", 4)  # B2 in every part
+    result = scoring.normalise("cefr", raw, audio_used=True)
+    assert [(c["key"], c["max"]) for c in result["criteria"]] == [
+        ("part1_1", 5),
+        ("part1_2", 5),
+        ("part2", 5),
+        ("part3", 6),
+    ]
+    assert result["headline"]["value"] == 57 and result["headline"]["max"] == 75
     assert result["headline"]["label"] == "B2" and result["estimated_cefr"] == "B2"
-    assert result["headline"]["caption"] == "55 / 75 points"
-    top = scoring.normalise("cefr", _raw("cefr", 99), audio_used=True)  # clamped to 15 each
-    assert top["headline"]["value"] == 75 and top["headline"]["label"] == "C2"
+    assert result["headline"]["caption"] == "57 / 75 points"
+    top = scoring.normalise("cefr", _raw("cefr", 99), audio_used=True)  # clamped per part
+    assert [c["score"] for c in top["criteria"]] == [5, 5, 5, 6]
+    assert top["headline"]["value"] == 75 and top["headline"]["label"] == "C1"
 
 
 @pytest.mark.parametrize(
-    ("anchor", "level"), [(2, "A1"), (4, "A2"), (8, "B1"), (11, "B2"), (13, "C1"), (15, "C2")]
-)
-def test_cefr_rubric_anchors_land_in_their_level(anchor: int, level: str) -> None:
-    # A candidate rated at one level on every criterion gets that level overall.
-    assert f"{anchor} = " in scoring.RUBRICS["cefr"].instructions
-    assert scoring.cefr_level_for_points(anchor * 5) == level
+    ("scores", "level"),
+    [((1, 1, 1, 1), "A1"), ((2, 2, 2, 2), "A2"), ((3, 3, 3, 3), "B1"), ((4, 4, 4, 4), "B2"),
+     ((4, 4, 4, 5), "B2"), ((5, 5, 5, 5), "C1"), ((5, 5, 5, 6), "C1")],
+)  # fmt: skip
+def test_cefr_level_descriptors_land_in_their_level(scores: tuple, level: str) -> None:
+    # A candidate at one level in every part gets that level overall.
+    raw = _raw("cefr", 0)
+    for key, score in zip(("part1_1", "part1_2", "part2", "part3"), scores, strict=True):
+        raw["criteria"][key]["score"] = score
+    assert scoring.normalise("cefr", raw, audio_used=True)["estimated_cefr"] == level
+    instructions = scoring.RUBRICS["cefr"].instructions
+    assert f"{scores[0]} = {level}" in instructions
+
+
+def test_cefr_scoring_prompt_gives_each_part_its_range() -> None:
+    turns = [{"role": "model", "text": "Now Part 1.1"}, {"role": "user", "text": "Hello"}]
+    prompt = scoring.build_scoring_prompt(unispeak.SCENARIOS["cefr_full"], turns, has_audio=True)
+    assert "part1_1 (Part 1.1 · Personal questions, 0-5)" in prompt
+    assert "part3 (Part 3 · Argument, 0-6)" in prompt
+    ielts = scoring.build_scoring_prompt(unispeak.SCENARIOS["ielts_full"], turns, has_audio=True)
+    assert "(Fluency & Coherence, 0-9)" in ielts
 
 
 def test_normalise_visa_chance_and_reasons() -> None:

@@ -14,9 +14,11 @@ two free "talk" stages with a time budget.
 Prompt templates are str.format()-ed, so never put literal braces in one.
 """
 
+import json
 import random
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 MODES = ("ielts", "cefr", "daily", "visa", "admissions")
@@ -44,7 +46,7 @@ class Card:
     bullets: tuple[str, ...] = ()
     pros: tuple[str, ...] = ()
     cons: tuple[str, ...] = ()
-    image: str | None = None  # path under the frontend's /unispeak/ folder
+    images: tuple[str, ...] = ()  # paths under the frontend's /unispeak/ folder
 
     def as_dict(self) -> dict[str, Any]:
         data: dict[str, Any] = {"kind": self.kind, "title": self.title}
@@ -54,8 +56,8 @@ class Card:
             data["bullets"] = list(self.bullets)
         if self.pros or self.cons:
             data["pros"], data["cons"] = list(self.pros), list(self.cons)
-        if self.image:
-            data["image"] = self.image
+        if self.images:
+            data["images"] = list(self.images)
         return data
 
 
@@ -465,209 +467,110 @@ def _plan_ielts_part3(_s: Scenario, ctx: _Ctx) -> SessionPlan:
 
 # ---------------------------------------------------------------- CEFR content
 
-# Part 1.1: three short personal questions.
-CEFR_PART1_SETS = (
-    (
-        "Where do you live?",
-        "What do you like about the place where you live?",
-        "How do you usually spend your weekends?",
-    ),
-    (
-        "What do you study at school or university?",
-        "Which subject do you like the most, and why?",
-        "What do you usually do after your lessons?",
-    ),
-    (
-        "Tell me about your family.",
-        "Who are you closest to in your family?",
-        "What do you like doing together with your family?",
-    ),
-    (
-        "What kind of food do you like?",
-        "Can you cook? What can you make?",
-        "Do you prefer eating at home or in a restaurant? Why?",
-    ),
-    (
-        "What do you do in your free time?",
-        "How long have you had this hobby?",
-        "Would you like to try a new hobby in the future?",
-    ),
-    (
-        "How do you usually travel to school or work?",
-        "How long does the journey take?",
-        "What would you change about transport in your city?",
-    ),
-    (
-        "How often do you use your phone?",
-        "What do you use it for most?",
-        "Do you think you spend too much time on your phone?",
-    ),
-)
+# The real CEFR multilevel question bank (cefr_bank.json): Part 1.1 sets and
+# question pools, Part 1.2 picture pairs, Part 2 cards and Part 3 for/against
+# statements, built from the client's exam materials. "w" is how often a topic
+# comes up in the real exam, so frequent topics are drawn more often.
+_BANK_PATH = Path(__file__).with_name("cefr_bank.json")
+
+# Share of sessions that use one of the ten real Part 1.1 sets as a whole; the
+# rest follow the observed pattern: one home/hometown question, one daily life /
+# free time question and one personal preference question.
+CEFR_REAL_SET_SHARE = 0.25
+CEFR_POOL_ORDER = ("home", "daily", "preference")
+
+
+@dataclass(frozen=True)
+class Weighted:
+    value: Any
+    weight: int
 
 
 @dataclass(frozen=True)
 class Picture:
-    image: str  # file under frontend/public/unispeak/
-    title: str  # shown on screen above the photo
-    description: str  # what the examiner "sees" (the model gets this text)
-    questions: tuple[str, str]  # two follow-up questions
-
-
-CEFR_PICTURES = (
-    Picture(
-        "cefr/library.webp",
-        "Students in a library",
-        "A large modern library. Many young students sit at long wooden tables, reading "
-        "books and writing in notebooks; there are bottles of water and papers on the "
-        "tables, and tall bookshelves at the back of the room.",
-        (
-            "Do you prefer studying alone or with other people? Why?",
-            "How often do you go to a library?",
-        ),
-    ),
-    Picture(
-        "cefr/bazaar.webp",
-        "A covered market",
-        "A large, busy covered market (the Grand Bazaar in Istanbul). A long corridor with "
-        "an arched ceiling and bright lights, small shops on both sides selling lamps, "
-        "plates and souvenirs, and people walking, shopping and talking in groups.",
-        (
-            "Do you prefer shopping at markets or in shopping centres? Why?",
-            "What do tourists usually buy in your country?",
-        ),
-    ),
-    Picture(
-        "cefr/park.webp",
-        "A park in the evening",
-        "A city park by a lake in the evening (Magic City park in Tashkent). Small boats "
-        "are tied up on the water, lights shine in the trees, and a castle-like building "
-        "with towers stands in the distance under a blue sky.",
-        (
-            "How often do you go to a park?",
-            "What do people in your city like to do in the evenings?",
-        ),
-    ),
-    Picture(
-        "cefr/cafe.webp",
-        "A street cafe",
-        "A street cafe in the evening. Rows of small round tables and chairs stand under a "
-        "long awning, with outdoor heaters and warm lights; the cafe is almost empty and a "
-        "man is walking past with a suitcase.",
-        (
-            "Do you like going to cafes? Why or why not?",
-            "Where do you usually meet your friends?",
-        ),
-    ),
-    Picture(
-        "cefr/airport.webp",
-        "At the airport",
-        "An airport departure gate (gate E37). Screens above the gate show a flight to "
-        "Dhaka, and travellers stand in a queue waiting to board the plane.",
-        (
-            "Have you ever travelled by plane? Where did you go?",
-            "Where would you like to travel in the future, and why?",
-        ),
-    ),
-)
+    images: tuple[str, str]  # files under frontend/public/unispeak/
+    descriptions: tuple[str, str]  # what the examiner "sees" (the model gets this text)
+    questions: tuple[str, str]  # the two follow-up questions
 
 
 @dataclass(frozen=True)
 class Topic:
-    title: str
-    questions: tuple[str, str, str]
-
-
-CEFR_PART2_TOPICS = (
-    Topic(
-        "A teacher who has helped you",
-        (
-            "Who is this teacher?",
-            "How did they help you?",
-            "Why do you still remember them?",
-        ),
-    ),
-    Topic(
-        "A city you would like to live in",
-        ("Where is it?", "What is it like?", "Why would you like to live there?"),
-    ),
-    Topic(
-        "An important event in your life",
-        ("What happened?", "Who was there?", "How did it change you?"),
-    ),
-    Topic(
-        "A hobby you really enjoy",
-        ("How did you start it?", "How often do you do it?", "What do you get from it?"),
-    ),
-    Topic(
-        "A job you would like to do in the future",
-        ("What is the job?", "What skills does it need?", "Why does it interest you?"),
-    ),
-    Topic(
-        "A problem in your city or town",
-        ("What is the problem?", "Who does it affect?", "How could it be solved?"),
-    ),
-)
+    title: str  # e.g. "Describe a time when you felt truly happy."
+    questions: tuple[str, ...]
 
 
 @dataclass(frozen=True)
 class Debate:
     statement: str
-    pros: tuple[str, str, str]
-    cons: tuple[str, str, str]
+    pros: tuple[str, ...]  # "For"
+    cons: tuple[str, ...]  # "Against"
 
 
-CEFR_PART3_DEBATES = (
-    Debate(
-        "Students should be allowed to use their phones in class.",
-        ("Quick access to information", "Useful learning apps", "Contact with parents"),
-        ("Distraction from lessons", "Cheating in tests", "Less face-to-face talk"),
-    ),
-    Debate(
-        "Online learning is better than learning in a classroom.",
-        ("Study from anywhere", "Learn at your own speed", "Cheaper for many people"),
-        ("Less contact with teachers", "Hard to stay motivated", "Needs a good internet"),
-    ),
-    Debate(
-        "It is better to study abroad than in your own country.",
-        (
-            "Better universities and degrees",
-            "Learn a new language and culture",
-            "Become independent",
+@dataclass(frozen=True)
+class CefrBank:
+    part1_sets: tuple[tuple[str, str, str], ...]
+    part1_pools: dict[str, tuple[Weighted, ...]]
+    pictures: tuple[Weighted, ...]
+    topics: tuple[Weighted, ...]
+    debates: tuple[Weighted, ...]
+
+
+def _load_cefr_bank() -> CefrBank:
+    raw = json.loads(_BANK_PATH.read_text(encoding="utf-8"))
+    p1 = raw["part1"]
+    return CefrBank(
+        part1_sets=tuple(tuple(s) for s in p1["sets"]),
+        part1_pools={
+            name: tuple(Weighted(q["q"], q["w"]) for q in p1["pools"][name])
+            for name in CEFR_POOL_ORDER
+        },
+        pictures=tuple(
+            Weighted(
+                Picture(tuple(p["images"]), tuple(p["descriptions"]), tuple(p["questions"])),
+                p["w"],
+            )
+            for p in raw["part12"]
         ),
-        ("Very expensive", "Far from family and friends", "Culture shock and loneliness"),
-    ),
-    Debate(
-        "Social media does more good than harm to young people.",
-        ("Stay in touch with friends", "Learn new things quickly", "Share ideas and creativity"),
-        ("Addiction and wasted time", "Cyberbullying", "Unrealistic comparisons"),
-    ),
-    Debate(
-        "Tourism brings more benefits than problems to a city.",
-        ("New jobs for local people", "Money for the city", "Cultural exchange"),
-        ("Crowds and traffic", "Higher prices for locals", "Damage to old buildings"),
-    ),
-    Debate(
-        "Young people should work while they are studying.",
-        ("Earn their own money", "Gain work experience", "Learn responsibility"),
-        ("Less time to study", "Stress and tiredness", "Lower grades"),
-    ),
-)
+        topics=tuple(
+            Weighted(Topic(t["title"], tuple(t["bullets"])), t["w"]) for t in raw["part2"]
+        ),
+        debates=tuple(
+            Weighted(Debate(d["statement"], tuple(d["for"]), tuple(d["against"])), d["w"])
+            for d in raw["part3"]
+        ),
+    )
+
+
+CEFR_BANK = _load_cefr_bank()
+
+
+def _pick(rng: random.Random, items: tuple[Weighted, ...]) -> Any:
+    return rng.choices(items, weights=[i.weight for i in items])[0].value
+
+
+def cefr_part1_questions(rng: random.Random) -> tuple[str, str, str]:
+    if rng.random() < CEFR_REAL_SET_SHARE:
+        return rng.choice(CEFR_BANK.part1_sets)
+    a, b, c = (_pick(rng, CEFR_BANK.part1_pools[name]) for name in CEFR_POOL_ORDER)
+    return a, b, c
+
 
 _CEFR_ROLE = """You are {name}, an examiner for the CEFR multilevel English
-speaking test (levels A1-C2). The test has a strict format and the test
+speaking test (levels A1-C1). The test has a strict format and the test
 software tells you exactly what to say at each step.
 """
 
 
 def _plan_cefr_full(_s: Scenario, ctx: _Ctx) -> SessionPlan:
     rng = ctx.rng
-    part1 = rng.choice(CEFR_PART1_SETS)
-    picture = rng.choice(CEFR_PICTURES)
-    topic = rng.choice(CEFR_PART2_TOPICS)
-    debate = rng.choice(CEFR_PART3_DEBATES)
-    picture_card = Card("picture", picture.title, image=picture.image)
-    topic_card = Card("topic", topic.title, intro="Talk about:", bullets=topic.questions)
+    part1 = cefr_part1_questions(rng)
+    picture: Picture = _pick(rng, CEFR_BANK.pictures)
+    topic: Topic = _pick(rng, CEFR_BANK.topics)
+    debate: Debate = _pick(rng, CEFR_BANK.debates)
+    picture_card = Card("picture", "Compare the two pictures", images=picture.images)
+    topic_card = Card("topic", topic.title, bullets=topic.questions)
     debate_card = Card("statement", debate.statement, pros=debate.pros, cons=debate.cons)
+    seen = f"Picture 1 shows: {picture.descriptions[0]} Picture 2 shows: {picture.descriptions[1]}"
 
     stages: list[Stage] = [
         Stage(
@@ -676,7 +579,7 @@ def _plan_cefr_full(_s: Scenario, ctx: _Ctx) -> SessionPlan:
             "Introduction",
             _cue(
                 f'Say exactly: "Hello, my name is {ctx.name}, and I am your examiner today. '
-                "This speaking test has three parts. Let's start with Part 1. I'm going to "
+                "This speaking test has three parts. Let's start with Part 1.1. I'm going to "
                 'ask you three short questions. You have thirty seconds for each answer." '
                 "Say nothing else."
             ),
@@ -696,11 +599,12 @@ def _plan_cefr_full(_s: Scenario, ctx: _Ctx) -> SessionPlan:
         Stage(
             "ask",
             "Part 1.2",
-            "Describe the picture",
+            "Describe the pictures",
             _cue(
-                'Say: "Thank you. Now look at the picture on your screen. You have forty-five '
-                'seconds to describe what you can see." (For your information only, the picture '
-                f"shows: {picture.description}) Then stay silent while the candidate speaks."
+                'Say: "Thank you. Now Part 1.2. Look at the two pictures on your screen. You '
+                "have forty-five seconds to describe and compare them. What can you see in "
+                f'these pictures?" (For your information only: {seen}) Then stay silent '
+                "while the candidate speaks."
             ),
             45,
             card=picture_card,
@@ -731,8 +635,8 @@ def _plan_cefr_full(_s: Scenario, ctx: _Ctx) -> SessionPlan:
             _cue(
                 'Say: "Thank you. Now Part 2. Here is your topic. You will have one minute to '
                 "prepare and then two minutes to speak. You can see the questions on your "
-                f"screen. The topic is: {topic.title}. {' '.join(topic.questions)} Your one "
-                'minute of preparation starts now." Then stop talking.'
+                f"screen. {topic.title} {' '.join(topic.questions)} Your one minute of "
+                'preparation starts now." Then stop talking.'
             ),
             card=topic_card,
         ),
@@ -754,9 +658,9 @@ def _plan_cefr_full(_s: Scenario, ctx: _Ctx) -> SessionPlan:
             "Read the statement",
             _cue(
                 'Say: "Thank you. Now Part 3, the last part. Look at the statement and the '
-                "table on your screen. You should talk about both the advantages and the "
-                "disadvantages, and give your own opinion. You have one minute to prepare and "
-                f"two minutes to speak. The statement is: {debate.statement} Your preparation "
+                "table on your screen. You should give arguments for and against the "
+                "statement and your own opinion. You have one minute to prepare and two "
+                f"minutes to speak. The statement is: {debate.statement} Your preparation "
                 'starts now." Then stop talking.'
             ),
             card=debate_card,

@@ -1,0 +1,3409 @@
+{
+ "about": "CEFR multilevel speaking question bank built from the client's materials (cefr_data/: Golden Speaking Materials, ENG ohirgi imtihon savollari, Multi-level Speaking Tushgan savollar, Multilevel Speaking Test (imtihonda tushgan testlar), cue cards part2). 'w' = relative exam frequency.",
+ "part1": {
+  "sets": [
+   [
+    "What do you do in your free time?",
+    "Do you enjoy reading?",
+    "Do you read or write stories or poems?"
+   ],
+   [
+    "What do you study?",
+    "Why do you want to study that?",
+    "What subject do you enjoy studying most?"
+   ],
+   [
+    "What do you do?",
+    "What is the most important part of your job?",
+    "Do you work with other people or alone?"
+   ],
+   [
+    "Do you live in a house or an apartment?",
+    "What is your favourite room in your house?",
+    "Which room do you spend the most time in?"
+   ],
+   [
+    "How often do you use a computer?",
+    "What do you use computers for?",
+    "Do you use a mobile phone a lot?"
+   ],
+   [
+    "How often do you play sports or do exercise?",
+    "What sports are popular in your country?",
+    "Did you play sports at school?"
+   ],
+   [
+    "What is your favourite food?",
+    "Do you normally eat healthy food?",
+    "Do you enjoy cooking?"
+   ],
+   [
+    "Do you have any brothers or sisters?",
+    "Tell me about somebody in your family.",
+    "Do you live with your family?"
+   ],
+   [
+    "Tell me about your school when you were a child.",
+    "What was your favourite subject?",
+    "Who was your favourite teacher?"
+   ],
+   [
+    "What do you normally do in the morning?",
+    "Do you prefer the morning or the evening?",
+    "What is your breakfast routine?"
+   ]
+  ],
+  "pools": {
+   "home": [
+    {
+     "q": "Do you live in a house or a flat?",
+     "w": 15
+    },
+    {
+     "q": "Can you describe your house?",
+     "w": 15
+    },
+    {
+     "q": "Can you describe your room?",
+     "w": 15
+    },
+    {
+     "q": "Tell me about your hometown.",
+     "w": 15
+    },
+    {
+     "q": "What is your favourite room in your house?",
+     "w": 10
+    },
+    {
+     "q": "Tell me about your neighbourhood.",
+     "w": 10
+    },
+    {
+     "q": "What do you like about your hometown?",
+     "w": 5
+    },
+    {
+     "q": "Describe your home.",
+     "w": 1
+    },
+    {
+     "q": "Describe your house.",
+     "w": 1
+    },
+    {
+     "q": "Describe your room.",
+     "w": 1
+    },
+    {
+     "q": "Describe your bedroom.",
+     "w": 1
+    },
+    {
+     "q": "What is your favourite room in your home?",
+     "w": 1
+    },
+    {
+     "q": "What is your favourite place in your house?",
+     "w": 1
+    },
+    {
+     "q": "How is your room decorated?",
+     "w": 1
+    },
+    {
+     "q": "Do you have many books in your room?",
+     "w": 1
+    },
+    {
+     "q": "Describe your neighbourhood.",
+     "w": 1
+    },
+    {
+     "q": "What is your town like?",
+     "w": 1
+    },
+    {
+     "q": "Do you like your hometown?",
+     "w": 1
+    },
+    {
+     "q": "Where is your hometown?",
+     "w": 1
+    },
+    {
+     "q": "What interesting places are there in your hometown?",
+     "w": 1
+    },
+    {
+     "q": "What is your favourite place in your town?",
+     "w": 1
+    },
+    {
+     "q": "What famous places are there in your area?",
+     "w": 1
+    },
+    {
+     "q": "What is your country famous for?",
+     "w": 1
+    },
+    {
+     "q": "Tell me about your country.",
+     "w": 1
+    },
+    {
+     "q": "Is there a garden where you live?",
+     "w": 1
+    },
+    {
+     "q": "Are there many trees in your hometown?",
+     "w": 1
+    },
+    {
+     "q": "Do you get along well with your neighbours?",
+     "w": 1
+    },
+    {
+     "q": "What facilities are available in your hometown?",
+     "w": 1
+    }
+   ],
+   "daily": [
+    {
+     "q": "What do you do in your free time?",
+     "w": 15
+    },
+    {
+     "q": "What do you usually do at the weekends?",
+     "w": 15
+    },
+    {
+     "q": "What do you do in the evenings?",
+     "w": 15
+    },
+    {
+     "q": "What do you do to stay healthy?",
+     "w": 10
+    },
+    {
+     "q": "Do you do any sports or exercise?",
+     "w": 10
+    },
+    {
+     "q": "How often do you use the internet?",
+     "w": 10
+    },
+    {
+     "q": "Do you have a mobile phone?",
+     "w": 10
+    },
+    {
+     "q": "How do you spend time with your family?",
+     "w": 5
+    },
+    {
+     "q": "How often do you watch TV?",
+     "w": 5
+    },
+    {
+     "q": "What time do you usually get up?",
+     "w": 5
+    },
+    {
+     "q": "Tell me about your typical day.",
+     "w": 5
+    },
+    {
+     "q": "Do you like outdoor activities?",
+     "w": 5
+    },
+    {
+     "q": "Do you work or are you a student?",
+     "w": 1
+    },
+    {
+     "q": "Tell me about your work or studies.",
+     "w": 1
+    },
+    {
+     "q": "Describe your typical day.",
+     "w": 1
+    },
+    {
+     "q": "What do you usually do in the evening?",
+     "w": 1
+    },
+    {
+     "q": "What do you usually do after school or work?",
+     "w": 1
+    },
+    {
+     "q": "What do you usually do at weekends?",
+     "w": 1
+    },
+    {
+     "q": "Describe your typical weekend.",
+     "w": 1
+    },
+    {
+     "q": "Who do you usually spend your weekends with?",
+     "w": 1
+    },
+    {
+     "q": "What is your favourite day of the week?",
+     "w": 1
+    },
+    {
+     "q": "Which part of the week do you like most?",
+     "w": 1
+    },
+    {
+     "q": "What do you usually do in your free time?",
+     "w": 1
+    },
+    {
+     "q": "Where do you like to go in your free time?",
+     "w": 1
+    },
+    {
+     "q": "What do you usually do with your friends?",
+     "w": 1
+    },
+    {
+     "q": "How do you usually spend your holidays?",
+     "w": 1
+    },
+    {
+     "q": "What do you do to relax?",
+     "w": 1
+    },
+    {
+     "q": "What do you enjoy doing at home?",
+     "w": 1
+    },
+    {
+     "q": "What is your hobby?",
+     "w": 1
+    },
+    {
+     "q": "Do you have any hobbies?",
+     "w": 1
+    },
+    {
+     "q": "What do you usually do in summer?",
+     "w": 1
+    },
+    {
+     "q": "How often do you eat at home?",
+     "w": 1
+    },
+    {
+     "q": "Do you like sports?",
+     "w": 1
+    },
+    {
+     "q": "What sport do you do?",
+     "w": 1
+    },
+    {
+     "q": "What kind of sports do you like?",
+     "w": 1
+    },
+    {
+     "q": "Do you prefer watching sports or playing sports?",
+     "w": 1
+    },
+    {
+     "q": "What is the most popular sport in your country?",
+     "w": 1
+    },
+    {
+     "q": "Do you usually run in the morning?",
+     "w": 1
+    },
+    {
+     "q": "Do you enjoy outdoor activities?",
+     "w": 1
+    },
+    {
+     "q": "Do you like listening to music?",
+     "w": 1
+    },
+    {
+     "q": "When do you usually listen to music?",
+     "w": 1
+    },
+    {
+     "q": "Do you like watching TV?",
+     "w": 1
+    },
+    {
+     "q": "What kind of TV programmes do you watch?",
+     "w": 1
+    },
+    {
+     "q": "What is your favourite TV show?",
+     "w": 1
+    },
+    {
+     "q": "Do you often go to the cinema?",
+     "w": 1
+    },
+    {
+     "q": "How often do you read?",
+     "w": 1
+    },
+    {
+     "q": "Do you enjoy reading books?",
+     "w": 1
+    },
+    {
+     "q": "Do you usually carry a bag?",
+     "w": 1
+    },
+    {
+     "q": "What kind of clothes do you usually wear?",
+     "w": 1
+    },
+    {
+     "q": "Do you have a computer?",
+     "w": 1
+    },
+    {
+     "q": "Do you use the Internet?",
+     "w": 1
+    },
+    {
+     "q": "How do you use the Internet?",
+     "w": 1
+    },
+    {
+     "q": "How often do you use your phone?",
+     "w": 1
+    },
+    {
+     "q": "How old were you when you got your first phone?",
+     "w": 1
+    },
+    {
+     "q": "How often do you take photos?",
+     "w": 1
+    },
+    {
+     "q": "Do you like driving?",
+     "w": 1
+    },
+    {
+     "q": "What time do you usually wake up?",
+     "w": 1
+    },
+    {
+     "q": "Do you go to bed early or late?",
+     "w": 1
+    },
+    {
+     "q": "What time do you usually go to bed?",
+     "w": 1
+    },
+    {
+     "q": "What type of public transport do you use most often?",
+     "w": 1
+    },
+    {
+     "q": "Do you watch sports on TV?",
+     "w": 1
+    },
+    {
+     "q": "Do you save your photographs on your computer?",
+     "w": 1
+    },
+    {
+     "q": "How much exercise do you usually do?",
+     "w": 1
+    },
+    {
+     "q": "How often do you travel?",
+     "w": 1
+    },
+    {
+     "q": "Do you prefer watching films alone or with other people?",
+     "w": 1
+    },
+    {
+     "q": "Do you like taking photographs?",
+     "w": 1
+    },
+    {
+     "q": "What kind of public transport is available in your country?",
+     "w": 1
+    },
+    {
+     "q": "What movies or TV shows do you usually watch?",
+     "w": 1
+    },
+    {
+     "q": "What part of the day do you like most?",
+     "w": 1
+    },
+    {
+     "q": "What do you like most about your lifestyle?",
+     "w": 1
+    }
+   ],
+   "preference": [
+    {
+     "q": "Tell me about your first teacher.",
+     "w": 15
+    },
+    {
+     "q": "What is your favourite food?",
+     "w": 15
+    },
+    {
+     "q": "What do you usually eat for breakfast?",
+     "w": 15
+    },
+    {
+     "q": "Do you have any pets?",
+     "w": 10
+    },
+    {
+     "q": "Tell me about your best friend.",
+     "w": 10
+    },
+    {
+     "q": "Tell me about your school.",
+     "w": 10
+    },
+    {
+     "q": "What is your favourite season?",
+     "w": 10
+    },
+    {
+     "q": "What is your favourite type of music?",
+     "w": 5
+    },
+    {
+     "q": "Who is your favourite sports person?",
+     "w": 5
+    },
+    {
+     "q": "What is your favourite drink?",
+     "w": 5
+    },
+    {
+     "q": "Do you like cooking?",
+     "w": 5
+    },
+    {
+     "q": "Describe your first teacher.",
+     "w": 1
+    },
+    {
+     "q": "Who was your favourite teacher?",
+     "w": 1
+    },
+    {
+     "q": "Who is your best friend?",
+     "w": 1
+    },
+    {
+     "q": "Do you have a close friend?",
+     "w": 1
+    },
+    {
+     "q": "Describe your best friend.",
+     "w": 1
+    },
+    {
+     "q": "Describe your family.",
+     "w": 1
+    },
+    {
+     "q": "Do you have a large family?",
+     "w": 1
+    },
+    {
+     "q": "How do you usually spend time with your family?",
+     "w": 1
+    },
+    {
+     "q": "What is your favourite subject?",
+     "w": 1
+    },
+    {
+     "q": "What is your favourite time of year?",
+     "w": 1
+    },
+    {
+     "q": "What is the weather like today?",
+     "w": 1
+    },
+    {
+     "q": "What kind of weather do you dislike?",
+     "w": 1
+    },
+    {
+     "q": "Do you like rainy days?",
+     "w": 1
+    },
+    {
+     "q": "What is your favourite colour?",
+     "w": 1
+    },
+    {
+     "q": "What is your favourite meal?",
+     "w": 1
+    },
+    {
+     "q": "What food is popular in your country?",
+     "w": 1
+    },
+    {
+     "q": "Do you prefer tea or coffee?",
+     "w": 1
+    },
+    {
+     "q": "Do you prefer hot or cold drinks?",
+     "w": 1
+    },
+    {
+     "q": "What is a healthy diet?",
+     "w": 1
+    },
+    {
+     "q": "What are the benefits of drinking water?",
+     "w": 1
+    },
+    {
+     "q": "Who is your favourite sportsperson?",
+     "w": 1
+    },
+    {
+     "q": "Tell me about a famous football player you know.",
+     "w": 1
+    },
+    {
+     "q": "What type of music do you like?",
+     "w": 1
+    },
+    {
+     "q": "What is your favourite song?",
+     "w": 1
+    },
+    {
+     "q": "Who is your favourite singer?",
+     "w": 1
+    },
+    {
+     "q": "What is your favourite musical instrument?",
+     "w": 1
+    },
+    {
+     "q": "Who is your favourite actor or actress?",
+     "w": 1
+    },
+    {
+     "q": "Do you like visiting museums?",
+     "w": 1
+    },
+    {
+     "q": "Are museums popular in your country?",
+     "w": 1
+    },
+    {
+     "q": "Do you like animals?",
+     "w": 1
+    },
+    {
+     "q": "What animal do you like most?",
+     "w": 1
+    },
+    {
+     "q": "What is your favourite item of clothing?",
+     "w": 1
+    },
+    {
+     "q": "Are traditional clothes common in your country?",
+     "w": 1
+    },
+    {
+     "q": "What do you usually do when you feel happy?",
+     "w": 1
+    },
+    {
+     "q": "Do you like watching advertisements?",
+     "w": 1
+    },
+    {
+     "q": "What kinds of advertisements are popular in your country?",
+     "w": 1
+    },
+    {
+     "q": "Who do you consider to be a polite person?",
+     "w": 1
+    },
+    {
+     "q": "Do you prefer local news or international news?",
+     "w": 1
+    },
+    {
+     "q": "Who is your favourite family member?",
+     "w": 1
+    },
+    {
+     "q": "Have you ever given flowers to someone?",
+     "w": 1
+    },
+    {
+     "q": "Has anyone ever given you flowers?",
+     "w": 1
+    },
+    {
+     "q": "When did you last go to a concert?",
+     "w": 1
+    },
+    {
+     "q": "Do you like going to the theatre?",
+     "w": 1
+    },
+    {
+     "q": "What is your favourite number, and why?",
+     "w": 1
+    },
+    {
+     "q": "Do you usually celebrate your birthday?",
+     "w": 1
+    },
+    {
+     "q": "Do you like dancing?",
+     "w": 1
+    },
+    {
+     "q": "What is the biggest risk you have ever taken?",
+     "w": 1
+    },
+    {
+     "q": "How has your personality changed over the years?",
+     "w": 1
+    },
+    {
+     "q": "What is the most difficult decision you have ever made?",
+     "w": 1
+    },
+    {
+     "q": "Who in your family supports you the most?",
+     "w": 1
+    }
+   ]
+  }
+ },
+ "part12": [
+  {
+   "key": "test01",
+   "w": 3,
+   "images": [
+    "cefr/tests/test01-a.webp",
+    "cefr/tests/test01-b.webp"
+   ],
+   "descriptions": [
+    "Two girls eating breakfast at a wooden picnic table at a campsite in a forest, with tents and washing hanging behind them.",
+    "A young man and a young woman riding bicycles together along a quiet sunny street with houses."
+   ],
+   "questions": [
+    "How do people in your country usually make friends?",
+    "What do you think of making friends on the internet?"
+   ]
+  },
+  {
+   "key": "test02",
+   "w": 3,
+   "images": [
+    "cefr/tests/test02-a.webp",
+    "cefr/tests/test02-b.webp"
+   ],
+   "descriptions": [
+    "Three teenagers laughing and walking together across a zebra crossing on a city street with tall apartment buildings.",
+    "A family walking through a museum hall with an old jet aeroplane and information boards on display."
+   ],
+   "questions": [
+    "Do you like to walk on your own or with others?",
+    "Would you say that your city is a good place for walking?"
+   ]
+  },
+  {
+   "key": "test03",
+   "w": 3,
+   "images": [
+    "cefr/tests/test03-a.webp",
+    "cefr/tests/test03-b.webp"
+   ],
+   "descriptions": [
+    "A man sitting alone in a comfortable armchair by a big window, reading a book and drinking a cup of coffee.",
+    "A group of young people laughing and playing street hockey together on snow in a winter park."
+   ],
+   "questions": [
+    "Would you prefer to stay alone or with other people?",
+    "Do you remember a time when you needed to cooperate with others?"
+   ]
+  },
+  {
+   "key": "test04",
+   "w": 3,
+   "images": [
+    "cefr/tests/test04-a.webp",
+    "cefr/tests/test04-b.webp"
+   ],
+   "descriptions": [
+    "A man in a suit with a suitcase waving goodbye to a woman, a little girl and an older couple in front of a house and a white car.",
+    "Two young men in a shoe shop; one is trying on shoes while the other shows him a shoe box."
+   ],
+   "questions": [
+    "How do you usually say goodbye to friends or family members?",
+    "Have you ever helped anyone to choose anything new to buy?"
+   ]
+  },
+  {
+   "key": "test05",
+   "w": 3,
+   "images": [
+    "cefr/tests/test05-a.webp",
+    "cefr/tests/test05-b.webp"
+   ],
+   "descriptions": [
+    "A group of people in helmets and life jackets white-water rafting in a blue boat on a fast river between hills.",
+    "Four business people in suits having lunch together at a restaurant table, talking and eating."
+   ],
+   "questions": [
+    "What sports do people in your country like to play?",
+    "Do you like being around other people?"
+   ]
+  },
+  {
+   "key": "test06",
+   "w": 3,
+   "images": [
+    "cefr/tests/test06-a.webp",
+    "cefr/tests/test06-b.webp"
+   ],
+   "descriptions": [
+    "A very crowded sandy beach with colourful umbrellas, a blue sea and rocky green hills.",
+    "People sitting at tables at a busy outdoor street cafe while a waiter serves food."
+   ],
+   "questions": [
+    "Do you prefer to spend your spare time indoors or outdoors?",
+    "Describe a tourist attraction in your city."
+   ]
+  },
+  {
+   "key": "test07",
+   "w": 3,
+   "images": [
+    "cefr/tests/test07-a.webp",
+    "cefr/tests/test07-b.webp"
+   ],
+   "descriptions": [
+    "The sunny deck of a large cruise ship full of people lying on sun loungers next to the sea.",
+    "A family having a picnic on a blanket in long green grass, with plates of fruit."
+   ],
+   "questions": [
+    "How often do you go out with your friends?",
+    "Do you think your hometown is a good place for a holiday?"
+   ]
+  },
+  {
+   "key": "test08",
+   "w": 3,
+   "images": [
+    "cefr/tests/test08-a.webp",
+    "cefr/tests/test08-b.webp"
+   ],
+   "descriptions": [
+    "Tourists looking at a map by the river in London, with the Houses of Parliament and Big Ben behind them.",
+    "A science lesson: schoolboys in white lab coats watch a teacher do an experiment at a table."
+   ],
+   "questions": [
+    "When you visit other places, do you take photos or buy postcards? Why or why not?",
+    "Should science subjects be compulsory or voluntary at school?"
+   ]
+  },
+  {
+   "key": "test09",
+   "w": 3,
+   "images": [
+    "cefr/tests/test09-a.webp",
+    "cefr/tests/test09-b.webp"
+   ],
+   "descriptions": [
+    "A large orchestra in black clothes playing on the stage of a concert hall.",
+    "People in traditional costumes doing a folk dance together outside in a village."
+   ],
+   "questions": [
+    "What are the advantages of working in a team?",
+    "Can you give an example of a challenging situation you faced in a team?"
+   ]
+  },
+  {
+   "key": "test10",
+   "w": 3,
+   "images": [
+    "cefr/tests/test10-a.webp",
+    "cefr/tests/test10-b.webp"
+   ],
+   "descriptions": [
+    "A family at home in a living room with a fireplace: a parent reads in an armchair while the others do a jigsaw puzzle on the table.",
+    "A young man in a cap sitting on a sofa at home, working on a laptop."
+   ],
+   "questions": [
+    "Tell me something about your family.",
+    "Do you think more people will work from home in the future?"
+   ]
+  },
+  {
+   "key": "plane-train",
+   "w": 26,
+   "images": [
+    "cefr/pairs/plane-train-a.webp",
+    "cefr/pairs/plane-train-b.webp"
+   ],
+   "descriptions": [
+    "Passengers sitting in rows of seats inside an aeroplane cabin, with small screens on the seat backs.",
+    "People with bags walking along a station platform next to a fast modern train."
+   ],
+   "questions": [
+    "What are the advantages of travelling by plane?",
+    "Why do some people prefer travelling by train?"
+   ]
+  },
+  {
+   "key": "healthy-fastfood",
+   "w": 19,
+   "images": [
+    "cefr/pairs/healthy-fastfood-a.webp",
+    "cefr/pairs/healthy-fastfood-b.webp"
+   ],
+   "descriptions": [
+    "A big bowl of fresh green salad with vegetables and two slices of toast on a wooden table.",
+    "A cheeseburger and a portion of chips on a tray in a fast-food restaurant."
+   ],
+   "questions": [
+    "Why do many people try to eat healthy food?",
+    "Why do some people choose fast food?"
+   ]
+  },
+  {
+   "key": "team-alone",
+   "w": 17,
+   "images": [
+    "cefr/pairs/team-alone-a.webp",
+    "cefr/pairs/team-alone-b.webp"
+   ],
+   "descriptions": [
+    "A group of young people sitting around a wooden table with laptops and notebooks, working together in a meeting.",
+    "A man sitting alone at a desk by a big window, thinking while he works on a laptop."
+   ],
+   "questions": [
+    "What are the advantages of working independently?",
+    "What are the advantages of teamwork?"
+   ]
+  },
+  {
+   "key": "supermarket-market",
+   "w": 13,
+   "images": [
+    "cefr/pairs/supermarket-market-a.webp",
+    "cefr/pairs/supermarket-market-b.webp"
+   ],
+   "descriptions": [
+    "Long shelves full of fresh vegetables with price labels in a supermarket.",
+    "A small outdoor market stall with boxes of fruit and vegetables in front of an old building on a street."
+   ],
+   "questions": [
+    "What are the advantages of shopping at a supermarket?",
+    "Why do some people prefer shopping at an open-air market?"
+   ]
+  },
+  {
+   "key": "gym-outdoor",
+   "w": 12,
+   "images": [
+    "cefr/pairs/gym-outdoor-a.webp",
+    "cefr/pairs/gym-outdoor-b.webp"
+   ],
+   "descriptions": [
+    "A young woman exercising with small dumbbells inside a bright, empty gym.",
+    "A group of people jogging together on a path through a forest."
+   ],
+   "questions": [
+    "What are the advantages of indoor sports?",
+    "Do you prefer outdoor sports or indoor sports?"
+   ]
+  },
+  {
+   "key": "online-classroom",
+   "w": 10,
+   "images": [
+    "cefr/pairs/online-classroom-a.webp",
+    "cefr/pairs/online-classroom-b.webp"
+   ],
+   "descriptions": [
+    "A view from above of a person studying at home with a laptop, a notebook and a cup of coffee on a wooden desk.",
+    "Young pupils in a classroom watching their teacher write numbers on a blackboard."
+   ],
+   "questions": [
+    "What are the advantages of online learning?",
+    "Why do some students prefer studying in a classroom?"
+   ]
+  },
+  {
+   "key": "bus-car",
+   "w": 6,
+   "images": [
+    "cefr/pairs/bus-car-a.webp",
+    "cefr/pairs/bus-car-b.webp"
+   ],
+   "descriptions": [
+    "The inside of a city bus with passengers sitting in the seats.",
+    "A busy road full of cars in a city on a hazy day."
+   ],
+   "questions": [
+    "Why do some people prefer using private cars?",
+    "Why do others choose public transport?"
+   ]
+  },
+  {
+   "key": "book-ebook",
+   "w": 5,
+   "images": [
+    "cefr/pairs/book-ebook-a.webp",
+    "cefr/pairs/book-ebook-b.webp"
+   ],
+   "descriptions": [
+    "A person reading a paper book outside on the grass in a sunny park.",
+    "A person holding an e-book reader at a table with a cup of coffee, a croissant and an open paper book."
+   ],
+   "questions": [
+    "What are the advantages of traditional books over e-books?",
+    "Which one do you prefer? Why?"
+   ]
+  },
+  {
+   "key": "garden-shop",
+   "w": 3,
+   "images": [
+    "cefr/pairs/garden-shop-a.webp",
+    "cefr/pairs/garden-shop-b.webp"
+   ],
+   "descriptions": [
+    "A vegetable garden with raised wooden beds full of green plants growing.",
+    "Boxes of vegetables, potatoes and apples for sale in a shop."
+   ],
+   "questions": [
+    "What are the advantages of growing vegetables at home?",
+    "Why do some people think that vegetables in a supermarket are better?"
+   ]
+  },
+  {
+   "key": "boardgame-tv",
+   "w": 3,
+   "images": [
+    "cefr/pairs/boardgame-tv-a.webp",
+    "cefr/pairs/boardgame-tv-b.webp"
+   ],
+   "descriptions": [
+    "Two men playing a board game, backgammon, on a wooden board outside.",
+    "A hand holding a remote control, pointing it at a television screen."
+   ],
+   "questions": [
+    "What are the advantages of playing board games instead of watching TV?",
+    "What are the advantages of watching TV over playing games?"
+   ]
+  }
+ ],
+ "part2": [
+  {
+   "title": "Describe a time when you shared a secret with someone.",
+   "bullets": [
+    "Who did you share it with?",
+    "What was the secret about?",
+    "How did you feel afterwards?",
+    "Can sharing a secret sometimes hurt another person?"
+   ],
+   "w": 11
+  },
+  {
+   "title": "Describe a time when you felt truly happy.",
+   "bullets": [
+    "What happened?",
+    "Who was with you?",
+    "Why were you happy?",
+    "How did this experience affect you?"
+   ],
+   "w": 22
+  },
+  {
+   "title": "Describe a time when you achieved success.",
+   "bullets": [
+    "What did you achieve?",
+    "How did you achieve it?",
+    "How did you feel?",
+    "How did it affect your life?"
+   ],
+   "w": 15
+  },
+  {
+   "title": "Describe a goal that you set for yourself and achieved.",
+   "bullets": [
+    "What was the goal?",
+    "Why was it important?",
+    "What did you do to achieve it?",
+    "How did you feel afterwards?"
+   ],
+   "w": 4
+  },
+  {
+   "title": "Describe a big goal that you have had in your life.",
+   "bullets": [
+    "Why was it important?",
+    "What difficulties did you face?",
+    "What did you learn from the experience?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a time when you did volunteer work.",
+   "bullets": [
+    "What did you do?",
+    "Who did you help?",
+    "What did you learn from the experience?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a challenging situation you faced.",
+   "bullets": [
+    "What was the challenge?",
+    "How did you deal with it?",
+    "What did you learn?",
+    "How can challenges help people grow?"
+   ],
+   "w": 4
+  },
+  {
+   "title": "Describe a time when you tried to do something but failed.",
+   "bullets": [
+    "What did you try to do?",
+    "Why did you fail?",
+    "How did you feel?",
+    "What did you learn from the experience?"
+   ],
+   "w": 18
+  },
+  {
+   "title": "Describe a time when you felt truly free.",
+   "bullets": [
+    "Where were you?",
+    "What were you doing?",
+    "Why did you feel free?",
+    "Why is freedom important to people?"
+   ],
+   "w": 9
+  },
+  {
+   "title": "Describe a useful piece of advice someone gave you.",
+   "bullets": [
+    "Who gave it to you?",
+    "What was the advice?",
+    "How did it affect your life?",
+    "Why is advice from close people important?"
+   ],
+   "w": 4
+  },
+  {
+   "title": "Describe a time when you forgave someone.",
+   "bullets": [
+    "What happened?",
+    "Why did you decide to forgive them?",
+    "How did you feel afterwards?"
+   ],
+   "w": 6
+  },
+  {
+   "title": "Describe a time when you experienced an unfair situation.",
+   "bullets": [
+    "What happened?",
+    "Why did you think it was unfair?",
+    "How did you react?",
+    "What did you learn?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a time when you had to make a difficult decision.",
+   "bullets": [
+    "What was the decision?",
+    "Why was it difficult?",
+    "What did you decide?",
+    "What happened afterwards?"
+   ],
+   "w": 5
+  },
+  {
+   "title": "Describe a decision you made and later regretted.",
+   "bullets": [
+    "What decision did you make?",
+    "Why did you regret it?",
+    "What did you learn?",
+    "Why do some people find it easier to move on from regrets than others?"
+   ],
+   "w": 5
+  },
+  {
+   "title": "Describe a time when you gave up something important.",
+   "bullets": [
+    "What did you give up?",
+    "Why did you do it?",
+    "Was it difficult?",
+    "How did you feel afterwards?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a time when you made a sacrifice.",
+   "bullets": [
+    "What did you sacrifice?",
+    "Why did you do it?",
+    "Who benefited from it?",
+    "How did you feel?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a time when you disagreed with someone.",
+   "bullets": [
+    "Who was the person?",
+    "What did you disagree about?",
+    "How did you resolve the disagreement?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a significant change in your life.",
+   "bullets": [
+    "What changed?",
+    "Why did the change happen?",
+    "How did you adapt?",
+    "What did you learn?"
+   ],
+   "w": 5
+  },
+  {
+   "title": "Describe a tradition that you grew up with.",
+   "bullets": [
+    "What is the tradition?",
+    "How is it practised?",
+    "How has it influenced you?"
+   ],
+   "w": 4
+  },
+  {
+   "title": "Describe a cultural tradition or experience that is important to you.",
+   "bullets": [
+    "What is it?",
+    "How do people practise it?",
+    "Why is it important?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe an item of clothing that is important to you.",
+   "bullets": [
+    "What does it look like?",
+    "When do you wear it?",
+    "Why is it important to you?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe an important responsibility you have or have had.",
+   "bullets": [
+    "What is/was the responsibility?",
+    "Why is it important?",
+    "Why do some people avoid responsibility?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a person you really trust.",
+   "bullets": [
+    "Who is this person?",
+    "Why do you trust them?",
+    "Why is trust important in relationships?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe an important early learning experience.",
+   "bullets": [
+    "What did you learn?",
+    "Who motivated or helped you?",
+    "Is what you learned still important to you today?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a time when telling the truth was difficult.",
+   "bullets": [
+    "What happened?",
+    "Why was it difficult to tell the truth?",
+    "How did you feel afterwards?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a memory that brings a smile to your face.",
+   "bullets": [
+    "When did it happen?",
+    "Who was with you?",
+    "Why is this memory special?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a person who motivated you to do something.",
+   "bullets": [
+    "Who was the person?",
+    "What did they motivate you to do?",
+    "Did you succeed in what you planned?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a skill you learned recently.",
+   "bullets": [
+    "What skill did you learn?",
+    "When did you start learning it?",
+    "How did you learn it?",
+    "How has it helped you?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a dream or ambition you have for the future.",
+   "bullets": [
+    "What is your dream?",
+    "Why is it important?",
+    "What will you do to achieve it?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a difficult situation in which you had to be patient.",
+   "bullets": [
+    "What happened?",
+    "Why did you need patience?",
+    "How did you deal with the situation?",
+    "What did you learn?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a situation when time seemed to pass unusually slowly or quickly.",
+   "bullets": [
+    "What were you doing?",
+    "Why did time feel different?",
+    "How did you feel?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a time when you had to control yourself.",
+   "bullets": [
+    "What happened?",
+    "Why did you need self-control?",
+    "How did you manage the situation?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a time when you worked with a team.",
+   "bullets": [
+    "Who did you work with?",
+    "What were you trying to achieve?",
+    "What was your role?",
+    "What did you learn about teamwork?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a time when you worked together with your classmates.",
+   "bullets": [
+    "What did you do?",
+    "How did you work together?",
+    "Was the experience successful?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a time when you felt truly confident.",
+   "bullets": [
+    "What happened?",
+    "Why did you feel confident?",
+    "How did it influence you?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a situation when you felt powerless.",
+   "bullets": [
+    "What happened?",
+    "Why did you feel that way?",
+    "What did you do?",
+    "What did you learn?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a time when you were uncertain about what to do.",
+   "bullets": [
+    "What happened?",
+    "Why were you uncertain?",
+    "How did you make a decision?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a movie that you really like.",
+   "bullets": [
+    "What is it about?",
+    "Why do you like it?",
+    "What did you learn from it?",
+    "Who would you like to watch it with?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a time when your cultural identity changed or developed.",
+   "bullets": [
+    "What caused the change?",
+    "How did you feel?",
+    "How did it influence you?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a time when you did not use your time effectively.",
+   "bullets": [
+    "What happened?",
+    "Why did you waste your time?",
+    "What did you do afterwards?",
+    "What did you learn?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a time when you felt connected with nature.",
+   "bullets": [
+    "Why do people enjoy spending time in nature?",
+    "What role does nature play in people's health?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a time when you used creativity in a project or assignment.",
+   "bullets": [
+    "What was the project?",
+    "What creative idea did you use?",
+    "Why did you choose that idea?",
+    "What was the result?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a situation when you did something wrong.",
+   "bullets": [
+    "What happened?",
+    "Why did it happen?",
+    "How did you correct the situation?",
+    "What did you learn from it?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a time when you felt very lucky.",
+   "bullets": [
+    "What happened?",
+    "Why did you feel lucky?",
+    "Who was involved?",
+    "How did the experience affect you?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a friendship that is especially meaningful to you.",
+   "bullets": [
+    "Who is the person?",
+    "How did you become friends?",
+    "Why is the friendship important?",
+    "How has this friendship influenced your life?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a book that had an important influence on your life.",
+   "bullets": [
+    "What book was it?",
+    "When did you read it?",
+    "What did you learn from it?",
+    "Would you recommend it to other people? Why?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a time when you demonstrated leadership.",
+   "bullets": [
+    "What was the situation?",
+    "What was your role?",
+    "What qualities did you show?",
+    "What did you learn about leadership?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a journey or trip that left a strong impression on you.",
+   "bullets": [
+    "Where did you go?",
+    "Who did you travel with?",
+    "What made the trip memorable?",
+    "How did it change your view of travelling?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a place you travelled to where you learned about a different language or culture.",
+   "bullets": [
+    "Where did you go?",
+    "What did you learn?",
+    "How did you communicate with local people?",
+    "Why was the experience valuable?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a task or piece of work that made you feel proud after you completed it.",
+   "bullets": [
+    "What was the task?",
+    "Why was it difficult or important?",
+    "How did you complete it?",
+    "How did other people react?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a situation when you felt awkward or embarrassed in front of other people.",
+   "bullets": [
+    "What happened?",
+    "Who was there?",
+    "How did you react?",
+    "What did you learn from the experience?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a hope or positive expectation that helped you overcome a difficult situation.",
+   "bullets": [
+    "What was the challenge?",
+    "What did you hope for?",
+    "How did that hope motivate you?",
+    "How did the experience change you?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a cultural tradition that makes you feel proud.",
+   "bullets": [
+    "What is the tradition?",
+    "How is it celebrated or practised?",
+    "Why is it important to you?",
+    "How can it be preserved for future generations?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a time when you had to act courageously.",
+   "bullets": [
+    "What happened?",
+    "Why did the situation require courage?",
+    "What did you do?",
+    "How did you feel afterwards?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a holiday or vacation that you remember well.",
+   "bullets": [
+    "Where did you go?",
+    "Who were you with?",
+    "What did you do?",
+    "Why is the holiday memorable?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a sports event or game that you watched or played.",
+   "bullets": [
+    "What sport was it?",
+    "Where and when did it happen?",
+    "Who was involved?",
+    "Why was the experience memorable?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a time when you felt afraid.",
+   "bullets": [
+    "What happened?",
+    "Why were you frightened?",
+    "How did you deal with the fear?",
+    "What did you learn from the experience?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a piece of art that you remember clearly.",
+   "bullets": [
+    "What kind of art was it?",
+    "Where did you see it?",
+    "What did it look like?",
+    "Why did it make an impression on you?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a memorable event that influenced the person you are today.",
+   "bullets": [
+    "What happened?",
+    "Why is the event memorable?",
+    "How did it affect your identity or beliefs?",
+    "What did you learn from it?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe the first time you used or received a mobile phone.",
+   "bullets": [
+    "How old were you?",
+    "What kind of phone was it?",
+    "How did you feel?",
+    "How has your use of phones changed since then?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a situation that helped you build trust with another person.",
+   "bullets": [
+    "Who was the person?",
+    "What happened?",
+    "What factors helped create trust?",
+    "Why is trust important in relationships?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a festival or public celebration that you enjoyed.",
+   "bullets": [
+    "What festival was it?",
+    "What happened there?",
+    "Who did you attend it with?",
+    "How do festivals help preserve culture?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a special day that you spent with your family.",
+   "bullets": [
+    "What was the occasion?",
+    "Who was there?",
+    "What did you do together?",
+    "Why was the day special?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a time when you successfully solved a problem.",
+   "bullets": [
+    "What was the problem?",
+    "Why was it difficult?",
+    "What solution did you use?",
+    "What did you learn from solving it?"
+   ],
+   "w": 4
+  },
+  {
+   "title": "Describe a time when you gave someone useful advice.",
+   "bullets": [
+    "Who did you advise?",
+    "What was the problem?",
+    "What advice did you give?",
+    "Was your advice helpful?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a person you know who enjoys reading books.",
+   "bullets": [
+    "Who is this person?",
+    "What does the person like to read?",
+    "Why do they enjoy reading?",
+    "Has this person influenced your reading habits?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a moment when you realised that the world was different from what you had previously believed.",
+   "bullets": [
+    "What happened?",
+    "What did you believe before?",
+    "What changed your mind?",
+    "How did this experience affect you?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a time when you helped someone overcome a challenge.",
+   "bullets": [
+    "Who did you help?",
+    "What was the challenge?",
+    "What did you do?",
+    "How did the person respond?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about an interesting old person.",
+   "bullets": [
+    "Do you think old people and young people can share interests?",
+    "What can old people teach young people?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about a person you admire.",
+   "bullets": [
+    "How can a person become famous in your country?",
+    "What influence do famous people have on young people?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about your favourite free time activity.",
+   "bullets": [
+    "How has the way people spend their free time changed over the years?",
+    "Why is it important for people to have hobbies?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about your long-term goal.",
+   "bullets": [
+    "Do people need to have goals?",
+    "Should parents set goals for their children?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about a uniform you wear.",
+   "bullets": [
+    "Why should students wear uniforms?",
+    "What are the advantages and disadvantages of wearing a uniform?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about a time when you were busy.",
+   "bullets": [
+    "What are the advantages and disadvantages when people keep busy?",
+    "How does technology help with time management?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about a historical event that you find interesting.",
+   "bullets": [
+    "How important is it to learn about history?",
+    "What are the benefits and drawbacks of learning history through books compared to visiting historical sites?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about a technological gadget you find useful.",
+   "bullets": [
+    "How has technology changed the way we live and work?",
+    "What are the potential benefits and risks of becoming too dependent on technology?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about a place you want to visit.",
+   "bullets": [
+    "Why do you think people enjoy traveling to new places?",
+    "What are the advantages and disadvantages of traveling to popular tourist destinations compared to less-known places?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about a special meal you had.",
+   "bullets": [
+    "How important is food in cultural celebrations?",
+    "What are the benefits and drawbacks of dining out versus eating at home?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about an educational television programme that you liked.",
+   "bullets": [
+    "How effective do you think television is as a medium for education?",
+    "What are the advantages and disadvantages of learning through television programs compared to traditional classroom learning?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about a person who has inspired you.",
+   "bullets": [
+    "How can inspirational figures impact our lives?",
+    "What are the benefits and drawbacks of looking up to celebrities as role models?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about a significant change you made in your life.",
+   "bullets": [
+    "Why do you think people resist change?",
+    "What are the positive and negative aspects of making drastic changes in one's life?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about a childhood memory that stands out to you.",
+   "bullets": [
+    "How do childhood experiences shape our personalities?",
+    "What are the benefits and challenges of reflecting on childhood memories?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about a memorable vacation you had.",
+   "bullets": [
+    "Do you think traveling is important for personal growth?",
+    "What can traveling teach you that you can't learn from books?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about a teacher who inspired you.",
+   "bullets": [
+    "Do you think teachers and students can be friends?",
+    "What qualities make a good teacher?"
+   ],
+   "w": 5
+  },
+  {
+   "title": "Tell me about a place you've always wanted to visit.",
+   "bullets": [
+    "Do you think traveling with friends is more enjoyable than traveling alone?",
+    "What can traveling teach people?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about your favourite subject in school.",
+   "bullets": [
+    "How can a teacher's enthusiasm influence a student's interest in a subject?",
+    "What are the benefits and drawbacks of university education?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about a memorable celebration you attended.",
+   "bullets": [
+    "Do you think traditions are important in a culture?",
+    "How do traditions influence the way people live their lives?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about a time you learned something new.",
+   "bullets": [
+    "Do you think lifelong learning is important?",
+    "How can people stay motivated to continue learning throughout their lives?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about a time you helped someone.",
+   "bullets": [
+    "Do you think helping others is important in life?",
+    "What can people gain from volunteering or helping others?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Describe a time when you faced a significant challenge.",
+   "bullets": [
+    "Do you think overcoming challenges is essential for personal development?",
+    "What strategies can help people overcome challenges in their personal and professional lives?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about a person who has had a major influence on your life.",
+   "bullets": [
+    "Do you think having role models is important for personal growth?",
+    "How can people find positive influences in their lives?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Tell me about a memorable experience you had during a team activity.",
+   "bullets": [
+    "Do you think teamwork skills are important in today's world?",
+    "How can people improve their ability to work effectively in a team?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Answer these three questions.",
+   "bullets": [
+    "Do you think teachers are paid enough?",
+    "Do you think your country should spend more money on schools?",
+    "Do you think it is easier to learn as a child or as an adult?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Answer these three questions.",
+   "bullets": [
+    "How do people in your country meet new people?",
+    "Do you think it's safe to meet new people online?",
+    "Do you think it's important for friends to spend time together?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Answer these three questions.",
+   "bullets": [
+    "Should schools teach both arts and science?",
+    "What kinds of courses are useful for university students?",
+    "Why do some students dislike studying at school?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Answer these three questions.",
+   "bullets": [
+    "Do women pay more attention to their health than men?",
+    "Could governments do more to promote healthier lifestyle options?",
+    "Do you think most people worry more about their health as they get older?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Answer these three questions.",
+   "bullets": [
+    "Describe what you think is a healthy diet.",
+    "Are there many vegetarians in your country?",
+    "Why do you think some people choose to be vegetarians?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Answer these three questions.",
+   "bullets": [
+    "Do you think modern life gives people enough time for leisure?",
+    "What's the most important factor for a tourist attraction?",
+    "Do you think we should have more public holidays?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Answer these three questions.",
+   "bullets": [
+    "Why do young people tend to waste money?",
+    "What kinds of things do people like to buy in your country?",
+    "How do people become rich?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Answer these three questions.",
+   "bullets": [
+    "Should actors be paid more?",
+    "What influences do actors or actresses have on young people?",
+    "Are there many people in your country who want to work as an actor?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Answer these three questions.",
+   "bullets": [
+    "Is drama series popular in your country? Why?",
+    "What is the difference between young people and old people's favourite TV drama? Why?",
+    "Do you think people will change their preference for TV drama when getting older?"
+   ],
+   "w": 1
+  },
+  {
+   "title": "Answer these three questions.",
+   "bullets": [
+    "How do advertisements attract attention?",
+    "Do young and old people show the same attitude towards advertisements?",
+    "Are advertisements a good or bad influence on children?"
+   ],
+   "w": 1
+  }
+ ],
+ "part3": [
+  {
+   "statement": "Zoos should be banned.",
+   "for": [
+    "Keeping wild animals in captivity can harm their natural behaviour.",
+    "Some zoos have limited space and cannot reproduce natural habitats.",
+    "Wildlife can be protected more ethically through reserves and conservation programmes."
+   ],
+   "against": [
+    "Modern zoos can protect endangered species through breeding programmes.",
+    "Zoos educate the public about animals and conservation.",
+    "Well-managed zoos provide veterinary care and can rescue injured animals."
+   ],
+   "w": 5
+  },
+  {
+   "statement": "Books are better than films for developing people's imagination.",
+   "for": [
+    "Readers must create characters, places and events in their own minds.",
+    "Books usually provide more detail, so readers imagine scenes more deeply.",
+    "Reading actively engages the brain instead of simply showing ready-made images."
+   ],
+   "against": [
+    "Films can also stimulate imagination through powerful visuals and storytelling.",
+    "Some people understand complex stories more easily through film.",
+    "Movies combine acting, music and cinematography to create a different kind of creativity."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Everyone should have a hobby.",
+   "for": [
+    "Hobbies reduce stress and give people a healthy break from work or study.",
+    "They help people develop useful skills and creativity.",
+    "Shared hobbies can help people make friends and build social connections."
+   ],
+   "against": [
+    "Some people already have limited free time because of work or family duties.",
+    "A hobby should be a personal choice, not an obligation.",
+    "Resting without a specific hobby can be equally beneficial for some people."
+   ],
+   "w": 3
+  },
+  {
+   "statement": "Cities should limit private car use and promote cycling.",
+   "for": [
+    "Fewer cars can reduce air pollution and traffic congestion.",
+    "Cycling improves public health because it encourages regular physical activity.",
+    "Cities can become quieter and safer when fewer private cars are on the road."
+   ],
+   "against": [
+    "Cycling is not practical for long distances, bad weather or some disabled people.",
+    "Public transport may not be reliable enough to replace private cars.",
+    "Strict car limits can inconvenience families and workers who depend on vehicles."
+   ],
+   "w": 2
+  },
+  {
+   "statement": "Traditional clothes should be worn on special occasions.",
+   "for": [
+    "Traditional clothing helps preserve cultural identity and heritage.",
+    "It can make national celebrations more meaningful and distinctive.",
+    "Wearing traditional clothes can teach younger generations about their culture."
+   ],
+   "against": [
+    "People should be free to choose modern or traditional clothing.",
+    "Traditional outfits can be expensive or uncomfortable for some occasions.",
+    "Culture can be preserved through language, music and customs without requiring special clothing."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Public transport should be free for everyone.",
+   "for": [
+    "Free transport could reduce private car use and traffic congestion.",
+    "It would make travel more affordable for low-income citizens and students.",
+    "Greater public transport use could reduce urban air pollution."
+   ],
+   "against": [
+    "Running transport systems costs a great deal of money and taxpayers would fund it.",
+    "Free services may become overcrowded and harder to maintain.",
+    "People who rarely use public transport may consider the policy unfair."
+   ],
+   "w": 10
+  },
+  {
+   "statement": "Schools should operate throughout the year instead of having long seasonal breaks.",
+   "for": [
+    "Shorter breaks can reduce learning loss and help students remember more.",
+    "A year-round schedule can distribute holidays more evenly and reduce burnout.",
+    "Working parents may find it easier because children have fewer very long holidays."
+   ],
+   "against": [
+    "Students need long breaks to rest, travel and spend time with family.",
+    "Teachers also need time to recover and prepare new lessons.",
+    "Changing the traditional school calendar could create problems for tourism and family plans."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Tourism in historical places should be limited.",
+   "for": [
+    "Visitor limits can protect fragile buildings and monuments from damage.",
+    "Smaller crowds improve the quality of the visitor experience.",
+    "Restrictions can reduce litter, noise and pressure on local infrastructure."
+   ],
+   "against": [
+    "Tourism provides jobs and income for local communities.",
+    "Strict limits may make cultural heritage less accessible to ordinary people.",
+    "Better management and timed entry can protect sites without heavily reducing visitor numbers."
+   ],
+   "w": 6
+  },
+  {
+   "statement": "The disadvantages of social media outweigh its advantages.",
+   "for": [
+    "Social media can cause addiction, distraction and reduced productivity.",
+    "It can spread misinformation and harmful content very quickly.",
+    "Constant comparison with others may negatively affect mental well-being."
+   ],
+   "against": [
+    "Social media helps people communicate across long distances.",
+    "It gives businesses, students and creators access to useful information and audiences.",
+    "It can support communities, emergency communication and social awareness."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Online education is more effective than traditional classroom learning.",
+   "for": [
+    "Students can learn at their own pace and review recorded materials.",
+    "Online courses give access to teachers and resources from anywhere.",
+    "It can save travel time and reduce education costs."
+   ],
+   "against": [
+    "Classrooms provide direct interaction with teachers and classmates.",
+    "Online learning requires strong self-discipline and reliable technology.",
+    "Practical subjects are often easier to teach face to face."
+   ],
+   "w": 4
+  },
+  {
+   "statement": "Online learning can replace traditional classroom learning.",
+   "for": [
+    "Digital platforms can provide lessons, tests, feedback and group communication.",
+    "Students can study from any location, which increases access.",
+    "Technology allows schools to offer a wider range of courses."
+   ],
+   "against": [
+    "Face-to-face communication is important for social and communication skills.",
+    "Not every student has a stable internet connection or suitable device.",
+    "Teachers can notice confusion and behavioural problems more easily in person."
+   ],
+   "w": 3
+  },
+  {
+   "statement": "Famous people need more privacy.",
+   "for": [
+    "Public figures still have a basic right to a private personal life.",
+    "Constant media attention can harm their mental health and family relationships.",
+    "Privacy allows celebrities to live normally outside their professional work."
+   ],
+   "against": [
+    "Fame often depends on public attention, so some media interest is expected.",
+    "Public figures can influence society and may need greater accountability.",
+    "Some celebrities voluntarily share private details to build their public image."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Countries should invest more in renewable energy.",
+   "for": [
+    "Renewable energy can reduce greenhouse gas emissions and air pollution.",
+    "It reduces dependence on imported fossil fuels and improves energy security.",
+    "Investment can create new industries, jobs and technological innovation."
+   ],
+   "against": [
+    "Renewable infrastructure can require high initial investment.",
+    "Solar and wind power can be intermittent without good storage systems.",
+    "Some regions may still need conventional energy sources during the transition."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Art classes should be mandatory in schools.",
+   "for": [
+    "Art develops creativity and problem-solving skills.",
+    "Creative lessons can reduce stress and give students a different way to express themselves.",
+    "Art education can help students appreciate culture and design."
+   ],
+   "against": [
+    "Students may need more time for core academic subjects.",
+    "Not every student is interested in art, so it could be optional.",
+    "Schools with limited budgets may struggle to hire specialist teachers and buy materials."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "National and environmental documentaries should be promoted more widely.",
+   "for": [
+    "Documentaries can increase awareness of culture, history and environmental problems.",
+    "They can educate viewers in an engaging and accessible way.",
+    "Greater exposure may encourage people to protect heritage and the environment."
+   ],
+   "against": [
+    "Documentaries can be biased or present only one perspective.",
+    "People should choose their own entertainment rather than be encouraged toward one format.",
+    "Producing high-quality documentaries can be expensive and may attract smaller audiences."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Electric cars should replace petrol and diesel cars.",
+   "for": [
+    "Electric cars produce no exhaust emissions while driving.",
+    "They can reduce dependence on fossil fuels.",
+    "Battery and charging technology is improving and may lower long-term running costs."
+   ],
+   "against": [
+    "Electric cars and batteries can be expensive to produce and buy.",
+    "Charging infrastructure is still limited in some areas.",
+    "Battery production and electricity generation can also have environmental costs."
+   ],
+   "w": 6
+  },
+  {
+   "statement": "Fuel prices should be increased to help protect the environment.",
+   "for": [
+    "Higher prices can discourage unnecessary driving and reduce fuel consumption.",
+    "They can encourage people to use public transport, walk or cycle.",
+    "Extra tax revenue can be invested in cleaner transport and renewable energy."
+   ],
+   "against": [
+    "Higher fuel prices strongly affect low-income families and rural residents.",
+    "Businesses may pass higher transport costs on to consumers.",
+    "People may have no alternative if public transport is poor."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Technology makes people socially isolated.",
+   "for": [
+    "People may spend less time in face-to-face communication.",
+    "Excessive device use can weaken family interaction and real-life friendships.",
+    "Online communication can sometimes feel less meaningful than direct contact."
+   ],
+   "against": [
+    "Technology helps people stay connected across long distances.",
+    "Online communities can support people who feel isolated offline.",
+    "Video calls and messaging can strengthen relationships when used responsibly."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Owning pets improves people's quality of life.",
+   "for": [
+    "Pets provide companionship and can reduce loneliness.",
+    "Walking and caring for animals can encourage physical activity and routine.",
+    "Pets can teach responsibility and empathy, especially to children."
+   ],
+   "against": [
+    "Pets require time, money and long-term commitment.",
+    "Some people have allergies, phobias or unsuitable living conditions.",
+    "Poorly trained animals can create noise, safety or hygiene problems."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Handwriting should still be taught in schools.",
+   "for": [
+    "Handwriting can improve memory and help students process information.",
+    "Students still need to write forms, notes and signatures by hand.",
+    "It develops fine motor skills in young children."
+   ],
+   "against": [
+    "Typing is more relevant in modern education and workplaces.",
+    "Class time could be used for digital skills instead.",
+    "Students with some learning or physical difficulties may find typing easier."
+   ],
+   "w": 3
+  },
+  {
+   "statement": "Fast-food consumption should be limited.",
+   "for": [
+    "Frequent fast-food consumption can contribute to obesity and health problems.",
+    "Limits can encourage people to choose healthier meals.",
+    "Reducing fast food among children can help establish better eating habits."
+   ],
+   "against": [
+    "Adults should be free to choose what they eat.",
+    "Fast food is convenient and affordable for busy people.",
+    "Education about nutrition may be more effective than direct restrictions."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "The death penalty can significantly reduce crime.",
+   "for": [
+    "Supporters argue that severe punishment may deter some serious crimes.",
+    "It permanently prevents convicted murderers from reoffending.",
+    "Some victims' families may feel that it provides justice for extreme crimes."
+   ],
+   "against": [
+    "There is a risk of executing innocent people after wrongful convictions.",
+    "There is no universal proof that it deters crime better than life imprisonment.",
+    "The state should not take a person's life as a form of punishment."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "The death penalty should be abolished worldwide.",
+   "for": [
+    "A justice system can make irreversible mistakes and convict innocent people.",
+    "Life imprisonment can protect society without execution.",
+    "Abolition supports the principle that human life should be protected by law."
+   ],
+   "against": [
+    "Some people believe the most serious crimes deserve the strongest punishment.",
+    "Supporters argue it may deter certain violent crimes.",
+    "Victims' families may feel that abolition weakens justice in extreme cases."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Working from home should become standard for employees.",
+   "for": [
+    "Employees can save commuting time and transport costs.",
+    "Flexible working can improve work-life balance.",
+    "Companies can reduce office costs and hire people from different locations."
+   ],
+   "against": [
+    "Remote workers may feel isolated and communicate less effectively.",
+    "Not every job can be performed from home.",
+    "Home environments can contain distractions and make teamwork harder."
+   ],
+   "w": 3
+  },
+  {
+   "statement": "Remote work is better than office work.",
+   "for": [
+    "Remote work gives employees greater flexibility over time and location.",
+    "Workers can avoid stressful daily commuting.",
+    "Many people can create a quieter and more personalised working environment at home."
+   ],
+   "against": [
+    "Office work makes collaboration and quick communication easier.",
+    "Employees can separate work from personal life more clearly.",
+    "Managers may find training and supporting staff easier face to face."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Libraries are becoming outdated.",
+   "for": [
+    "Most information can now be accessed quickly through the internet.",
+    "E-books and digital databases reduce the need for physical collections.",
+    "Young people increasingly use online study tools instead of traditional libraries."
+   ],
+   "against": [
+    "Libraries provide quiet study spaces that many people cannot access at home.",
+    "They offer free books, internet access and community services.",
+    "Librarians help users find reliable information and research materials."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Gardening should be taught in schools.",
+   "for": [
+    "Gardening teaches students where food comes from and how nature works.",
+    "It provides practical environmental and science education.",
+    "Growing plants can reduce stress and encourage healthy eating."
+   ],
+   "against": [
+    "Schools may lack land, equipment and trained staff.",
+    "Gardening may take time away from core academic subjects.",
+    "Students can learn environmental topics through science lessons without maintaining a garden."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Protecting online privacy is becoming more important.",
+   "for": [
+    "More personal, financial and medical information is stored digitally.",
+    "Data leaks and identity theft can cause serious harm.",
+    "Strong privacy rules can increase trust in online services."
+   ],
+   "against": [
+    "Very strict privacy rules can make criminal investigations more difficult.",
+    "Some data collection is useful for improving services and security.",
+    "Users also have personal responsibility to protect passwords and control what they share."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Students should use their phones less.",
+   "for": [
+    "Less phone use can improve concentration during lessons and homework.",
+    "It may encourage more face-to-face communication with classmates.",
+    "Reducing screen time can improve sleep and physical activity."
+   ],
+   "against": [
+    "Phones are useful for research, dictionaries and educational apps.",
+    "Students need to learn responsible technology use rather than simply reduce it.",
+    "Phones can be important for safety and communication with family."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Smartphones should be banned in schools and classrooms.",
+   "for": [
+    "A ban can reduce distraction and improve attention in lessons.",
+    "It can reduce cheating, cyberbullying and inappropriate recording.",
+    "Students may communicate more directly with classmates."
+   ],
+   "against": [
+    "Smartphones can be useful learning tools for research and classroom activities.",
+    "Parents may need to contact children in emergencies.",
+    "Teaching responsible use may be more realistic than a total ban."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Social media should be banned in schools.",
+   "for": [
+    "It can distract students from lessons and schoolwork.",
+    "A ban may reduce cyberbullying during school hours.",
+    "Students may focus more on direct communication and academic activities."
+   ],
+   "against": [
+    "Social media can support school clubs, announcements and collaborative learning.",
+    "A school ban cannot control students' use outside school.",
+    "Digital citizenship education may be more effective than prohibition."
+   ],
+   "w": 3
+  },
+  {
+   "statement": "Extracurricular activities should be compulsory for students.",
+   "for": [
+    "They help students develop teamwork, leadership and communication skills.",
+    "Activities allow students to discover talents outside academic subjects.",
+    "Participation can improve confidence and school engagement."
+   ],
+   "against": [
+    "Students already have different workloads and family responsibilities.",
+    "Compulsory participation can remove enjoyment and personal choice.",
+    "Some students may prefer independent hobbies outside school."
+   ],
+   "w": 3
+  },
+  {
+   "statement": "Students should be encouraged to participate in extracurricular activities.",
+   "for": [
+    "Encouragement can help shy students discover new interests.",
+    "Clubs and sports build social skills and friendships.",
+    "Participation can strengthen university or job applications."
+   ],
+   "against": [
+    "Students should decide how to use their own free time.",
+    "Too many activities may create stress and reduce study time.",
+    "Not all schools can offer equal-quality activities to every student."
+   ],
+   "w": 3
+  },
+  {
+   "statement": "School schedules should be more flexible for students.",
+   "for": [
+    "Flexible timetables can match different learning styles and energy levels.",
+    "Older students could combine school with work, sport or other responsibilities.",
+    "Schools could offer personalised subject choices and study periods."
+   ],
+   "against": [
+    "A common schedule makes transport, teaching and family routines easier.",
+    "Too much flexibility can make coordination and discipline difficult.",
+    "Younger students may need a stable routine rather than personal timetables."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "University education should be free for all students.",
+   "for": [
+    "Free tuition can give low-income students equal access to higher education.",
+    "A more educated workforce can benefit the whole economy.",
+    "Graduates can start adult life without large student debts."
+   ],
+   "against": [
+    "Universities are expensive to run and taxpayers would carry the cost.",
+    "Free tuition may benefit wealthy students who can already afford fees.",
+    "Targeted scholarships can support disadvantaged students more efficiently."
+   ],
+   "w": 3
+  },
+  {
+   "statement": "Free education has more advantages than disadvantages.",
+   "for": [
+    "It gives people equal opportunities regardless of family income.",
+    "Higher participation in education can improve national productivity.",
+    "It can reduce long-term inequality and poverty."
+   ],
+   "against": [
+    "Completely free systems require substantial public funding.",
+    "Limited budgets can reduce teaching quality or available places.",
+    "Some cost-sharing can make institutions and students use resources more responsibly."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Books are better than films for storytelling.",
+   "for": [
+    "Books can explore thoughts, background and detail more deeply.",
+    "Readers can move at their own pace and reflect on important scenes.",
+    "Long stories can be developed without strict film time limits."
+   ],
+   "against": [
+    "Films can communicate emotion quickly through acting, music and visuals.",
+    "Movies are more accessible for people who dislike or struggle with reading.",
+    "A skilled film adaptation can make a story more memorable and widely known."
+   ],
+   "w": 3
+  },
+  {
+   "statement": "Restaurants should offer more low-calorie meals.",
+   "for": [
+    "Customers would have more healthy choices when eating out.",
+    "It could help people manage weight and diet-related health problems.",
+    "Restaurants can respond to growing demand for balanced food."
+   ],
+   "against": [
+    "Calories alone do not determine whether a meal is healthy.",
+    "Customers should be free to choose traditional or high-calorie dishes.",
+    "Developing special menus may increase costs for small restaurants."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Space exploration is worth the cost.",
+   "for": [
+    "Space research produces scientific knowledge and useful technologies.",
+    "Satellites support communication, weather forecasting and disaster management.",
+    "Exploration can inspire innovation and future generations of scientists."
+   ],
+   "against": [
+    "Space programmes cost billions while urgent problems exist on Earth.",
+    "Some missions have uncertain practical benefits.",
+    "Private companies could fund more exploration instead of taxpayers."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Space tourism should be banned.",
+   "for": [
+    "Space tourism creates large environmental emissions for a luxury activity.",
+    "It carries safety risks for passengers and crews.",
+    "Resources could be used for scientific missions rather than entertainment."
+   ],
+   "against": [
+    "Private space tourism can fund innovation and lower launch costs over time.",
+    "People should be free to spend their money on legal experiences.",
+    "The industry can create jobs and accelerate space technology."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "The use of fossil fuels is a major cause of environmental problems.",
+   "for": [
+    "Burning coal, oil and gas releases greenhouse gases that drive climate change.",
+    "Fossil fuels contribute to harmful air pollution in cities.",
+    "Extraction can damage ecosystems through mining, drilling and spills."
+   ],
+   "against": [
+    "Environmental problems also come from agriculture, deforestation and waste.",
+    "Many economies still depend on fossil fuels for reliable energy.",
+    "Modern technology can reduce some emissions from conventional energy sources."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Animals should have the same legal rights as humans.",
+   "for": [
+    "Animals can feel pain and should be protected from cruelty and exploitation.",
+    "Strong legal rights could improve treatment in farming, research and entertainment.",
+    "Recognising animal interests can encourage a more ethical society."
+   ],
+   "against": [
+    "Human and animal needs are different, so identical legal rights may be impractical.",
+    "Some human activities such as farming and medical research involve animals.",
+    "Strong welfare laws can protect animals without giving them exactly the same rights as humans."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Governments should limit how much money people can earn.",
+   "for": [
+    "Income limits could reduce extreme inequality.",
+    "They might discourage excessive executive pay and concentrate less wealth at the top.",
+    "Additional wealth could be redirected through taxation to public services."
+   ],
+   "against": [
+    "Earning limits could reduce motivation for entrepreneurship and innovation.",
+    "People should generally be allowed to benefit from their skills and successful businesses.",
+    "High earners already contribute more through progressive taxation in many systems."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Plastic products should be banned.",
+   "for": [
+    "Plastic waste pollutes oceans, rivers and land for many years.",
+    "A ban can encourage reusable and biodegradable alternatives.",
+    "Reducing single-use plastics protects wildlife from ingestion and entanglement."
+   ],
+   "against": [
+    "Plastic is cheap, lightweight and essential in medicine and food safety.",
+    "Alternatives can sometimes have higher financial or environmental costs.",
+    "Targeting unnecessary single-use plastic is more practical than banning all plastic products."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Governments should ban all forms of gambling.",
+   "for": [
+    "Gambling addiction can cause debt, family conflict and mental-health problems.",
+    "A ban can protect vulnerable people from aggressive betting advertising.",
+    "It may reduce gambling-related crime and financial harm."
+   ],
+   "against": [
+    "A total ban can push gambling into illegal and unregulated markets.",
+    "Adults should be free to spend their money responsibly.",
+    "Regulation, age limits and addiction support may control harm better than prohibition."
+   ],
+   "w": 5
+  },
+  {
+   "statement": "Fast food should be taxed more heavily.",
+   "for": [
+    "Higher prices can discourage excessive consumption of unhealthy food.",
+    "Tax revenue can fund health education and medical services.",
+    "The policy can encourage companies to develop healthier products."
+   ],
+   "against": [
+    "The tax would affect low-income consumers most strongly.",
+    "Defining exactly which foods are 'fast food' can be difficult.",
+    "Education and clear nutrition labels may change behaviour without raising prices."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Fast-food restaurants should provide calorie information.",
+   "for": [
+    "Customers can make more informed choices about what they eat.",
+    "Visible calorie information may encourage restaurants to offer lighter meals.",
+    "It supports people who are trying to manage their weight or diet."
+   ],
+   "against": [
+    "Calories do not show the full nutritional quality of food.",
+    "Many customers may ignore the information.",
+    "Small businesses may face extra costs in calculating and updating calorie data."
+   ],
+   "w": 8
+  },
+  {
+   "statement": "All countries should adopt one global language.",
+   "for": [
+    "A common language could make international communication easier.",
+    "It could reduce language barriers in business, travel and education.",
+    "People from different countries could exchange ideas more efficiently."
+   ],
+   "against": [
+    "A single global language could weaken local languages and cultural identity.",
+    "Learning one imposed language may disadvantage some communities.",
+    "Modern translation technology already reduces many communication barriers."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Professional athletes are overpaid.",
+   "for": [
+    "Some athletes earn far more than workers in essential public services.",
+    "Extremely high salaries can make sport feel too commercial.",
+    "Clubs could invest more money in youth development and community programmes."
+   ],
+   "against": [
+    "Top athletes generate enormous revenue through tickets, broadcasting and sponsorship.",
+    "Their careers are short and involve serious injury risks.",
+    "High pay reflects rare talent and market demand rather than public funding."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Surveillance cameras should be installed in public places.",
+   "for": [
+    "Cameras can deter theft, violence and vandalism.",
+    "Video evidence can help police investigate crimes.",
+    "They can improve safety in transport stations and crowded areas."
+   ],
+   "against": [
+    "Constant surveillance can threaten personal privacy.",
+    "Cameras can be misused or accessed by unauthorised people.",
+    "Money may be better spent on police, lighting and community safety programmes."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Homework should be abolished in schools.",
+   "for": [
+    "Students need time for rest, family, hobbies and physical activity.",
+    "Too much homework can create stress and reduce motivation.",
+    "Teachers can complete most learning activities during well-designed school lessons."
+   ],
+   "against": [
+    "Homework reinforces what students learned in class.",
+    "It develops independence, discipline and time-management skills.",
+    "Some subjects require extra practice that cannot fit into lesson time."
+   ],
+   "w": 3
+  },
+  {
+   "statement": "Homework should be optional in schools.",
+   "for": [
+    "Students could choose extra practice according to their own needs.",
+    "Optional homework may reduce stress and improve motivation.",
+    "Teachers can offer differentiated tasks instead of one requirement for everyone."
+   ],
+   "against": [
+    "Many students may avoid useful practice if there is no requirement.",
+    "Optional homework can create unequal progress between disciplined and less disciplined students.",
+    "Teachers may find it harder to prepare the whole class for exams."
+   ],
+   "w": 3
+  },
+  {
+   "statement": "Animal testing should be banned.",
+   "for": [
+    "Experiments can cause animals pain, stress and death.",
+    "Modern alternatives such as cell cultures and computer models are developing.",
+    "Animals may react differently from humans, so results are not always reliable."
+   ],
+   "against": [
+    "Some medical treatments have depended on animal research before human trials.",
+    "Alternatives cannot yet reproduce every whole-body biological process.",
+    "Strict regulation can reduce suffering without ending essential research completely."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Video games are beneficial for children.",
+   "for": [
+    "Some games improve problem-solving, reaction speed and strategic thinking.",
+    "Multiplayer games can develop teamwork and communication.",
+    "Educational games can make learning more engaging."
+   ],
+   "against": [
+    "Excessive gaming can reduce exercise, sleep and study time.",
+    "Some games include violent or inappropriate content.",
+    "Children may become addicted or spend too much money on in-game purchases."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Laptops should be banned in schools.",
+   "for": [
+    "Laptops can distract students with games, messaging and unrelated websites.",
+    "Handwritten work may improve memory for some learners.",
+    "Schools can reduce cheating and screen dependence by limiting devices."
+   ],
+   "against": [
+    "Laptops give quick access to research, digital textbooks and educational software.",
+    "Students need digital skills for university and future jobs.",
+    "Technology can support students with disabilities and different learning needs."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Network security is more important than traditional security services.",
+   "for": [
+    "Cyberattacks can disrupt banks, hospitals, businesses and government systems.",
+    "Large amounts of valuable information are now stored digitally.",
+    "Strong cybersecurity protects citizens from fraud, identity theft and infrastructure attacks."
+   ],
+   "against": [
+    "Physical crime, violence and emergencies still require traditional security services.",
+    "Police and emergency services protect people in ways cybersecurity cannot.",
+    "Both forms of security are essential and should not be treated as direct substitutes."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Everyone should learn at least one musical instrument.",
+   "for": [
+    "Learning an instrument develops concentration, patience and coordination.",
+    "Music provides a creative way to relax and express emotions.",
+    "Playing music can help people join social groups and cultural activities."
+   ],
+   "against": [
+    "Instruments and lessons can be expensive.",
+    "People have different interests and should choose their own hobbies.",
+    "Time may be better spent on other skills that match a person's goals."
+   ],
+   "w": 2
+  },
+  {
+   "statement": "Standardised testing should be removed from school systems.",
+   "for": [
+    "Standardised tests can encourage teaching to the test instead of real understanding.",
+    "One exam may not accurately measure creativity, practical skills or individual progress.",
+    "High-stakes tests can create unnecessary stress for students and teachers."
+   ],
+   "against": [
+    "Common tests provide a consistent way to compare learning outcomes.",
+    "Results can reveal schools or groups that need additional support.",
+    "Exams can motivate students to review and master important content."
+   ],
+   "w": 3
+  },
+  {
+   "statement": "Social media should be banned for children under the age of 16.",
+   "for": [
+    "Younger users are more vulnerable to cyberbullying and harmful content.",
+    "A ban could reduce screen addiction and protect sleep and mental well-being.",
+    "Children may spend more time on study, exercise and face-to-face friendships."
+   ],
+   "against": [
+    "Social media helps teenagers communicate, learn and join supportive communities.",
+    "Age bans are difficult to enforce because users can enter false information.",
+    "Digital-literacy education and parental controls may be more practical."
+   ],
+   "w": 3
+  },
+  {
+   "statement": "Online privacy is more important than national security.",
+   "for": [
+    "Without privacy, citizens may be monitored unfairly or have personal data abused.",
+    "Strong privacy protects freedom of expression and individual rights.",
+    "Security systems can still target suspects through legal warrants and oversight."
+   ],
+   "against": [
+    "National security threats can endanger large numbers of people.",
+    "Law-enforcement agencies sometimes need access to digital evidence.",
+    "Absolute privacy could allow serious criminals to hide communications."
+   ],
+   "w": 3
+  },
+  {
+   "statement": "University degrees are no longer necessary for students.",
+   "for": [
+    "Many technology and creative jobs value skills and portfolios more than degrees.",
+    "Online courses and vocational training can be faster and cheaper.",
+    "Work experience may teach practical abilities that university programmes do not."
+   ],
+   "against": [
+    "Many careers such as medicine, engineering and law require formal qualifications.",
+    "University develops research, critical thinking and professional networks.",
+    "A degree is still an important requirement for many employers."
+   ],
+   "w": 2
+  },
+  {
+   "statement": "Technology should replace traditional textbooks in schools.",
+   "for": [
+    "Digital resources can be updated quickly and include video, audio and interactive tasks.",
+    "Students can carry many books on one device.",
+    "Online materials can support personalised learning and accessibility tools."
+   ],
+   "against": [
+    "Devices can distract students and increase screen time.",
+    "Not every family or school can afford reliable technology.",
+    "Printed textbooks do not require batteries, internet access or technical support."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Schools should include more team games and team sports.",
+   "for": [
+    "Team sports teach cooperation, leadership and communication.",
+    "They encourage physical fitness and healthier lifestyles.",
+    "Playing together can strengthen friendships and school community."
+   ],
+   "against": [
+    "Not every student enjoys competitive sports.",
+    "Team games can create pressure or exclusion for less athletic students.",
+    "Schools should also provide individual physical activities and non-sport options."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Cash payments should be replaced by card payments.",
+   "for": [
+    "Card payments are fast, convenient and easy to track.",
+    "Reducing cash can lower some forms of theft and counterfeit money.",
+    "Digital payments make online and contactless transactions possible."
+   ],
+   "against": [
+    "Older or low-income people may depend on cash and lack banking access.",
+    "Electronic systems can fail during outages or cyberattacks.",
+    "Cash offers greater privacy and helps some people control spending."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Students should be allowed to use phones at school.",
+   "for": [
+    "Phones can support research, translation, calculators and educational apps.",
+    "Students can contact parents in emergencies.",
+    "Schools should teach responsible real-world technology use."
+   ],
+   "against": [
+    "Phones can distract students and reduce concentration.",
+    "They can facilitate cheating, cyberbullying and unauthorised recording.",
+    "Face-to-face social interaction may decrease when students use phones constantly."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Private cars have more disadvantages than advantages.",
+   "for": [
+    "Cars contribute to traffic congestion, pollution and parking problems.",
+    "Owning a car is expensive because of fuel, maintenance and insurance.",
+    "Heavy car dependence reduces walking, cycling and public transport use."
+   ],
+   "against": [
+    "Private cars are convenient, comfortable and available at any time.",
+    "They are essential for rural areas and places with weak public transport.",
+    "Families, disabled people and workers may need cars for practical reasons."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Artificial intelligence brings more benefits than drawbacks.",
+   "for": [
+    "AI can automate repetitive tasks and increase productivity.",
+    "It can support medicine, education, translation and scientific research.",
+    "AI tools can make services faster and more personalised."
+   ],
+   "against": [
+    "Automation may replace some jobs or widen inequality.",
+    "AI can produce biased, inaccurate or misleading information.",
+    "Powerful AI systems create privacy, security and ethical risks."
+   ],
+   "w": 2
+  },
+  {
+   "statement": "People should use bicycles instead of private cars whenever possible.",
+   "for": [
+    "Cycling reduces air pollution and greenhouse gas emissions.",
+    "It improves physical fitness and can reduce healthcare problems.",
+    "Bicycles are cheaper to buy and maintain than cars."
+   ],
+   "against": [
+    "Cycling can be unsafe where roads lack protected bike lanes.",
+    "It is difficult in extreme weather or for long journeys.",
+    "Some people cannot cycle because of age, disability or family needs."
+   ],
+   "w": 2
+  },
+  {
+   "statement": "Parents should have the right to choose their children's school curriculum.",
+   "for": [
+    "Parents understand their children's interests, values and learning needs.",
+    "Choice can make families more involved in education.",
+    "Different curriculum options can support religious, cultural or career preferences."
+   ],
+   "against": [
+    "Education systems need common standards so all students learn essential skills.",
+    "Parents may choose subjects based on personal beliefs rather than a child's long-term needs.",
+    "Too much parental control can reduce children's independence and equal access to education."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Distance learning should be banned.",
+   "for": [
+    "Face-to-face lessons provide direct interaction and stronger classroom discipline.",
+    "Practical subjects and group activities are often easier to teach in person.",
+    "A ban could reduce problems caused by weak internet access, distraction and isolation."
+   ],
+   "against": [
+    "Distance learning gives access to education for people who cannot attend in person.",
+    "Online study offers flexibility and can reduce travel and accommodation costs.",
+    "A complete ban would remove useful digital options instead of improving their quality."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Street art should be recognised as a valid form of art.",
+   "for": [
+    "It allows artists to express ideas in public spaces and reach large audiences.",
+    "High-quality murals can make neighbourhoods more attractive and culturally distinctive.",
+    "Street art can reflect social issues and local identity."
+   ],
+   "against": [
+    "Unauthorised street art can damage private or public property.",
+    "Some work may be offensive, political or visually disruptive.",
+    "Art in public places should usually follow legal and community standards."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Wealthy people should pay higher rates of tax.",
+   "for": [
+    "Higher earners can contribute more without losing access to basic needs.",
+    "Progressive taxes can fund education, healthcare and public infrastructure.",
+    "Higher rates can reduce extreme inequality."
+   ],
+   "against": [
+    "Very high taxes can reduce incentives for investment and entrepreneurship.",
+    "Wealthy individuals may move money or businesses to lower-tax countries.",
+    "Governments should focus on efficient spending and closing loopholes rather than simply raising rates."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Social media has a negative impact on mental health.",
+   "for": [
+    "Constant comparison with others can reduce self-esteem and increase anxiety.",
+    "Excessive use can disturb sleep, concentration and real-life relationships.",
+    "Cyberbullying and harmful content can seriously affect vulnerable users."
+   ],
+   "against": [
+    "Social media helps people stay connected and find supportive communities.",
+    "It can provide useful information, entertainment and opportunities for self-expression.",
+    "The effect depends heavily on how responsibly and how often people use it."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Voting in national elections should be compulsory.",
+   "for": [
+    "Compulsory voting can increase participation and make election results more representative.",
+    "It encourages citizens to take greater responsibility for public decisions.",
+    "Higher turnout can reduce the influence of small, highly motivated groups."
+   ],
+   "against": [
+    "Voting is a right and people should also have the freedom not to vote.",
+    "Uninterested voters may choose randomly and reduce the quality of decisions.",
+    "Governments should motivate participation through education rather than punishment."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Modern customs are replacing traditional values.",
+   "for": [
+    "Global media and technology expose people to new lifestyles and social norms.",
+    "Young people may prefer flexible modern customs to older traditions.",
+    "Urbanisation and international travel can weaken some local practices."
+   ],
+   "against": [
+    "Traditional values often remain strong within families and communities.",
+    "Modern customs can coexist with traditions rather than replace them completely.",
+    "Cultures naturally change over time while still preserving core identity."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Public libraries should be replaced by fully digital libraries.",
+   "for": [
+    "Digital libraries provide access to large collections from almost anywhere.",
+    "Electronic resources are easy to search, update and store.",
+    "Digital systems can reduce the physical space needed for printed collections."
+   ],
+   "against": [
+    "Libraries provide quiet public study spaces and face-to-face support from librarians.",
+    "Not everyone has reliable devices, internet access or strong digital skills.",
+    "Printed books remain useful for readers who prefer paper or need screen-free study."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Public libraries should provide more digital resources.",
+   "for": [
+    "E-books, databases and online journals give users wider and faster access to information.",
+    "Digital resources can support remote study and people with accessibility needs.",
+    "Modern library technology can keep libraries relevant to younger users."
+   ],
+   "against": [
+    "Digital subscriptions and equipment can be expensive to maintain.",
+    "Libraries should not reduce printed collections for users who depend on them.",
+    "Training staff and protecting digital systems require additional resources."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Music education is as important as mathematics and science.",
+   "for": [
+    "Music develops creativity, concentration and emotional expression.",
+    "Learning music can improve discipline, memory and coordination.",
+    "A balanced education should develop both analytical and creative abilities."
+   ],
+   "against": [
+    "Mathematics and science are more directly required for many academic and technical careers.",
+    "School time is limited, so core subjects may need greater priority.",
+    "Music can be offered as an optional subject for students who are interested."
+   ],
+   "w": 3
+  },
+  {
+   "statement": "Children should be rewarded with money for good behaviour or achievements.",
+   "for": [
+    "Financial rewards can motivate children to complete tasks and reach goals.",
+    "They can teach basic ideas about earning, saving and managing money.",
+    "Clear rewards can make expectations easy for children to understand."
+   ],
+   "against": [
+    "Children may become motivated only by money instead of personal responsibility.",
+    "Praise, privileges and meaningful experiences can be healthier rewards.",
+    "Paying for every good action can weaken family values and intrinsic motivation."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Employees should be required to wear uniforms at work.",
+   "for": [
+    "Uniforms create a professional and consistent company image.",
+    "They can make employees easy for customers to identify.",
+    "Uniforms reduce pressure to buy or choose different work clothes."
+   ],
+   "against": [
+    "Employees may feel uncomfortable or unable to express individuality.",
+    "One uniform design may not suit different climates, cultures or body types.",
+    "Many workplaces can maintain professional standards without compulsory uniforms."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Long summer holidays are beneficial for students.",
+   "for": [
+    "Long breaks allow students to rest after an intensive academic year.",
+    "Families have more time to travel and spend meaningful time together.",
+    "Students can pursue hobbies, sport, work experience or independent learning."
+   ],
+   "against": [
+    "Students may forget important knowledge during very long breaks.",
+    "Long holidays can create childcare problems for working parents.",
+    "Shorter, more frequent breaks may reduce burnout while maintaining learning continuity."
+   ],
+   "w": 2
+  },
+  {
+   "statement": "Students should be allowed to choose their own school subjects.",
+   "for": [
+    "Choice can increase motivation because students study areas that interest them.",
+    "Students can focus earlier on subjects connected to future careers.",
+    "Flexible programmes can respect different strengths and learning goals."
+   ],
+   "against": [
+    "Young students may drop essential subjects before understanding their value.",
+    "A common curriculum gives everyone a broad foundation of knowledge.",
+    "Schools may struggle to provide enough teachers and timetable options for unlimited choice."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Social media platforms should be more strictly regulated by governments.",
+   "for": [
+    "Regulation can reduce misinformation, scams and harmful content.",
+    "Stronger rules can improve privacy and protection for children and vulnerable users.",
+    "Platforms may act more responsibly when there are clear legal consequences."
+   ],
+   "against": [
+    "Heavy regulation can threaten freedom of expression.",
+    "Governments may misuse rules to control criticism or political discussion.",
+    "Platforms and users can address many problems through self-regulation and digital education."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Artificial intelligence should be used in hiring decisions.",
+   "for": [
+    "AI can process large numbers of applications quickly and consistently.",
+    "Automated systems can reduce some forms of human bias when designed carefully.",
+    "AI tools can help identify skills and experience that match job requirements."
+   ],
+   "against": [
+    "AI systems can reproduce hidden bias from training data or past hiring decisions.",
+    "Algorithms may fail to understand personality, potential or unusual career paths.",
+    "Important employment decisions should include human judgement and accountability."
+   ],
+   "w": 2
+  },
+  {
+   "statement": "Citizens should be allowed to own and carry personal firearms.",
+   "for": [
+    "Supporters argue that legal ownership can allow people to protect themselves in emergencies.",
+    "In some places, firearms are used lawfully for hunting and sport.",
+    "Regulated ownership can be combined with licensing, training and background checks."
+   ],
+   "against": [
+    "Greater access to firearms can increase the risk of accidents, suicide and violent crime.",
+    "Weapons can escalate ordinary conflicts into deadly incidents.",
+    "Public safety may be better protected through policing and strict limits on weapon access."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Schools should start later in the morning.",
+   "for": [
+    "Later start times can help teenagers get enough sleep.",
+    "Better-rested students may concentrate more effectively and have better mental health.",
+    "It can reduce lateness caused by very early morning routines."
+   ],
+   "against": [
+    "Later schedules can create problems for parents' work and transport arrangements.",
+    "School would finish later, reducing time for sport, clubs and part-time work.",
+    "Students may simply go to bed later and gain little additional sleep."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "All employees should be allowed to work from home permanently.",
+   "for": [
+    "Employees can avoid commuting and gain more control over their daily routines.",
+    "Permanent remote work can widen job access for people in different locations.",
+    "Companies can reduce office costs and recruit from a larger talent pool."
+   ],
+   "against": [
+    "Many jobs require physical presence, equipment or direct customer contact.",
+    "Permanent remote work can weaken teamwork, mentoring and workplace relationships.",
+    "Home environments may create isolation, distraction or blurred work-life boundaries."
+   ],
+   "w": 3
+  },
+  {
+   "statement": "Tourists should have broad access to cultural heritage sites.",
+   "for": [
+    "Tourism income can fund preservation and support local communities.",
+    "Public access helps people learn about history and culture.",
+    "Visitors can increase international awareness of important heritage."
+   ],
+   "against": [
+    "Heavy tourism can damage fragile buildings, landscapes and artefacts.",
+    "Large crowds can reduce local quality of life and the visitor experience.",
+    "Some sacred or sensitive sites need limits to protect cultural meaning and conservation."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Foreign fashion is weakening traditional clothing culture.",
+   "for": [
+    "Global fashion trends can reduce how often young people wear traditional clothes.",
+    "Mass-produced international brands may replace local clothing businesses and crafts.",
+    "Traditional designs can lose visibility when modern styles dominate public life."
+   ],
+   "against": [
+    "People can enjoy international fashion while still wearing traditional clothes on important occasions.",
+    "Fashion naturally changes and cultural identity is expressed in many ways beyond clothing.",
+    "Global influences can inspire new designs that combine traditional and modern elements."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Professional athletes should be paid according to performance.",
+   "for": [
+    "Performance-based pay can reward effort, results and contribution to the team.",
+    "It may motivate athletes to maintain high standards.",
+    "Clubs can link spending more closely to measurable success."
+   ],
+   "against": [
+    "Sporting performance depends on injuries, team roles and factors outside one athlete's control.",
+    "Guaranteed salaries provide financial stability in short and risky careers.",
+    "Overemphasis on statistics can damage teamwork and encourage selfish play."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "People are naturally good.",
+   "for": [
+    "Humans often show empathy, cooperation and willingness to help others.",
+    "Communities depend on trust and mutual support to function.",
+    "Children can show kindness before they fully understand social rules."
+   ],
+   "against": [
+    "People can also behave selfishly, aggressively or dishonestly.",
+    "Good behaviour is strongly influenced by upbringing, laws and social expectations.",
+    "Human nature may include both cooperative and selfish tendencies rather than being purely good."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "True happiness can exist without challenges or suffering.",
+   "for": [
+    "People can feel genuine happiness through love, friendship, health and ordinary daily life.",
+    "Happiness does not require pain in order to be meaningful.",
+    "Stable and peaceful lives can still contain purpose and gratitude."
+   ],
+   "against": [
+    "Challenges can make achievements and positive experiences feel more meaningful.",
+    "People often develop resilience, maturity and appreciation through difficulty.",
+    "Without contrast, some people may take comfort and success for granted."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "It is better to take risks in life than to play it safe.",
+   "for": [
+    "Calculated risks can create opportunities for growth, success and new experiences.",
+    "Risk-taking can build confidence and help people overcome fear.",
+    "Major achievements often require leaving one's comfort zone."
+   ],
+   "against": [
+    "Unnecessary risks can cause financial, physical or emotional harm.",
+    "Careful planning protects long-term goals and responsibilities.",
+    "The best choice depends on the size of the risk and the possible consequences."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Should laptops be allowed in classrooms?",
+   "for": [
+    "Laptops can be a useful tool in the classroom and can enhance learning.",
+    "Laptops can be used to facilitate collaboration and group work in the classroom.",
+    "Laptops can be used to access online resources in the classroom."
+   ],
+   "against": [
+    "Laptops can be a distraction in classrooms and impede learning.",
+    "Laptops can be a source of disruption in classrooms and lead to an increase in cheating.",
+    "Laptops can be a source of security risks in classrooms."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Is it appropriate for adolescents to be sentenced to life without parole?",
+   "for": [
+    "It can serve as a deterrent to violent crime.",
+    "Life without parole sentences can provide a sense of justice for victims.",
+    "It can provide an opportunity for rehabilitation."
+   ],
+   "against": [
+    "Such a sentence disproportionately affects minority youth.",
+    "Such a sentence is a disproportionate punishment for a minor who may not have fully developed their sense of morality.",
+    "It does not take into account a juvenile's capacity for rehabilitation."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Do school uniforms make school a more effective place to learn?",
+   "for": [
+    "School uniforms can create a sense of unity and reduce distractions in the classroom.",
+    "School uniforms can foster a sense of respect and discipline.",
+    "School uniforms can help to reduce gang-related violence and other disciplinary issues in schools."
+   ],
+   "against": [
+    "School uniforms are not the most effective way to improve the learning environment in schools.",
+    "School uniforms can be expensive and can create an unequal learning environment.",
+    "School uniforms can be restrictive and limit students' ability to express themselves."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Are alternative energy sources effective and justified?",
+   "for": [
+    "Alternative energy sources are effective and justified due to their low environmental impact.",
+    "Alternative energy sources are effective and justified due to their long-term benefits.",
+    "Alternative energy sources are effective and justified due to their potential for job creation."
+   ],
+   "against": [
+    "Alternative energy sources are not effective and justified because they are not reliable sources of energy.",
+    "Alternative energy sources are not effective and justified due to their high cost.",
+    "Alternative energy sources are not effective and justified due to their environmental impact."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Should humans eat to live or live to eat?",
+   "for": [
+    "Eating to live can help to promote a healthy and balanced diet.",
+    "Eating to live can help to reduce the risk of obesity and other health conditions.",
+    "Eating to live can help to promote a more mindful approach to eating."
+   ],
+   "against": [
+    "Eating for pleasure can have a serious impact on health and well-being.",
+    "Eating for pleasure can also lead to financial hardship.",
+    "Eating for pleasure can lead to a lack of control when it comes to food choices."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Do nice girls finish last?",
+   "for": [
+    "Niceness can be a hindrance to success.",
+    "The \"nice girl\" stereotype can be a hindrance to success.",
+    "Social biases can lead to \"nice girls\" not finishing first."
+   ],
+   "against": [
+    "Niceness is not synonymous with success.",
+    "Nice girls can be successful.",
+    "Nice girls can be successful in their own way."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Is it better to be honest and poor or dishonest and rich?",
+   "for": [
+    "Being honest can lead to a greater sense of self-worth and pride, which can have a positive impact on mental health.",
+    "Honesty is an important part of personal and professional success.",
+    "Honesty is an important part of being a responsible and ethical citizen."
+   ],
+   "against": [
+    "If an individual is dishonest and rich, they are more likely to use their wealth to gain unfair advantage over others.",
+    "Dishonesty can lead to a lack of trust from those around them, making it difficult to build strong relationships.",
+    "It is unethical to be dishonest in order to achieve wealth."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "What impact does social networking have on society?",
+   "for": [
+    "Social networking sites can help people stay connected and build relationships.",
+    "They can help spread awareness about important social issues.",
+    "Social networking sites can also help people access resources and gain knowledge."
+   ],
+   "against": [
+    "Social networking sites can encourage the spread of false information.",
+    "They can increase feelings of loneliness and depression.",
+    "Social networking sites can also lead to cyberbullying and online harassment."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Should cell phones be banned in schools?",
+   "for": [
+    "Cell phones can be a useful tool for learning in the classroom.",
+    "Cell phones can be used to promote collaboration in the classroom.",
+    "Cell phones can be used to promote student engagement in the classroom."
+   ],
+   "against": [
+    "Cell phones can be a major distraction during class, leading to decreased learning outcomes.",
+    "Cell phones can lead to a disruption in the classroom environment.",
+    "Cell phones can have a negative effect on mental health."
+   ],
+   "w": 1
+  },
+  {
+   "statement": "Is television an effective tool in building the minds of children?",
+   "for": [
+    "Television can be an effective tool in building the minds of children.",
+    "Television programs can help children understand complex topics, such as science and history.",
+    "Television programs can help children practice critical thinking skills and build self-confidence."
+   ],
+   "against": [
+    "Television can be a harmful tool in building the minds of children.",
+    "Television programs often promote materialism, consumerism, and a lack of understanding of the real world.",
+    "Television can detract from more active and engaging learning strategies such as hands-on activities and educational games."
+   ],
+   "w": 1
+  }
+ ]
+}
