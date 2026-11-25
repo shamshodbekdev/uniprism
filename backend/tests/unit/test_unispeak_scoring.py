@@ -244,8 +244,8 @@ def test_ielts_overall_rounding(bands: list[int], overall: float) -> None:
 
 @pytest.mark.parametrize(
     ("points", "level"),
-    [(0, "A1"), (17, "A1"), (18, "A2"), (35, "B1"), (46, "B1"), (47, "B2"), (60, "C1"),
-     (66, "C1"), (67, "C2"), (70, "C2")],
+    [(0, "A1"), (18, "A1"), (19, "A2"), (37, "A2"), (38, "B1"), (49, "B1"), (50, "B2"),
+     (63, "B2"), (64, "C1"), (71, "C1"), (72, "C2"), (75, "C2")],
 )  # fmt: skip
 def test_cefr_points_to_level(points: int, level: str) -> None:
     assert scoring.cefr_level_for_points(points) == level
@@ -301,11 +301,22 @@ def test_normalise_clamps_and_tolerates_missing_criteria() -> None:
     assert result["headline"]["value"] == 7.0  # 6.75 -> 7
 
 
-def test_normalise_cefr_sums_to_70_point_scale() -> None:
-    result = scoring.normalise("cefr", _raw("cefr", 10), audio_used=True)
-    assert result["headline"]["value"] == 50 and result["headline"]["label"] == "B2"
-    assert result["headline"]["caption"] == "50 / 70 points"
-    assert result["estimated_cefr"] == "B2"
+def test_normalise_cefr_sums_to_75_point_scale() -> None:
+    result = scoring.normalise("cefr", _raw("cefr", 11), audio_used=True)
+    assert result["headline"]["value"] == 55 and result["headline"]["max"] == 75
+    assert result["headline"]["label"] == "B2" and result["estimated_cefr"] == "B2"
+    assert result["headline"]["caption"] == "55 / 75 points"
+    top = scoring.normalise("cefr", _raw("cefr", 99), audio_used=True)  # clamped to 15 each
+    assert top["headline"]["value"] == 75 and top["headline"]["label"] == "C2"
+
+
+@pytest.mark.parametrize(
+    ("anchor", "level"), [(2, "A1"), (4, "A2"), (8, "B1"), (11, "B2"), (13, "C1"), (15, "C2")]
+)
+def test_cefr_rubric_anchors_land_in_their_level(anchor: int, level: str) -> None:
+    # A candidate rated at one level on every criterion gets that level overall.
+    assert f"{anchor} = " in scoring.RUBRICS["cefr"].instructions
+    assert scoring.cefr_level_for_points(anchor * 5) == level
 
 
 def test_normalise_visa_chance_and_reasons() -> None:

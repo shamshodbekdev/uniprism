@@ -66,9 +66,9 @@ export const SECTIONS: Section[] = [
   {
     id: "cefr",
     title: "CEFR Speaking",
-    tagline: "Level A1–C2 · 70 points",
+    tagline: "Level A1–C2 · 75 points",
     description:
-      "The exact multilevel format: 3 short questions, a picture to describe, a 2-minute talk and an advantages/disadvantages task, each with its own timer. You get your CEFR level and a 70-point score.",
+      "The exact multilevel format: 3 short questions, a picture to describe, a 2-minute talk and an advantages/disadvantages task, each with its own timer. You get your CEFR level and a 75-point score.",
     icon: "target",
     gradient: "from-sky-500 to-indigo-600",
     tint: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
@@ -297,14 +297,16 @@ export function toneFor(r: number): { text: string; bar: string; soft: string } 
 }
 
 export const CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
-/** Lowest points for each level on the 70-point scale (backend CEFR_POINT_BANDS). */
+/** Points on the CEFR scale (backend CEFR_MAX_POINTS). */
+export const CEFR_MAX_POINTS = 75;
+/** Lowest points for each level on the 75-point scale (backend CEFR_POINT_BANDS). */
 export const CEFR_THRESHOLDS: Record<string, number> = {
   A1: 0,
-  A2: 18,
-  B1: 35,
-  B2: 47,
-  C1: 60,
-  C2: 67,
+  A2: 19,
+  B1: 38,
+  B2: 50,
+  C1: 64,
+  C2: 72,
 };
 
 export function formatDuration(seconds: number | null | undefined): string {

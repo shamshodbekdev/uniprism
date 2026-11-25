@@ -203,7 +203,7 @@ cannot reach Band 6+ in Fluency & Coherence.""",
 )
 
 _CEFR = Rubric(
-    14,
+    15,
     (
         Criterion(
             "fluency",
@@ -221,7 +221,7 @@ _CEFR = Rubric(
         ),
     ),
     """Assess like a CEFR multilevel speaking examiner. Give each criterion a whole
-number from 0 to 14 (14 = C2 mastery, 12 = C1, 10 = B2, 7 = B1, 4 = A2,
+number from 0 to 15 (15 = C2 mastery, 13 = C1, 11 = B2, 8 = B1, 4 = A2,
 2 = A1, 0 = no rateable language). Levels:
 - C2: effortless, precise, nuanced; C1: fluent and spontaneous, well
   structured, wide vocabulary; B2: clear detailed speech, can argue a view
@@ -316,10 +316,10 @@ RUBRICS: dict[str, Rubric] = {
 }
 
 CEFR_LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
-# UniSpeak CEFR scale: 0-70 points. Thresholds follow the national multilevel
-# exam proportions (B1/B2/C1 at ~50/67/86 %), extended down to A1 and up to C2.
-CEFR_POINT_BANDS = (("C2", 67), ("C1", 60), ("B2", 47), ("B1", 35), ("A2", 18), ("A1", 0))
-CEFR_MAX_POINTS = 70
+# UniSpeak CEFR scale: 0-75 points (five criteria, 0-15 each). Thresholds follow
+# the national multilevel exam proportions, extended down to A1 and up to C2.
+CEFR_POINT_BANDS = (("C2", 72), ("C1", 64), ("B2", 50), ("B1", 38), ("A2", 19), ("A1", 0))
+CEFR_MAX_POINTS = 75
 
 IELTS_BAND_NAMES = {
     9: "Expert user",

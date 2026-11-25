@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/icons";
 import {
   CEFR_LEVELS,
+  CEFR_MAX_POINTS,
   CEFR_THRESHOLDS,
   ratio,
   toneFor,
@@ -90,7 +91,7 @@ function Gauge({ value, label }: { value: number; label: string }) {
   );
 }
 
-function CefrLadder({ level, points }: { level: string; points: number }) {
+function CefrLadder({ level, points, max }: { level: string; points: number; max: number }) {
   return (
     <div>
       <div className="flex items-end justify-center gap-1.5">
@@ -121,19 +122,19 @@ function CefrLadder({ level, points }: { level: string; points: number }) {
           <motion.div
             className="h-full rounded-full bg-accent-gradient"
             initial={{ width: 0 }}
-            animate={{ width: `${(points / 70) * 100}%` }}
+            animate={{ width: `${(points / max) * 100}%` }}
             transition={{ duration: 1, ease: "easeOut" }}
           />
           {Object.entries(CEFR_THRESHOLDS)
-            .filter(([, t]) => t > 0)
+            .filter(([, t]) => t > 0 && max === CEFR_MAX_POINTS) // older reports used another scale
             .map(([l, t]) => (
-              <span key={l} className="absolute top-0 h-full w-px bg-surface-primary/80" style={{ left: `${(t / 70) * 100}%` }} />
+              <span key={l} className="absolute top-0 h-full w-px bg-surface-primary/80" style={{ left: `${(t / max) * 100}%` }} />
             ))}
         </div>
         <div className="mt-1 flex justify-between text-[10px] text-content-faint">
           <span>0</span>
-          <span className="font-semibold text-content-primary">{points} / 70 points</span>
-          <span>70</span>
+          <span className="font-semibold text-content-primary">{points} / {max} points</span>
+          <span>{max}</span>
         </div>
       </div>
     </div>
@@ -147,7 +148,7 @@ function Headline({ evaluation }: { evaluation: Evaluation }) {
       <>
         <p className="text-center text-xs font-semibold uppercase tracking-wider text-content-faint">Your CEFR level</p>
         <p className="mb-3 text-center text-5xl font-bold text-content-primary">{h.label}</p>
-        <CefrLadder level={h.label} points={h.value} />
+        <CefrLadder level={h.label} points={h.value} max={h.max || CEFR_MAX_POINTS} />
       </>
     );
   }

@@ -4,6 +4,7 @@ import { Icon } from "@/components/icons";
 import { ROUTES } from "@/lib/constants";
 import {
   formatDuration,
+  CEFR_MAX_POINTS,
   formatSessionDate,
   sectionById,
   toneFor,
@@ -14,7 +15,7 @@ import {
 function scoreRatio(s: SessionSummary): number | null {
   if (s.score === null) return null;
   if (s.mode === "ielts") return s.score / 9;
-  if (s.mode === "cefr") return s.score / 70;
+  if (s.mode === "cefr") return s.score / CEFR_MAX_POINTS;
   return s.score / 100;
 }
 
