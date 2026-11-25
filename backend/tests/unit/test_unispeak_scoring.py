@@ -86,38 +86,53 @@ def test_every_scenario_builds_a_complete_plan(key: str, gender: str) -> None:
         assert stage.kind in ("talk", "say", "ask", "prep", "close")
         assert stage.kind == "prep" or stage.cue.startswith(unispeak.CUE_PREFIX)
         assert stage.kind not in ("ask", "prep", "talk") or stage.seconds > 0
-    # Timed stages always fit inside the session's hard cap.
-    if scenario.mode == "daily":  # one conversation that runs until the time is up
-        assert [s.seconds for s in plan.stages] == [scenario.max_seconds]
-    else:
-        assert sum(s.seconds for s in plan.stages) < scenario.max_seconds
-        assert plan.stages[-1].kind == "close"
+    # Timed stages always fit inside the session's hard cap, and every plan
+    # ends with a closing stage (an exam's goodbye, Daily Talk's summary).
+    assert sum(s.seconds for s in plan.stages) < scenario.max_seconds
+    assert plan.stages[-1].kind == "close"
 
 
-def test_daily_talk_opens_with_simple_questions() -> None:
+@pytest.mark.parametrize("emotion", ["happy", "passionate", "angry", "frustrated"])
+def test_every_daily_persona_is_an_adaptive_bilingual_teacher(emotion: str) -> None:
+    prompt = " ".join(_plan(f"daily_{emotion}").prompt.split())
+    assert "What's your name?" in prompt
+    assert "A1, A2, B1, B2, C1 or C2" in prompt  # level detection
+    assert "switch to Uzbek at once" in prompt and "English only" in prompt
+    assert "ONE new word, phrase or grammar point" in prompt
+    assert "Never ask them to repeat the same sentence twice" in prompt
+    assert "In Uzbek: 'Men ketyapman' degani." in prompt  # correction pattern
+    assert "family, hobbies" in prompt  # real conversation about their life
+
+
+def test_daily_talk_ends_with_a_summary() -> None:
+    uz = _plan("daily_happy", uzbek=True).stages[-1]
+    en = _plan("daily_happy", uzbek=False).stages[-1]
+    assert uz.kind == en.kind == "close"
+    assert unispeak.DAILY_SUMMARY_UZ in uz.cue and "Uzbek" in uz.cue
+    assert unispeak.DAILY_SUMMARY_EN in en.cue and "Uzbek" not in en.cue
+
+
+def test_gentle_moods_never_insult() -> None:
     prompt = " ".join(_plan("daily_happy", "male").prompt.split())
-    assert "What's your name?" in prompt and "what do you want to talk" in prompt
-    assert "never insult" in prompt
+    assert "never insult, threaten" in prompt
+    assert "iplos" not in prompt
 
 
 def test_angry_teacher_is_a_harsh_roleplay_with_limits() -> None:
     prompt = " ".join(_plan("daily_angry", "female").prompt.split())
-    assert "What's your name?" in prompt
-    for word in ("iplos", "tentak", "ahmoq", "noshukur"):
+    for word in ("iplos", "tentak", "ahmoq", "noshukur", "dangasa", "lapashang"):
         assert word in prompt
+    assert "ALWAYS followed by the clear explanation" in prompt
     assert "Never apologise" in prompt and "never admit you were wrong" in prompt
     assert "ChatGPT" in prompt and "I am UniSpeak, the best teacher!" in prompt
-    assert "repeat after me" in prompt
-    # Guardrails stay in place, and the gentle moods are untouched.
     assert "no swearing" in prompt and "drop the insults" in prompt
     assert "never insult, threaten" not in prompt
-    assert "iplos" not in _plan("daily_happy", "female").prompt
 
 
 def test_uzbek_help_is_optional() -> None:
     with_uz = _plan("daily_happy", uzbek=True).prompt
     without = _plan("daily_happy", uzbek=False).prompt
-    assert "Uzbek" in with_uz and "offer a choice" in with_uz
+    assert "Uzbek" in with_uz and "switch to Uzbek" in with_uz
     assert "Uzbek" not in without and "English only" in without
     exam = _plan("cefr_full", uzbek=True).prompt
     assert "Uzbek" in exam and "Run everything in English" in exam
@@ -248,6 +263,23 @@ def _raw(mode: str, score: int, **extra) -> dict:
         "corrections": [{"original": "I am agree", "better": "I agree", "note": "x"}, {}],
         **extra,
     }
+
+
+def test_normalise_keeps_uzbek_summary_and_daily_lesson_items() -> None:
+    raw = _raw("daily", 7, estimated_cefr="A2", summary_uz="Yaxshi.", learned=["a", " ", "b"])
+    daily = scoring.normalise("daily", raw, audio_used=True)
+    assert daily["summary_uz"] == "Yaxshi." and daily["learned"] == ["a", "b"]
+    ielts = scoring.normalise("ielts", _raw("ielts", 7, learned=["x"]), audio_used=True)
+    assert ielts["learned"] == [] and ielts["summary_uz"] == ""
+
+
+def test_scoring_prompt_asks_for_uzbek_summary_and_lesson_items() -> None:
+    turns = [{"role": "model", "text": "Hi"}, {"role": "user", "text": "Hello"}]
+    daily = scoring.build_scoring_prompt(unispeak.SCENARIOS["daily_angry"], turns, has_audio=False)
+    exam = scoring.build_scoring_prompt(unispeak.SCENARIOS["cefr_full"], turns, has_audio=False)
+    assert "summary_uz" in daily and "- learned:" in daily
+    assert "summary_uz" in exam and "- learned:" not in exam
+    assert "learned" in scoring._schema(scoring.RUBRICS["daily"], "daily")["required"]
 
 
 def test_normalise_ielts() -> None:

@@ -11,6 +11,8 @@ Normalised result, stored in speaking_sessions.evaluation:
   "mode": "ielts",
   "headline": {"value": 6.5, "max": 9, "label": "6.5", "caption": "Competent user"},
   "summary": str,
+  "summary_uz": str,                  # the same wrap-up in Uzbek
+  "learned": [str],                   # Daily Talk: words/phrases/rules taught
   "criteria": [{"key", "name", "score", "max", "feedback"}],
   "strengths": [str], "improvements": [str],
   "corrections": [{"original", "better", "note"}],
@@ -401,6 +403,7 @@ def _schema(rubric: Rubric, mode: str) -> dict[str, Any]:
     }
     props: dict[str, Any] = {
         "summary": text,
+        "summary_uz": text,
         "criteria": {
             "type": "object",
             "properties": criteria,
@@ -420,7 +423,8 @@ def _schema(rubric: Rubric, mode: str) -> dict[str, Any]:
     required = list(props)
     if mode == "daily":
         props["estimated_cefr"] = {"type": "string", "enum": list(CEFR_LEVELS)}
-        required.append("estimated_cefr")
+        props["learned"] = texts
+        required += ["estimated_cefr", "learned"]
     if mode == "visa":
         props["approval_chance"] = {"type": "integer"}
         props["reasons_for"] = texts
@@ -468,6 +472,13 @@ def build_scoring_prompt(
             "No audio is available. Estimate pronunciation conservatively from indirect "
             "evidence and say in its feedback that it was estimated without audio."
         )
+    learned_rule = (
+        "\n- learned: the 3-6 English words, phrases or grammar rules the PARTNER "
+        "taught in this lesson, each as a short line like \"'I am going' = "
+        "'Men ketyapman' (present continuous)\" (empty list if none)."
+        if scenario.mode == "daily"
+        else ""
+    )
     return f"""Session: {scenario.title}
 
 {instructions}
@@ -490,6 +501,8 @@ say so kindly in the summary and encourage them to try English next time.
 Write every comment to the candidate in the second person ("you", "your"), never
 by name or as "he"/"she".
 - summary: 2-3 sentences on overall performance.
+- summary_uz: the same summary in simple Uzbek (Latin alphabet), for students
+  who are still beginners in English.{learned_rule}
 - for each criterion: a score and 1-3 sentences of specific feedback.
 - strengths: 2-4 points; improvements: 2-4 concrete, actionable points.
 - corrections: up to 5 real mistakes or weak phrases the candidate said, each
@@ -549,6 +562,8 @@ def normalise(mode: str, raw: dict[str, Any], *, audio_used: bool) -> dict[str, 
     result: dict[str, Any] = {
         "mode": mode,
         "summary": str(raw.get("summary") or "").strip(),
+        "summary_uz": str(raw.get("summary_uz") or "").strip(),
+        "learned": _clean_list(raw.get("learned")) if mode == "daily" else [],
         "criteria": criteria,
         "strengths": _clean_list(raw.get("strengths")),
         "improvements": _clean_list(raw.get("improvements")),
