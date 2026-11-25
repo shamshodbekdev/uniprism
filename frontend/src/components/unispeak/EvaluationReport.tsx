@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/icons";
 import {
+  CEFR_EXAM_LEVELS,
   CEFR_LEVELS,
   CEFR_MAX_POINTS,
   CEFR_THRESHOLDS,
@@ -92,12 +93,14 @@ function Gauge({ value, label }: { value: number; label: string }) {
 }
 
 function CefrLadder({ level, points, max }: { level: string; points: number; max: number }) {
+  // Older reports could reach C2; the national exam tops out at C1.
+  const levels: readonly string[] = level === "C2" ? CEFR_LEVELS : CEFR_EXAM_LEVELS;
   return (
     <div>
       <div className="flex items-end justify-center gap-1.5">
-        {CEFR_LEVELS.map((l, i) => {
+        {levels.map((l, i) => {
           const active = l === level;
-          const reached = CEFR_LEVELS.indexOf(level as (typeof CEFR_LEVELS)[number]) >= i;
+          const reached = levels.indexOf(level) >= i;
           return (
             <motion.div
               key={l}

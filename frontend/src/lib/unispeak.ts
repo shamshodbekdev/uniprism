@@ -66,9 +66,9 @@ export const SECTIONS: Section[] = [
   {
     id: "cefr",
     title: "CEFR Speaking",
-    tagline: "Level A1–C2 · 75 points",
+    tagline: "Level A1–C1 · 75 points",
     description:
-      "The exact multilevel format: 3 short questions, a picture to describe, a 2-minute talk and an advantages/disadvantages task, each with its own timer. You get your CEFR level and a 75-point score.",
+      "The exact multilevel format with real exam questions: 3 short questions, two pictures to compare, a 2-minute talk and a for/against argument, each with its own timer. Each part is scored like the real exam and you get your CEFR level on the 75-point scale.",
     icon: "target",
     gradient: "from-sky-500 to-indigo-600",
     tint: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
@@ -261,8 +261,8 @@ export interface StageCard {
   bullets?: string[];
   pros?: string[];
   cons?: string[];
-  /** Path under /unispeak/ in the app's public folder. */
-  image?: string;
+  /** Paths under /unispeak/ in the app's public folder (CEFR Part 1.2 shows two). */
+  images?: string[];
 }
 
 export type StagePhase = "listen" | "answer" | "prep" | "talk" | "closing";
@@ -302,12 +302,13 @@ export const CEFR_MAX_POINTS = 75;
 /** Lowest points for each level on the 75-point scale (backend CEFR_POINT_BANDS). */
 export const CEFR_THRESHOLDS: Record<string, number> = {
   A1: 0,
-  A2: 19,
+  A2: 20,
   B1: 38,
-  B2: 50,
-  C1: 64,
-  C2: 72,
+  B2: 51,
+  C1: 65,
 };
+/** Levels of the national multilevel exam (C1 is the highest). */
+export const CEFR_EXAM_LEVELS = ["A1", "A2", "B1", "B2", "C1"] as const;
 
 export function formatDuration(seconds: number | null | undefined): string {
   if (!seconds || seconds < 1) return "0s";

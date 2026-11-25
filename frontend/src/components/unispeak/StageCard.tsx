@@ -29,7 +29,7 @@ export function StageCard({ card }: { card: StageCardData }) {
 const LABELS: Record<StageCardData["kind"], string> = {
   cue_card: "Task card",
   topic: "Your topic",
-  picture: "Describe the picture",
+  picture: "Describe the pictures",
   statement: "Discuss the statement",
 };
 
@@ -51,23 +51,37 @@ function Task({ card }: { card: StageCardData }) {
 }
 
 function Picture({ card }: { card: StageCardData }) {
-  const [failed, setFailed] = useState(false);
+  const images = card.images ?? [];
   return (
     <>
       <p className="mb-2 text-sm font-semibold text-content-primary">{card.title}</p>
-      {card.image && !failed ? (
+      <div className={`grid gap-2 ${images.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
+        {images.map((src, i) => (
+          <PictureImage key={src} src={src} label={images.length > 1 ? `Picture ${i + 1}` : card.title} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+function PictureImage({ src, label }: { src: string; label: string }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <figure>
+      {!failed ? (
         <img
-          src={stageImageUrl(card.image)}
-          alt={card.title}
+          src={stageImageUrl(src)}
+          alt={label}
           onError={() => setFailed(true)}
           className="aspect-[4/3] w-full rounded-xl bg-surface-subtle object-cover"
         />
       ) : (
-        <div className="flex aspect-[4/3] w-full items-center justify-center rounded-xl bg-surface-subtle text-xs text-content-faint">
-          Picture unavailable: describe a scene like “{card.title}”.
+        <div className="flex aspect-[4/3] w-full items-center justify-center rounded-xl bg-surface-subtle p-2 text-center text-xs text-content-faint">
+          Picture unavailable
         </div>
       )}
-    </>
+      <figcaption className="mt-1 text-center text-[11px] font-medium text-content-muted">{label}</figcaption>
+    </figure>
   );
 }
 
@@ -75,10 +89,10 @@ function Statement({ card }: { card: StageCardData }) {
   return (
     <>
       <p className="text-[15px] font-bold leading-snug text-content-primary">“{card.title}”</p>
-      <p className="mt-1 text-xs text-content-muted">Talk about both sides, then give your opinion.</p>
+      <p className="mt-1 text-xs text-content-muted">Give arguments for and against, then your own opinion.</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <Column title="Advantages" tone="text-success" items={card.pros ?? []} />
-        <Column title="Disadvantages" tone="text-danger" items={card.cons ?? []} />
+        <Column title="For" tone="text-success" items={card.pros ?? []} />
+        <Column title="Against" tone="text-danger" items={card.cons ?? []} />
       </div>
     </>
   );
