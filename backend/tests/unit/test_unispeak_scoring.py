@@ -95,9 +95,23 @@ def test_every_scenario_builds_a_complete_plan(key: str, gender: str) -> None:
 
 
 def test_daily_talk_opens_with_simple_questions() -> None:
-    prompt = " ".join(_plan("daily_angry", "male").prompt.split())
+    prompt = " ".join(_plan("daily_happy", "male").prompt.split())
     assert "What's your name?" in prompt and "what do you want to talk" in prompt
     assert "never insult" in prompt
+
+
+def test_angry_teacher_is_a_harsh_roleplay_with_limits() -> None:
+    prompt = " ".join(_plan("daily_angry", "female").prompt.split())
+    assert "What's your name?" in prompt
+    for word in ("iplos", "tentak", "ahmoq", "noshukur"):
+        assert word in prompt
+    assert "Never apologise" in prompt and "never admit you were wrong" in prompt
+    assert "ChatGPT" in prompt and "I am UniSpeak, the best teacher!" in prompt
+    assert "repeat after me" in prompt
+    # Guardrails stay in place, and the gentle moods are untouched.
+    assert "no swearing" in prompt and "drop the insults" in prompt
+    assert "never insult, threaten" not in prompt
+    assert "iplos" not in _plan("daily_happy", "female").prompt
 
 
 def test_uzbek_help_is_optional() -> None:
