@@ -203,7 +203,22 @@ export function EvaluationReport({ evaluation }: { evaluation: Evaluation }) {
         {evaluation.summary && (
           <p className="mt-4 text-center text-sm leading-relaxed text-content-muted">{evaluation.summary}</p>
         )}
+        {evaluation.summary_uz && (
+          <p lang="uz" className="mt-2 text-center text-sm leading-relaxed text-content-muted">
+            🇺🇿 {evaluation.summary_uz}
+          </p>
+        )}
       </Card>
+
+      {evaluation.learned && evaluation.learned.length > 0 && (
+        <Card>
+          <h3 className="mb-1 text-sm font-semibold text-content-primary">Today you learned</h3>
+          <p lang="uz" className="mb-3 text-xs text-content-faint">
+            Bugun biz shu narsalarni o‘rgandik
+          </p>
+          <BulletList items={evaluation.learned} kind="good" />
+        </Card>
+      )}
 
       <Card>
         <h3 className="mb-3 text-sm font-semibold text-content-primary">

@@ -29,6 +29,7 @@ export function LiveRoom({ live, section, variant, gender }: LiveRoomProps) {
   const progressParts = live.parts.filter((p) => p !== "Finish");
   const scrollRef = useRef<HTMLDivElement>(null);
   const cardKey = card ? `${card.kind}:${card.title}` : "";
+  const done = section.id === "daily" ? "Lesson complete" : "Test complete";
 
   // A new task card (picture, cue card, statement) scrolls into view.
   useEffect(() => {
@@ -73,7 +74,7 @@ export function LiveRoom({ live, section, variant, gender }: LiveRoomProps) {
         <div className={card ? "min-w-0" : "text-center"}>
           <p className="mt-1 text-sm font-semibold text-content-primary">{name}</p>
           <p className="text-xs text-content-muted" aria-live="polite">
-            {statusLine(live, name)}
+            {statusLine(live, name, done)}
           </p>
         </div>
       </div>
@@ -108,15 +109,15 @@ export function LiveRoom({ live, section, variant, gender }: LiveRoomProps) {
         {!scripted && <MuteButton live={live} disabled={ending} />}
         <Button fullWidth variant={live.finished ? "primary" : "danger"} onClick={live.stop} disabled={ending}>
           <Icon name={live.finished ? "success" : "phone-off"} size={16} />{" "}
-          {live.finished ? "Test complete" : ending ? "Finishing…" : "Finish & get my score"}
+          {live.finished ? done : ending ? "Finishing…" : "Finish & get my score"}
         </Button>
       </div>
     </div>
   );
 }
 
-function statusLine(live: Live, name: string): string {
-  if (live.finished) return "Test complete! Getting your score…";
+function statusLine(live: Live, name: string, done: string): string {
+  if (live.finished) return `${done}! Getting your score…`;
   if (live.status === "ending") return "Wrapping up…";
   switch (live.stage?.phase) {
     case "prep":
@@ -124,7 +125,7 @@ function statusLine(live: Live, name: string): string {
     case "answer":
       return "Your answer is being recorded";
     case "closing":
-      return `${name} is closing the test…`;
+      return `${name} is wrapping up…`;
     case "listen":
       return live.modelSpeaking ? `${name} is speaking… listen` : "Listen…";
     default:

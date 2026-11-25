@@ -95,8 +95,8 @@ export const SECTIONS: Section[] = [
     scoreLabel: "Score",
     variantLabel: "Pick a mood",
     variants: [
-      { key: "daily_happy", title: "Happy", subtitle: "Cheerful and encouraging", minutes: 10, emotion: "happy" },
-      { key: "daily_passionate", title: "Passionate", subtitle: "Energetic, loves a debate", minutes: 10, emotion: "passionate" },
+      { key: "daily_happy", title: "Happy", subtitle: "Cheerful, celebrates progress", minutes: 10, emotion: "happy" },
+      { key: "daily_passionate", title: "Passionate", subtitle: "Energetic, makes you argue", minutes: 10, emotion: "passionate" },
       {
         key: "daily_angry",
         title: "Angry",
@@ -105,11 +105,11 @@ export const SECTIONS: Section[] = [
         emotion: "angry",
         warning: ROLEPLAY_WARNING,
       },
-      { key: "daily_frustrated", title: "Frustrated", subtitle: "Stressed, needs your advice", minutes: 10, emotion: "frustrated" },
+      { key: "daily_frustrated", title: "Frustrated", subtitle: "Tired, asks your advice", minutes: 10, emotion: "frustrated" },
     ],
     tips: [
       "Ask questions back. Real conversations go both ways.",
-      "React to their mood: stand up to the angry teacher, cheer up the frustrated one.",
+      "Try every new word or phrase the teacher gives you, out loud.",
       "Don't worry about mistakes, just keep talking.",
     ],
   },
@@ -209,6 +209,10 @@ export interface Evaluation {
   mode: SectionId;
   headline: { value: number; max: number; label: string; caption?: string };
   summary: string;
+  /** The same summary in Uzbek (older reports may lack it). */
+  summary_uz?: string;
+  /** Daily Talk: what the teacher taught in this lesson. */
+  learned?: string[];
   criteria: Criterion[];
   strengths: string[];
   improvements: string[];
