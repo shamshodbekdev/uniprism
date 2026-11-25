@@ -14,7 +14,6 @@ import {
   formatSessionDate,
   sectionById,
   type SessionDetail,
-  SECTION_CHIP,
 } from "@/lib/unispeak";
 import { apiErrorMessage, unispeakService } from "@/services/unispeak";
 
@@ -76,7 +75,9 @@ export default function UniSpeakSessionDetail() {
     <div className="space-y-4 pb-6">
       <Card className="flex items-center gap-3">
         <span
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${SECTION_CHIP}`}
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white ${
+            section?.gradient ?? "from-gray-400 to-gray-500"
+          }`}
         >
           <Icon name={section?.icon ?? "mic"} size={20} />
         </span>

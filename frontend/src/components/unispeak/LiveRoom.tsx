@@ -7,7 +7,7 @@ import { RoleplayWarning } from "@/components/unispeak/RoleplayWarning";
 import { StageCard } from "@/components/unispeak/StageCard";
 import { TranscriptView } from "@/components/unispeak/TranscriptView";
 import type { useUniSpeakSession } from "@/hooks/useUniSpeakSession";
-import { formatClock, SECTION_CHIP, type Gender, type Section, type StageInfo, type Variant } from "@/lib/unispeak";
+import { formatClock, type Gender, type Section, type StageInfo, type Variant } from "@/lib/unispeak";
 
 type Live = ReturnType<typeof useUniSpeakSession>;
 
@@ -41,7 +41,7 @@ export function LiveRoom({ live, section, variant, gender }: LiveRoomProps) {
       {/* Header: section + overall time */}
       <div className="mb-2 flex items-center justify-between gap-2 px-1">
         <span className="flex min-w-0 items-center gap-1.5">
-          <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${SECTION_CHIP}`}>
+          <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-white ${section.gradient}`}>
             <Icon name={section.icon} size={13} />
           </span>
           <span className="truncate text-sm font-semibold text-content-primary">

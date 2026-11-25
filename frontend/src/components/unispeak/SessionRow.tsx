@@ -8,7 +8,6 @@ import {
   sectionById,
   toneFor,
   type SessionSummary,
-  SECTION_CHIP,
 } from "@/lib/unispeak";
 
 /** Quality 0..1 of a stored headline score, for the badge colour. */
@@ -29,7 +28,9 @@ export function SessionRow({ session }: { session: SessionSummary }) {
       className="flex items-center gap-3 rounded-2xl border border-border bg-surface-elevated p-3 transition-colors hover:border-accent/40"
     >
       <span
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${SECTION_CHIP}`}
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white ${
+          section?.gradient ?? "from-gray-400 to-gray-500"
+        }`}
       >
         <Icon name={section?.icon ?? "mic"} size={18} />
       </span>
