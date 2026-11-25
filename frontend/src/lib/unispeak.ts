@@ -21,6 +21,9 @@ export interface Variant {
   warning?: string;
 }
 
+/** Every section's icon chip: UniPrism terracotta (no per-section colours). */
+export const SECTION_CHIP = "bg-gradient-to-br from-accent to-accent-hover text-white";
+
 export const ROLEPLAY_WARNING = "This is a roleplay. The AI may use harsh language. Do not take it personally.";
 
 export interface Section {
@@ -29,9 +32,6 @@ export interface Section {
   tagline: string;
   description: string;
   icon: IconName;
-  /** Tailwind classes for the section's colour (hero gradients, chips). */
-  gradient: string;
-  tint: string;
   scoreLabel: string;
   variantLabel: string;
   needsSchool?: boolean;
@@ -47,8 +47,6 @@ export const SECTIONS: Section[] = [
     description:
       "A real examiner runs Parts 1, 2 and 3. In Part 2 your cue card stays on screen through the 1-minute preparation and the 2-minute talk. Then you get a band score on all four official criteria.",
     icon: "award",
-    gradient: "from-rose-500 to-red-600",
-    tint: "bg-rose-500/10 text-rose-600 dark:text-rose-400",
     scoreLabel: "Band",
     variantLabel: "Choose a test",
     variants: [
@@ -70,8 +68,6 @@ export const SECTIONS: Section[] = [
     description:
       "The exact multilevel format: 3 short questions, a picture to describe, a 2-minute talk and an advantages/disadvantages task, each with its own timer. You get your CEFR level and a 70-point score.",
     icon: "target",
-    gradient: "from-sky-500 to-indigo-600",
-    tint: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
     scoreLabel: "Level",
     variantLabel: "Test",
     variants: [
@@ -86,12 +82,10 @@ export const SECTIONS: Section[] = [
   {
     id: "daily",
     title: "Daily Talk",
-    tagline: "Chat with a character",
+    tagline: "Lesson with a teacher",
     description:
-      "Casual conversation with an AI friend who has real moods. They start with simple questions, so it's perfect for building confidence.",
+      "A real English lesson with an AI teacher who has real moods. They find your level, explain in Uzbek when you need it and teach you something new every turn.",
     icon: "chat",
-    gradient: "from-amber-400 to-orange-500",
-    tint: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
     scoreLabel: "Score",
     variantLabel: "Pick a mood",
     variants: [
@@ -120,8 +114,6 @@ export const SECTIONS: Section[] = [
     description:
       "Face a consular officer for your study visa: one question at a time, 2–5 minutes, like a real window. Then you get an estimated approval chance with the reasons behind it.",
     icon: "plane",
-    gradient: "from-emerald-500 to-teal-600",
-    tint: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
     scoreLabel: "Chance",
     variantLabel: "Choose a country",
     variants: [
@@ -144,8 +136,6 @@ export const SECTIONS: Section[] = [
     description:
       "A live admissions interview for your target university and major, scored on content, structure, authenticity, impact and spoken English.",
     icon: "scholarship",
-    gradient: "from-violet-500 to-fuchsia-600",
-    tint: "bg-violet-500/10 text-violet-600 dark:text-violet-400",
     scoreLabel: "Score",
     variantLabel: "Interviewer style",
     needsSchool: true,

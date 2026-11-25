@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { Avatar } from "@/components/unispeak/Avatar";
 import { SessionRow } from "@/components/unispeak/SessionRow";
 import { ROUTES } from "@/lib/constants";
-import { SECTIONS, type Quota, type SessionSummary } from "@/lib/unispeak";
+import { SECTION_CHIP, SECTIONS, type Quota, type SessionSummary } from "@/lib/unispeak";
 import { unispeakService } from "@/services/unispeak";
 
 const list = { hidden: {}, show: { transition: { staggerChildren: 0.05 } } };
@@ -81,7 +81,7 @@ export default function UniSpeakHub() {
               to={`${ROUTES.UNISPEAK}/${section.id}`}
               className="flex items-center gap-3 rounded-2xl border border-border bg-surface-elevated p-3.5 shadow-sm transition-all hover:border-accent/40 active:scale-[0.99]"
             >
-              <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-sm ${section.gradient}`}>
+              <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-sm ${SECTION_CHIP}`}>
                 <Icon name={section.icon} size={22} />
               </span>
               <span className="min-w-0 flex-1">

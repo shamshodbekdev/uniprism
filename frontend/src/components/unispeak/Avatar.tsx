@@ -18,7 +18,7 @@ const LOOKS: Record<Emotion, Look> = {
   happy: { face: "#F8D49A", glow: "rgba(245,158,11,0.45)", brow: -4, browY: -3, mouth: 16, cheeks: 0.7, eyes: "smile" },
   passionate: { face: "#FBBF7C", glow: "rgba(234,88,12,0.5)", brow: -8, browY: -6, mouth: 13, cheeks: 0.55, eyes: "wide" },
   angry: { face: "#F28479", glow: "rgba(220,38,38,0.55)", brow: 22, browY: 4, mouth: -11, cheeks: 0.4, eyes: "glare" },
-  frustrated: { face: "#C9D2E3", glow: "rgba(99,102,241,0.4)", brow: -18, browY: -1, mouth: -5, cheeks: 0, eyes: "tired" },
+  frustrated: { face: "#E3CDB8", glow: "rgba(107,107,107,0.35)", brow: -18, browY: -1, mouth: -5, cheeks: 0, eyes: "tired" },
 };
 
 const HAIR = "#3B2A20";
@@ -59,7 +59,7 @@ function Eye({ cx, kind }: { cx: number; kind: Look["eyes"] }) {
       return (
         <g>
           <ellipse cx={cx} cy={cy + 2} rx={5.5} ry={4} fill="#2B1D16" />
-          <path d={`M${cx - 7.5} ${cy} L${cx + 7.5} ${cy}`} stroke="#9AA6BD" strokeWidth={4} strokeLinecap="round" />
+          <path d={`M${cx - 7.5} ${cy} L${cx + 7.5} ${cy}`} stroke="#B89A80" strokeWidth={4} strokeLinecap="round" />
         </g>
       );
     default:
@@ -186,7 +186,7 @@ export function Avatar({
           </motion.g>
         )}
         {emotion === "frustrated" && (
-          <motion.path d="M152 70 C147 80 149 86 154 86 C159 86 160 80 152 70 Z" fill="#7DD3FC" animate={{ y: [0, 6, 0], opacity: [1, 0.6, 1] }} transition={{ duration: 2.2, repeat: Infinity }} />
+          <motion.path d="M152 70 C147 80 149 86 154 86 C159 86 160 80 152 70 Z" fill="#E8A33D" animate={{ y: [0, 6, 0], opacity: [1, 0.6, 1] }} transition={{ duration: 2.2, repeat: Infinity }} />
         )}
         {(emotion === "happy" || emotion === "passionate") && (
           <motion.g fill={emotion === "happy" ? "#F59E0B" : "#EA580C"} animate={{ opacity: [0.2, 1, 0.2], rotate: [0, 20, 0] }} transition={{ duration: 1.8, repeat: Infinity }}>

@@ -12,7 +12,7 @@ import { RoleplayWarning } from "@/components/unispeak/RoleplayWarning";
 import { TranscriptView } from "@/components/unispeak/TranscriptView";
 import { useUniSpeakSession } from "@/hooks/useUniSpeakSession";
 import { ROUTES } from "@/lib/constants";
-import { sectionById, type Gender, type Section, type Variant } from "@/lib/unispeak";
+import { SECTION_CHIP, sectionById, type Gender, type Section, type Variant } from "@/lib/unispeak";
 
 const PREFS_KEY = "unispeak:prefs";
 
@@ -252,21 +252,21 @@ function SectionFlow({ section }: { section: Section }) {
   if (live.status === "idle" || live.status === "error") {
     return (
       <div className="space-y-4 pb-6">
-        <div className={`relative overflow-hidden rounded-3xl bg-gradient-to-br p-5 text-white shadow-lg ${section.gradient}`}>
-          <div className="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-white/10" />
-          <div className="absolute -bottom-10 right-10 h-24 w-24 rounded-full bg-white/10" />
+        <div className="relative overflow-hidden rounded-3xl border border-accent/15 bg-gradient-to-br from-surface-primary via-surface-primary to-accent-soft p-5 shadow-sm">
+          <div className="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-accent/[0.07]" />
+          <div className="absolute -bottom-10 right-10 h-24 w-24 rounded-full bg-gold/10" />
           <div className="relative flex items-start justify-between gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/20 backdrop-blur">
+            <span className={`flex h-11 w-11 items-center justify-center rounded-2xl shadow-accent ${SECTION_CHIP}`}>
               <Icon name={section.icon} size={22} />
             </span>
             {live.quota && (
-              <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold backdrop-blur">
+              <span className="rounded-full bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent ring-1 ring-accent/20">
                 {live.quota.remaining}/{live.quota.limit} sessions left today
               </span>
             )}
           </div>
-          <h1 className="relative mt-3 text-xl font-bold">{section.title}</h1>
-          <p className="relative mt-1 text-sm leading-relaxed text-white/85">{section.description}</p>
+          <h1 className="relative mt-3 text-xl font-bold text-content-primary">{section.title}</h1>
+          <p className="relative mt-1 text-sm leading-relaxed text-content-muted">{section.description}</p>
         </div>
 
         {live.status === "error" && live.error && (
