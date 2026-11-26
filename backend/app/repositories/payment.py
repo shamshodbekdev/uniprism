@@ -61,6 +61,8 @@ class PaymentRepository:
         pr.status = status
         pr.admin_note = admin_note
         pr.reviewed_by = reviewed_by
-        pr.reviewed_at = datetime.now(UTC)
+        # reviewed_at is TIMESTAMP WITHOUT TIME ZONE (UTC); asyncpg rejects aware values.
+        pr.reviewed_at = datetime.now(UTC).replace(tzinfo=None)
         await self.db.flush()
+        await self.db.refresh(pr)  # onupdate updated_at would lazy-load later (async error)
         return pr
