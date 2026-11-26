@@ -72,6 +72,15 @@ class User(Base, TimestampMixin):
     # app/bot/handlers/start.py REFERRAL_SOURCES); NULL until answered.
     referral_source: Mapped[str | None] = mapped_column(String(16), nullable=True, index=True)
 
+    # UniSpeak Premium (app/services/premium.py). Active while plan is
+    # "premium" and expires_at is in the future; nothing resets it on expiry.
+    subscription_plan: Mapped[str] = mapped_column(
+        String(16), default="free", server_default="free", nullable=False
+    )
+    subscription_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, index=True
+    )
+
     # Relationships (lazy="selectin" avoids async lazy-load issues)
     transactions: Mapped[list["CoinTransaction"]] = relationship(
         "CoinTransaction",
