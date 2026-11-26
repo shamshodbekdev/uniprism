@@ -2,6 +2,7 @@
 
 import asyncio
 import contextlib
+import dataclasses
 import tempfile
 from pathlib import Path
 
@@ -36,7 +37,6 @@ from app.services.billing import charge, ensure_affordable
 from app.services.interview_service import InterviewService, InterviewServiceError
 from app.services.live_interview_service import (
     LiveInterviewSession,
-    Quota,
     SessionBusyError,
     claim_user_slot,
     clean_field,
@@ -240,7 +240,7 @@ async def live_interview(websocket: WebSocket) -> None:
                 uzbek=uzbek,
                 ready_info={
                     "session_id": session_id,
-                    "quota": Quota(quota.limit, quota.used + 1, quota.resets_at).as_dict(),
+                    "quota": dataclasses.replace(quota, used=quota.used + 1).as_dict(),
                 },
             )
             try:

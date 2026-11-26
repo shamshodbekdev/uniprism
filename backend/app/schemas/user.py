@@ -6,7 +6,9 @@ import re
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
+
+from app.services import premium
 
 # Collapse any run of whitespace (incl. newlines/tabs) into a single space.
 _WS_RE = re.compile(r"\s+")
@@ -37,7 +39,16 @@ class UserPublic(BaseModel):
     notify_deadlines: bool = True
     notify_email: bool = False
 
+    # UniSpeak Premium (is_premium = plan "premium" and not yet expired)
+    subscription_plan: str = "free"
+    subscription_expires_at: datetime | None = None
+
     created_at: datetime
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def is_premium(self) -> bool:
+        return premium.is_active(self.subscription_plan, self.subscription_expires_at)
 
 
 class UserUpdateMe(BaseModel):

@@ -1,5 +1,6 @@
 """
-Bot-side payment review: list pending requests, approve (credit coins), reject.
+Bot-side payment review: list pending requests, approve (credit coins, or
+activate UniSpeak Premium for a Premium payment), reject.
 
 Approve/reject lock the payment row (SELECT ... FOR UPDATE), so two admins
 tapping at the same moment can never credit the same payment twice — the
@@ -16,6 +17,7 @@ from app.db.session import AsyncSessionLocal
 from app.models.payment import PaymentRequest
 from app.models.transaction import CoinTransaction
 from app.models.user import User
+from app.services.premium import extend_premium, is_premium_package
 
 
 class AlreadyReviewedError(Exception):
@@ -89,7 +91,7 @@ async def _lock_pending(s, request_id: int) -> PaymentRequest | None:
 
 
 async def approve_payment(request_id: int, admin_id: int) -> PaymentRequest | None:
-    """Approve and credit coins. None if not found; raises AlreadyReviewedError."""
+    """Approve and credit coins / Premium. None if not found; raises AlreadyReviewedError."""
     from app.services.admin_service import NO_RELATIONS
 
     async with AsyncSessionLocal() as s:
@@ -107,7 +109,9 @@ async def approve_payment(request_id: int, admin_id: int) -> PaymentRequest | No
         payment.status = "APPROVED"
         payment.reviewed_by = admin_id
         payment.reviewed_at = datetime.now(UTC).replace(tzinfo=None)
-        if user is not None:
+        if user is not None and is_premium_package(payment.package_id):
+            extend_premium(user)
+        elif user is not None:
             user.coin_balance += payment.coins
             reason = f"PURCHASE_{payment.coins}"
             if reason not in TransactionReason.__members__:

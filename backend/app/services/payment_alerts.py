@@ -23,6 +23,7 @@ from app.db.session import AsyncSessionLocal
 from app.integrations import telegram as telegram_api
 from app.models.payment import PaymentRequest
 from app.models.user import User
+from app.services.premium import package_label
 
 logger = structlog.get_logger(__name__)
 
@@ -89,7 +90,8 @@ async def notify_admins_new_payment(payment_id: int, *, wait: bool = False) -> N
         "🆕 <b>New payment request</b>\n\n"
         f"🧾 Request <b>#{payment.id}</b>\n"
         f"👤 <b>{name}</b>{handle} · <code>{payment.telegram_id}</code>\n"
-        f"📦 <b>{payment.coins} coins</b> — <b>{payment.amount_som:,} so'm</b>"
+        f"📦 <b>{package_label(payment.package_id, payment.coins)}</b> — "
+        f"<b>{payment.amount_som:,} so'm</b>"
     )
     markup = _markup(payment.id)
     path = RECEIPTS_DIR / Path(payment.receipt_url).name

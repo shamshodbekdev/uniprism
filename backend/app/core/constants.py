@@ -83,6 +83,12 @@ COIN_PACKAGE_SIZES: dict[CoinPackage, int] = {
 }
 COST_MATCH_ASSESSMENT = COST_MATCH_RATE  # Match Rate endpoint
 
+# UniSpeak Premium: unlimited UniSpeak sessions, bought with the same manual
+# receipt flow as coins (payment_requests.package_id = PREMIUM_PACKAGE, coins 0).
+PREMIUM_PACKAGE = "premium_month"
+PREMIUM_PRICE_SOM = 40_000
+PREMIUM_DAYS = 30
+
 COST_SCHOLARSHIP_MATCH = 0  # free
 
 COST_INTERVIEW_EVAL = 0  # free

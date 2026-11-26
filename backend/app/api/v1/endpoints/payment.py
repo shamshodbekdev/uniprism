@@ -11,6 +11,8 @@ from app.core.app_state import is_admin
 from app.core.constants import (
     COIN_PACKAGE_PRICES,
     COIN_PACKAGE_SIZES,
+    PREMIUM_PACKAGE,
+    PREMIUM_PRICE_SOM,
     CoinPackage,
     TransactionReason,
 )
@@ -25,6 +27,7 @@ from app.schemas.payment import (
     PaymentRequestPublic,
 )
 from app.services.payment_alerts import schedule_payment_alert
+from app.services.premium import extend_premium, is_premium_package
 
 router = APIRouter()
 
@@ -58,14 +61,16 @@ async def create_payment_request(
     db: DBSession,
 ) -> PaymentRequestPublic:
     _validate_receipt(payload.receipt_url, user.telegram_id)
-    pkg = CoinPackage(payload.package_id)
-    amount_som = COIN_PACKAGE_PRICES[pkg]
-    coins = COIN_PACKAGE_SIZES[pkg]
+    if is_premium_package(payload.package_id):
+        package_id, amount_som, coins = PREMIUM_PACKAGE, PREMIUM_PRICE_SOM, 0
+    else:
+        pkg = CoinPackage(payload.package_id)
+        package_id, amount_som, coins = pkg.value, COIN_PACKAGE_PRICES[pkg], COIN_PACKAGE_SIZES[pkg]
 
     repo = PaymentRepository(db)
     pr = await repo.create(
         telegram_id=user.telegram_id,
-        package_id=pkg.value,
+        package_id=package_id,
         amount_som=amount_som,
         coins=coins,
         receipt_url=payload.receipt_url,
@@ -129,11 +134,14 @@ async def approve_request(
 
     await repo.update_status(pr, "APPROVED", payload.admin_note, user.telegram_id)
 
-    # Credit coins + audit trail
+    # Credit coins + audit trail (or activate Premium)
     user_repo = UserRepository(db)
     tx_repo = TransactionRepository(db)
     target_user = await user_repo.get_by_id(pr.telegram_id)
-    if target_user:
+    if target_user and is_premium_package(pr.package_id):
+        extend_premium(target_user)
+        await db.flush()
+    elif target_user:
         await user_repo.add_coins(target_user, pr.coins)
         await tx_repo.create(
             telegram_id=pr.telegram_id,

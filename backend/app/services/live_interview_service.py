@@ -62,6 +62,7 @@ from app.integrations.gemini.prompts.unispeak import (
 )
 from app.repositories.speaking import SpeakingSessionRepository
 from app.services.admin_service import local_day_start
+from app.services.premium import user_is_premium
 from app.services.unispeak_scoring import (
     SpeechRecorder,
     classify_emotion,
@@ -116,29 +117,40 @@ def clean_field(value: object) -> str:
     return " ".join(str(value or "").split())[:MAX_FIELD_LEN]
 
 
+# Sent as limit/remaining for Premium users, so app builds that predate the
+# `unlimited` flag (and only compare numbers) never block them.
+UNLIMITED_DISPLAY = 999
+
+
 @dataclass(frozen=True)
 class Quota:
     limit: int
     used: int
     resets_at: datetime
+    unlimited: bool = False  # UniSpeak Premium
 
     @property
     def remaining(self) -> int:
+        if self.unlimited:
+            return UNLIMITED_DISPLAY
         return max(0, self.limit - self.used)
 
     def as_dict(self) -> dict[str, Any]:
         return {
-            "limit": self.limit,
+            "limit": UNLIMITED_DISPLAY if self.unlimited else self.limit,
             "used": self.used,
             "remaining": self.remaining,
             "resets_at": self.resets_at.isoformat(),
+            "unlimited": self.unlimited,
         }
 
 
 async def get_quota(db: AsyncSession, user_id: int, now: datetime | None = None) -> Quota:
+    """Today's sessions (Tashkent day): DAILY_SESSION_LIMIT, or unlimited with Premium."""
     day_start = local_day_start(now)
     used = await SpeakingSessionRepository(db).count_since(user_id, day_start)
-    return Quota(DAILY_SESSION_LIMIT, used, day_start + timedelta(days=1))
+    unlimited = await user_is_premium(db, user_id, now)
+    return Quota(DAILY_SESSION_LIMIT, used, day_start + timedelta(days=1), unlimited)
 
 
 def stored_end_reason(reason: str, turns: list[dict[str, str]]) -> str:
