@@ -68,6 +68,10 @@ class User(Base, TimestampMixin):
     # "kicked"); cleared when they come back. Also de-duplicates "left" alerts.
     bot_blocked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
+    # "How did you find us?" answer from the bot onboarding survey (see
+    # app/bot/handlers/start.py REFERRAL_SOURCES); NULL until answered.
+    referral_source: Mapped[str | None] = mapped_column(String(16), nullable=True, index=True)
+
     # Relationships (lazy="selectin" avoids async lazy-load issues)
     transactions: Mapped[list["CoinTransaction"]] = relationship(
         "CoinTransaction",
