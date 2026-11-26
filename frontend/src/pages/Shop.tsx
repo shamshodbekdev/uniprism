@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 
 import { Card } from "@/components/ui/Card";
@@ -8,13 +9,33 @@ import { useToastStore } from "@/store/toastStore";
 import { useUserStore } from "@/store/userStore";
 import { paymentService } from "@/services/paymentService";
 import { formatSom, formatRelative } from "@/lib/format";
-import type { CoinPackage, PaymentRequestPublic } from "@/types/payment";
+import { PREMIUM_PACKAGE_ID, type CoinPackage, type PaymentRequestPublic } from "@/types/payment";
 
 const PACKAGES: CoinPackage[] = [
   { id: "pack_10", coins: 10, price: 10_000, label: "STARTER", tier: "starter" },
   { id: "pack_50", coins: 50, price: 40_000, label: "PRO", tier: "pro", bestseller: true },
   { id: "pack_100", coins: 100, price: 75_000, label: "MAX", tier: "max" },
 ];
+
+// Keep in sync with backend PREMIUM_PRICE_SOM / PREMIUM_DAYS (core/constants.py).
+const PREMIUM: CoinPackage = {
+  id: PREMIUM_PACKAGE_ID,
+  coins: 0,
+  price: 40_000,
+  label: "UNISPEAK PREMIUM",
+  tier: "premium",
+};
+const PREMIUM_DAYS = 30;
+
+const isPremium = (id: string) => id === PREMIUM_PACKAGE_ID;
+/** What a package / payment buys, e.g. "50 coins" or "UniSpeak Premium · 30 days". */
+const packageTitle = (id: string, coins: number) =>
+  isPremium(id) ? `UniSpeak Premium · ${PREMIUM_DAYS} days` : `${coins} coins`;
+
+function premiumUntil(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
 
 const CARD_NUMBER = "6262 9102 3866 3363";
 const CARD_HOLDER = "Islomov Alibek";
@@ -25,6 +46,8 @@ type ModalStage = "instructions" | "uploading" | "submitted";
 export default function Shop() {
   const showToast = useToastStore((s) => s.show);
   const user = useUserStore((s) => s.user);
+  const [params, setParams] = useSearchParams();
+  const premiumActiveUntil = user?.is_premium ? premiumUntil(user.subscription_expires_at) : null;
 
   const [selectedPkg, setSelectedPkg] = useState<CoinPackage | null>(null);
   const [stage, setStage] = useState<ModalStage>("instructions");
@@ -48,6 +71,15 @@ export default function Shop() {
   useEffect(() => {
     if (user) loadHistory();
   }, [user]);
+
+  // /shop?plan=premium (bot "Buy Premium" button, UniSpeak upsell) → open checkout.
+  useEffect(() => {
+    if (params.get("plan") === "premium") {
+      openModal(PREMIUM);
+      setParams({}, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params]);
 
   const openModal = (pkg: CoinPackage) => {
     setSelectedPkg(pkg);
@@ -115,6 +147,35 @@ export default function Shop() {
         </Card>
       </motion.div>
 
+      {/* UniSpeak Premium */}
+      <motion.button
+        type="button"
+        onClick={() => openModal(PREMIUM)}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        whileTap={{ scale: 0.98 }}
+        className="relative w-full overflow-hidden rounded-3xl bg-gradient-to-br from-gold to-accent p-5 text-left text-white shadow-lg shadow-gold/30"
+      >
+        <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/15" />
+        <div className="relative flex items-center gap-4">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm">
+            <Icon name="star-filled" size={28} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-white/85">UniSpeak Premium</p>
+            <p className="mt-0.5 text-lg font-extrabold leading-tight">Unlimited speaking sessions</p>
+            <p className="mt-1 text-xs text-white/85">
+              {premiumActiveUntil
+                ? `Active until ${premiumActiveUntil} · tap to add ${PREMIUM_DAYS} days`
+                : `IELTS, CEFR & Daily Talk with no daily limit · ${formatSom(PREMIUM.price)}/month`}
+            </p>
+          </div>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/25">
+            <Icon name="chevron-right" size={20} />
+          </div>
+        </div>
+      </motion.button>
+
       {/* Packages */}
       <div className="grid gap-3">
         {PACKAGES.map((pkg, i) => (
@@ -173,7 +234,7 @@ export default function Shop() {
             {history.map((p) => (
               <div key={p.id} className="flex items-center justify-between rounded-2xl border border-border bg-surface-subtle p-4">
                 <div>
-                  <p className="text-sm font-bold text-content-primary">{p.coins} coins</p>
+                  <p className="text-sm font-bold text-content-primary">{packageTitle(p.package_id, p.coins)}</p>
                   <p className="text-xs text-content-muted">{formatSom(p.amount_som)} · {formatRelative(p.created_at)}</p>
                 </div>
                 <span className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${
@@ -220,12 +281,18 @@ export default function Shop() {
                 <Icon name="arrow-left" size={22} />
               </button>
               <div className="flex-1">
-                <h2 className="text-base font-bold text-content-primary">Top Up Balance</h2>
-                <p className="text-xs text-content-muted">{selectedPkg.coins} coins · {formatSom(selectedPkg.price)}</p>
+                <h2 className="text-base font-bold text-content-primary">
+                  {isPremium(selectedPkg.id) ? "Get UniSpeak Premium" : "Top Up Balance"}
+                </h2>
+                <p className="text-xs text-content-muted">
+                  {packageTitle(selectedPkg.id, selectedPkg.coins)} · {formatSom(selectedPkg.price)}
+                </p>
               </div>
-              <div className="rounded-full bg-gold-soft px-3 py-1.5 text-xs font-bold text-gold">
-                {user?.coin_balance ?? 0} coins
-              </div>
+              {!isPremium(selectedPkg.id) && (
+                <div className="rounded-full bg-gold-soft px-3 py-1.5 text-xs font-bold text-gold">
+                  {user?.coin_balance ?? 0} coins
+                </div>
+              )}
             </div>
 
             {/* Scrollable content */}
@@ -348,7 +415,12 @@ export default function Shop() {
                   </motion.div>
                   <h3 className="mt-6 text-2xl font-bold text-content-primary">Request Submitted!</h3>
                   <p className="mt-3 max-w-xs text-sm text-content-muted">
-                    Our admin will verify your payment within 1–2 hours. Once approved, <b className="text-content-primary">{selectedPkg.coins} coins</b> will be added to your balance.
+                    Our admin will verify your payment within 1–2 hours.{" "}
+                    {isPremium(selectedPkg.id) ? (
+                      <>Once approved, <b className="text-content-primary">UniSpeak Premium</b> unlocks unlimited sessions for {PREMIUM_DAYS} days.</>
+                    ) : (
+                      <>Once approved, <b className="text-content-primary">{selectedPkg.coins} coins</b> will be added to your balance.</>
+                    )}
                   </p>
                 </div>
               )}

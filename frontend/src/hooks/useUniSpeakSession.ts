@@ -82,7 +82,7 @@ const CLOSE_MESSAGES: Record<number, string> = {
   4401: "Your login expired. Close and reopen UniPrism, then try again.",
   4403: "Your account has been suspended.",
   4409: "You already have a UniSpeak session open (maybe in another tab).",
-  4429: "You've used all your UniSpeak sessions for today. Come back tomorrow!",
+  4429: "You've used all 5 free UniSpeak sessions for today. Come back tomorrow, or get Premium for unlimited sessions.",
   4503: "UniPrism is under maintenance. Please try again shortly.",
 };
 

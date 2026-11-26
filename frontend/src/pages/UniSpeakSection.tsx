@@ -226,8 +226,14 @@ function SectionFlow({ section }: { section: Section }) {
     return () => clearInterval(id);
   }, [live.status]);
 
-  const quotaLeft = live.quota?.remaining;
-  const outOfSessions = quotaLeft === 0;
+  const unlimited = live.quota?.unlimited === true;
+  const outOfSessions = !unlimited && live.quota?.remaining === 0;
+  const quotaLabel = (q: NonNullable<typeof live.quota>, short: boolean) =>
+    q.unlimited
+      ? "⭐ Premium · unlimited"
+      : short
+        ? `${q.remaining}/${q.limit} sessions left today`
+        : `${q.remaining} of ${q.limit} sessions left today`;
   const missingSchool = section.needsSchool && (!university.trim() || !major.trim());
 
   const begin = () => {
@@ -261,7 +267,7 @@ function SectionFlow({ section }: { section: Section }) {
             </span>
             {live.quota && (
               <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold backdrop-blur">
-                {live.quota.remaining}/{live.quota.limit} sessions left today
+                {quotaLabel(live.quota, true)}
               </span>
             )}
           </div>
@@ -335,10 +341,17 @@ function SectionFlow({ section }: { section: Section }) {
         </Card>
 
         <div className="space-y-2">
-          <Button fullWidth size="lg" onClick={begin} disabled={outOfSessions || missingSchool}>
-            <Icon name="mic" size={18} />
-            {outOfSessions ? "No sessions left today" : "Start speaking · Free"}
-          </Button>
+          {outOfSessions ? (
+            <Button fullWidth size="lg" onClick={() => navigate(ROUTES.PREMIUM_CHECKOUT)}>
+              <Icon name="star-filled" size={18} />
+              Free sessions used · Get Premium
+            </Button>
+          ) : (
+            <Button fullWidth size="lg" onClick={begin} disabled={missingSchool}>
+              <Icon name="mic" size={18} />
+              {unlimited ? "Start speaking · Premium" : "Start speaking · Free"}
+            </Button>
+          )}
           <p className="flex items-center justify-center gap-1.5 text-[11px] text-content-faint">
             <Icon name="headphones" size={13} /> Headphones and a quiet room work best · about {variant.minutes} min
           </p>
@@ -470,7 +483,7 @@ function SectionFlow({ section }: { section: Section }) {
       </div>
       {live.quota && (
         <p className="text-center text-[11px] text-content-faint">
-          {live.quota.remaining} of {live.quota.limit} sessions left today
+          {quotaLabel(live.quota, false)}
         </p>
       )}
     </div>

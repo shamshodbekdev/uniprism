@@ -53,7 +53,12 @@ export default function UniSpeakHub() {
           </div>
           <Avatar emotion="happy" size={92} className="shrink-0" />
         </div>
-        {quota && (
+        {quota?.unlimited && (
+          <div className="relative mt-4 flex items-center gap-1.5 text-xs font-semibold">
+            <Icon name="star-filled" size={13} /> Premium · unlimited sessions
+          </div>
+        )}
+        {quota && !quota.unlimited && (
           <div className="relative mt-4">
             <div className="flex items-center justify-between text-xs font-semibold">
               <span>Today</span>
@@ -69,6 +74,12 @@ export default function UniSpeakHub() {
                 transition={{ duration: 0.8 }}
               />
             </div>
+            <Link
+              to={ROUTES.PREMIUM_CHECKOUT}
+              className="mt-2 inline-flex items-center gap-1 text-xs font-bold underline-offset-2 hover:underline"
+            >
+              <Icon name="star-filled" size={12} /> Go unlimited with Premium
+            </Link>
           </div>
         )}
       </motion.div>

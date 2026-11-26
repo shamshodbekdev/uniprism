@@ -19,6 +19,10 @@ export interface User {
   notify_push: boolean;
   notify_deadlines: boolean;
   notify_email: boolean;
+  /** UniSpeak Premium: unlimited UniSpeak sessions while active. */
+  subscription_plan?: "free" | "premium";
+  subscription_expires_at?: string | null;
+  is_premium?: boolean;
   created_at: string;
 }
 

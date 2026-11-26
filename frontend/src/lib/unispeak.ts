@@ -184,6 +184,8 @@ export interface Quota {
   used: number;
   remaining: number;
   resets_at: string;
+  /** UniSpeak Premium: no daily limit (limit/remaining are then placeholders). */
+  unlimited?: boolean;
 }
 
 export interface TranscriptTurn {
