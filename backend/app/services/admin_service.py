@@ -56,6 +56,10 @@ class Stats:
     referrals_completed: int
     active_promos: int
     universities: int
+    # "How did you find us?": (source, all-time users, joined in the last 7 days),
+    # largest first; plus users who haven't answered.
+    referral_sources: tuple[tuple[str, int, int], ...] = ()
+    source_unanswered: int = 0
 
 
 async def get_stats() -> Stats:
@@ -94,6 +98,21 @@ async def get_stats() -> Stats:
             )
         ).one()
 
+        source_rows = (
+            await s.execute(
+                select(
+                    User.referral_source,
+                    func.count(),
+                    func.count().filter(User.created_at >= week_ago),
+                ).group_by(User.referral_source)
+            )
+        ).all()
+        sources = sorted(
+            ((src, int(n), int(week)) for src, n, week in source_rows if src is not None),
+            key=lambda r: (-r[1], r[0]),
+        )
+        unanswered = sum(int(n) for src, n, _ in source_rows if src is None)
+
         return Stats(
             total_users=int(user_counts[0]),
             new_today=int(user_counts[1]),
@@ -118,6 +137,8 @@ async def get_stats() -> Stats:
                 select(func.count()).select_from(PromoCode).where(PromoCode.is_active.is_(True))
             ),
             universities=await scalar(select(func.count()).select_from(University)),
+            referral_sources=tuple(sources),
+            source_unanswered=unanswered,
         )
 
 

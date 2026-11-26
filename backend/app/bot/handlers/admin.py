@@ -38,7 +38,7 @@ from aiogram.types import (
 from app.bot import broadcast
 from app.bot.callbacks import Adm, Bc, Pay, Prm, Usr
 from app.bot.keyboards import admin as akb
-from app.bot.keyboards.main import btn, kb
+from app.bot.keyboards.main import REFERRAL_SOURCE_BUTTONS, btn, kb
 from app.bot.middlewares import forget_ban_status
 from app.bot.version import BOT_VERSION
 from app.core.app_state import is_admin, is_maintenance, set_maintenance
@@ -286,6 +286,21 @@ async def cb_noop(callback: CallbackQuery) -> None:
 # ================================================================ statistics
 
 
+def sources_block(st: svc.Stats) -> str:
+    """ "Where users come from" lines for the stats screen."""
+    labels = dict(REFERRAL_SOURCE_BUTTONS)
+    answered = sum(n for _, n, _ in st.referral_sources)
+    lines = ["<b>How users found us</b>"]
+    if not answered:
+        lines.append("<i>No survey answers yet.</i>")
+    for source, n, week in st.referral_sources:
+        pct = round(100 * n / answered)
+        fresh = f" · +{week:,} this week" if week else ""
+        lines.append(f"{labels.get(source, source)}: <b>{n:,}</b> ({pct}%){fresh}")
+    lines.append(f"❔ Not answered yet: <b>{st.source_unanswered:,}</b>")
+    return "\n".join(lines)
+
+
 @router.callback_query(Adm.filter(F.s == "stats"))
 async def cb_stats(callback: CallbackQuery, state: FSMContext) -> None:
     await state.clear()
@@ -309,6 +324,7 @@ async def cb_stats(callback: CallbackQuery, state: FSMContext) -> None:
         f"🎁 Completed referrals: <b>{st.referrals_completed:,}</b>\n"
         f"🎟 Active promo codes: <b>{st.active_promos:,}</b>\n"
         f"🏛 Universities: <b>{st.universities:,}</b>\n\n"
+        f"{sources_block(st)}\n\n"
         f"<i>Updated {now:%d %b, %H:%M} (Tashkent)</i>"
     )
     await show(callback, text, akb.refresh_back("stats"))

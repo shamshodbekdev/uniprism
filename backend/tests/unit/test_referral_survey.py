@@ -273,3 +273,64 @@ async def test_unknown_source_is_ignored(env):
     await start.cb_referral_source(cb, Src(v="tiktok"), _Bot())
     assert await _source(env.db, tg.id) is None
     assert cb.message.edits == []
+
+
+# ------------------------------------------------------------------ /panel stats
+
+
+@pytest.mark.asyncio
+async def test_stats_break_down_sources(monkeypatch, db_session):
+    from app.bot.handlers import admin
+    from app.services import admin_service
+
+    monkeypatch.setattr(admin_service, "AsyncSessionLocal", lambda: _SessionProxy(db_session))
+    before = await admin_service.get_stats()
+    for source in ("instagram", "instagram", "google", None):
+        db_session.add(
+            User(
+                telegram_id=random.randint(9_800_000_000, 9_899_999_999),
+                referral_source=source,
+                coin_balance=0,
+                streak_count=0,
+                rating_average=0.0,
+                rating_count=0,
+            )
+        )
+    await db_session.flush()
+    st = await admin_service.get_stats()
+
+    def counts(stats):
+        return {src: (n, week) for src, n, week in stats.referral_sources}
+
+    old, new = counts(before), counts(st)
+    assert new["instagram"][0] - old.get("instagram", (0, 0))[0] == 2
+    assert new["instagram"][1] - old.get("instagram", (0, 0))[1] == 2  # joined this week
+    assert new["google"][0] - old.get("google", (0, 0))[0] == 1
+    assert st.source_unanswered - before.source_unanswered == 1
+    assert [n for _, n, _ in st.referral_sources] == sorted(
+        (n for _, n, _ in st.referral_sources), reverse=True
+    )
+
+    block = admin.sources_block(st)
+    assert block.startswith("<b>How users found us</b>")
+    assert "📸 Instagram: <b>" in block and "🔍 Google: <b>" in block
+    assert f"❔ Not answered yet: <b>{st.source_unanswered:,}</b>" in block
+
+
+def test_sources_block_percentages_and_empty():
+    from dataclasses import MISSING, fields
+
+    from app.bot.handlers import admin
+    from app.services.admin_service import Stats
+
+    base = {f.name: 0 for f in fields(Stats) if f.default is MISSING}
+    st = Stats(
+        **base,
+        referral_sources=(("instagram", 3, 1), ("friends", 1, 0)),
+        source_unanswered=5,
+    )
+    lines = admin.sources_block(st).split("\n")
+    assert lines[1] == "📸 Instagram: <b>3</b> (75%) · +1 this week"
+    assert lines[2] == "👥 Friends / Family: <b>1</b> (25%)"
+    assert lines[3] == "❔ Not answered yet: <b>5</b>"
+    assert "No survey answers yet" in admin.sources_block(Stats(**base))
