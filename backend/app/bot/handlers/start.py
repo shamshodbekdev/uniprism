@@ -5,6 +5,10 @@ delivers them here as "/start ref_<inviter_id>", so the bot is the first (and
 most reliable) place to bind the invitee to the inviter. The inviter is paid
 once the invitee has joined the channel — checked right here, and again on
 every "check" tap and Mini App login while the referral is pending.
+
+Once subscribed, a user who hasn't said yet is asked "How did you find us?"
+(once; saved to users.referral_source). A new bot user's admin alert waits for
+that answer so it can carry the source.
 """
 
 import html
@@ -14,18 +18,21 @@ from aiogram import Bot, F, Router
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.filters import CommandObject, CommandStart
 from aiogram.fsm.context import FSMContext
-from aiogram.types import CallbackQuery, Message, User as TgUser
+from aiogram.types import CallbackQuery, InlineKeyboardMarkup, Message, User as TgUser
+from sqlalchemy import select, update
 
-from app.bot.callbacks import Nav
+from app.bot.callbacks import Nav, Src
 from app.bot.keyboards.main import (
     add_friend_keyboard,
     main_menu_keyboard,
+    referral_source_keyboard,
     subscription_required_keyboard,
 )
 from app.bot.subscription import is_subscribed
 from app.core.config import settings
 from app.db.session import AsyncSessionLocal
 from app.models.referral import ReferralSource
+from app.models.user import User
 from app.repositories.referral import ReferralRepository
 from app.repositories.user import UserRepository
 from app.services import user_alerts
@@ -77,6 +84,12 @@ def welcome_text(first_name: str | None) -> str:
     )
 
 
+SURVEY_TEXT = (
+    "🤔 <b>How did you find us?</b>\n\nPick one — it helps us reach more students like you."
+)
+SURVEY_THANKS = "✅ <b>Thank you!</b> Your answer has been saved."
+
+
 def _full_name(tg_user: TgUser) -> str | None:
     return " ".join(p for p in (tg_user.first_name, tg_user.last_name) if p).strip() or None
 
@@ -121,6 +134,44 @@ async def pending_referral_code(user_id: int) -> str | None:
         return None
 
 
+# ---------------------------------------------------------------- survey helpers
+
+
+async def needs_survey(user_id: int) -> bool:
+    """True if the user hasn't answered "How did you find us?" yet."""
+    try:
+        async with AsyncSessionLocal() as session:
+            row = await session.execute(
+                select(User.referral_source).where(User.telegram_id == user_id)
+            )
+            found = row.first()
+            return found is not None and found.referral_source is None
+    except Exception as exc:  # never lock anyone out of the menu over the survey
+        logger.warning("bot_survey_lookup_failed", user_id=user_id, error=str(exc))
+        return False
+
+
+async def save_referral_source(user_id: int, source: str) -> bool:
+    """Store the first answer only. True if this call saved it."""
+    async with AsyncSessionLocal() as session:
+        result = await session.execute(
+            update(User)
+            .where(User.telegram_id == user_id, User.referral_source.is_(None))
+            .values(referral_source=source)
+        )
+        await session.commit()
+        return result.rowcount > 0
+
+
+async def subscribed_reply(
+    user_id: int, first_name: str | None, ref_code: str | None
+) -> tuple[str, InlineKeyboardMarkup]:
+    """What a subscribed user sees next: the survey (once), then the main menu."""
+    if await needs_survey(user_id):
+        return SURVEY_TEXT, referral_source_keyboard()
+    return welcome_text(first_name), main_menu_keyboard(ref_code)
+
+
 # ---------------------------------------------------------------- handlers
 
 
@@ -129,20 +180,26 @@ async def cmd_start(message: Message, bot: Bot, command: CommandObject, state: F
     tg_user = message.from_user
     await state.clear()  # /start always gets you out of a half-finished admin step
 
+    payload = (command.args or "").strip()
+    friend_id = parse_friend_code(payload)
+
     try:
         _, created = await register_bot_user(
             tg_user.id, tg_user.username, _full_name(tg_user), tg_user.language_code
         )
-        if created:  # already committed — no need to wait for visibility
+        # New users are reported after the subscription + survey, with their
+        # answer. Friend-QR users skip both, so they (and everyone when the
+        # alert can't be held back) are reported now. Already committed —
+        # no need to wait for visibility.
+        if created and (
+            friend_id is not None or not await user_alerts.defer_new_user_alert(tg_user.id)
+        ):
             user_alerts.schedule_new_user_alert(
                 tg_user.id, _full_name(tg_user), tg_user.username, wait_for_commit=False
             )
     except Exception as exc:
         logger.exception("bot_user_register_failed", user_id=tg_user.id, error=str(exc))
 
-    payload = (command.args or "").strip()
-
-    friend_id = parse_friend_code(payload)
     if friend_id is not None:
         # Scanned an add-friend QR with the phone camera. The Mini App doesn't
         # require the channel, so send them straight to the add-friend page.
@@ -164,9 +221,8 @@ async def cmd_start(message: Message, bot: Bot, command: CommandObject, state: F
     if ref_code:
         await complete_pending_referral(tg_user.id, subscribed=True)
 
-    await message.answer(
-        welcome_text(tg_user.first_name), reply_markup=main_menu_keyboard(ref_code)
-    )
+    text, markup = await subscribed_reply(tg_user.id, tg_user.first_name, ref_code)
+    await message.answer(text, reply_markup=markup)
 
 
 async def friend_link_reply(me: int, friend_id: int) -> dict:
@@ -209,12 +265,49 @@ async def cb_check_subscription(callback: CallbackQuery, bot: Bot) -> None:
     if ref_code:
         await complete_pending_referral(user_id, subscribed=True)
 
-    text = welcome_text(callback.from_user.first_name)
-    markup = main_menu_keyboard(ref_code)
+    text, markup = await subscribed_reply(user_id, callback.from_user.first_name, ref_code)
     try:
         await callback.message.edit_text(text, reply_markup=markup)
     except (TelegramBadRequest, AttributeError):
         await bot.send_message(user_id, text, reply_markup=markup)
+
+
+@router.callback_query(Src.filter())
+async def cb_referral_source(callback: CallbackQuery, callback_data: Src, bot: Bot) -> None:
+    tg_user = callback.from_user
+    source = callback_data.v
+    if source not in user_alerts.REFERRAL_SOURCES:
+        await callback.answer()
+        return
+
+    try:
+        saved = await save_referral_source(tg_user.id, source)
+    except Exception as exc:
+        logger.exception("bot_survey_save_failed", user_id=tg_user.id, error=str(exc))
+        await callback.answer("Something went wrong — please try again.", show_alert=True)
+        return
+    await callback.answer()
+
+    if saved:
+        logger.info("bot_survey_answered", user_id=tg_user.id, source=source)
+        if await user_alerts.claim_deferred_join(tg_user.id):
+            user_alerts.schedule_new_user_alert(
+                tg_user.id,
+                _full_name(tg_user),
+                tg_user.username,
+                wait_for_commit=False,
+                source=source,
+            )
+
+    try:
+        await callback.message.edit_text(SURVEY_THANKS)
+    except (TelegramBadRequest, AttributeError):
+        await bot.send_message(tg_user.id, SURVEY_THANKS)
+
+    ref_code = await pending_referral_code(tg_user.id)
+    await bot.send_message(
+        tg_user.id, welcome_text(tg_user.first_name), reply_markup=main_menu_keyboard(ref_code)
+    )
 
 
 @router.callback_query(Nav.filter(F.to == "menu"))

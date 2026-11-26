@@ -4,7 +4,7 @@ from urllib.parse import quote, urlencode
 
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 
-from app.bot.callbacks import Nav
+from app.bot.callbacks import Nav, Src
 from app.core.config import settings
 
 
@@ -64,6 +64,22 @@ def main_menu_keyboard(ref_code: str | None = None) -> InlineKeyboardMarkup:
         ],
         [btn("❓ Help", cb=Nav(to="help").pack())],
     )
+
+
+# (value, button text) for the "How did you find us?" survey, in display order.
+REFERRAL_SOURCE_BUTTONS: tuple[tuple[str, str], ...] = (
+    ("instagram", "📸 Instagram"),
+    ("friends", "👥 Friends / Family"),
+    ("telegram", "✈️ Telegram"),
+    ("google", "🔍 Google"),
+    ("youtube", "▶️ YouTube"),
+    ("other", "🌐 Other"),
+)
+
+
+def referral_source_keyboard() -> InlineKeyboardMarkup:
+    b = [btn(text, cb=Src(v=value).pack()) for value, text in REFERRAL_SOURCE_BUTTONS]
+    return kb(b[0:2], b[2:4], b[4:6])
 
 
 def open_page_keyboard(label: str, path: str) -> InlineKeyboardMarkup:

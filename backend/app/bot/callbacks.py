@@ -15,6 +15,12 @@ class Nav(CallbackData, prefix="nav"):
     to: str
 
 
+class Src(CallbackData, prefix="src"):
+    """ "How did you find us?" answer; v is a key of user_alerts.REFERRAL_SOURCES."""
+
+    v: str
+
+
 class Adm(CallbackData, prefix="adm"):
     """Admin panel sections: home, stats, pay, users, bc, promo, set, maint, close."""
 
