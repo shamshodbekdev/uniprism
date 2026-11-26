@@ -24,6 +24,7 @@ USER_COMMANDS = [
     BotCommand(command="start", description="Main menu"),
     BotCommand(command="profile", description="My profile"),
     BotCommand(command="wallet", description="Coins & top-ups"),
+    BotCommand(command="premium", description="UniSpeak Premium"),
     BotCommand(command="invite", description="Invite friends, earn coins"),
     BotCommand(command="live_chat", description="Study Together on video"),
     BotCommand(command="redeem", description="Redeem a promo code"),

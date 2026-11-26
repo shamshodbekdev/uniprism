@@ -62,7 +62,10 @@ def main_menu_keyboard(ref_code: str | None = None) -> InlineKeyboardMarkup:
             btn("👛 Wallet", web="/wallet", style="success"),
             btn("🎁 Invite Friends", web="/referral", style="success"),
         ],
-        [btn("❓ Help", cb=Nav(to="help").pack())],
+        [
+            btn("⭐ Premium", cb=Nav(to="premium").pack(), style="primary"),
+            btn("❓ Help", cb=Nav(to="help").pack()),
+        ],
     )
 
 
@@ -80,6 +83,19 @@ REFERRAL_SOURCE_BUTTONS: tuple[tuple[str, str], ...] = (
 def referral_source_keyboard() -> InlineKeyboardMarkup:
     b = [btn(text, cb=Src(v=value).pack()) for value, text in REFERRAL_SOURCE_BUTTONS]
     return kb(b[0:2], b[2:4], b[4:6])
+
+
+# Mini App Shop opens the Premium checkout straight away with ?plan=premium.
+PREMIUM_CHECKOUT_PATH = "/shop?plan=premium"
+
+
+def premium_keyboard(active: bool) -> InlineKeyboardMarkup:
+    label = "⭐ Extend Premium" if active else "⭐ Buy Premium"
+    return kb(
+        [btn(label, web=PREMIUM_CHECKOUT_PATH, style="success")],
+        [btn("🎤 Open UniSpeak", web="/unispeak")],
+        [btn("🏠 Main menu", cb=Nav(to="menu").pack())],
+    )
 
 
 def open_page_keyboard(label: str, path: str) -> InlineKeyboardMarkup:

@@ -1,15 +1,17 @@
 """
 User commands. Every feature lives in the Mini App, so commands are thin
 shortcuts that open the right screen: /help /profile /wallet /invite
-/live_chat, plus /redeem for promo codes and a friendly fallback.
+/live_chat /premium, plus /redeem for promo codes and a friendly fallback.
 """
 
 import html
+from datetime import timedelta, timezone
 
 from aiogram import Bot, F, Router
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.filters import Command, CommandObject, StateFilter
 from aiogram.types import CallbackQuery, Message
+from sqlalchemy import select
 
 from app.bot.callbacks import Nav
 from app.bot.keyboards.main import (
@@ -17,11 +19,15 @@ from app.bot.keyboards.main import (
     invite_keyboard,
     main_menu_keyboard,
     open_page_keyboard,
+    premium_keyboard,
     subscription_required_keyboard,
 )
 from app.bot.subscription import is_subscribed
 from app.core.app_state import is_admin
-from app.core.constants import REWARD_REFERRAL
+from app.core.constants import PREMIUM_DAYS, PREMIUM_PRICE_SOM, REWARD_REFERRAL
+from app.db.session import AsyncSessionLocal
+from app.models.user import User
+from app.services import premium
 from app.services.promo_service import PromoError, redeem
 from app.services.referral_service import referral_link_for
 
@@ -35,6 +41,7 @@ HELP_TEXT = (
     "/wallet — coins and purchases\n"
     "/invite — invite friends and earn coins\n"
     "/live_chat — study together on video (2-4 people)\n"
+    "/premium — UniSpeak Premium: unlimited speaking sessions\n"
     "/redeem <code>CODE</code> — redeem a promo code\n"
     "/help — this message\n\n"
     "<b>Coins</b>\n"
@@ -73,6 +80,62 @@ async def cb_help(callback: CallbackQuery, bot: Bot) -> None:
         await bot.send_message(
             callback.from_user.id, HELP_TEXT, reply_markup=back_to_menu_keyboard()
         )
+    await callback.answer()
+
+
+_TASHKENT = timezone(timedelta(hours=5))
+
+
+def premium_text(user: User | None) -> str:
+    text = (
+        "⭐ <b>UniSpeak Premium</b>\n\n"
+        "Unlimited sessions, priority AI, and more.\n\n"
+        "🎤 Unlimited IELTS, CEFR and Daily Talk sessions (free plan: 5 a day)\n"
+        f"💵 Price: <b>{PREMIUM_PRICE_SOM:,} UZS/month</b>\n"
+        "💳 Pay via <b>Uzcard / Humo</b> and upload the receipt — "
+        "we activate it within 1–2 hours."
+    )
+    if user is not None and premium.is_premium(user) and user.subscription_expires_at:
+        until = user.subscription_expires_at.astimezone(_TASHKENT).strftime("%d %b %Y")
+        text += (
+            f"\n\n✅ Your Premium is active until <b>{until}</b>. "
+            f"Paying again adds {PREMIUM_DAYS} more days."
+        )
+    return text
+
+
+async def premium_reply(user_id: int) -> dict:
+    """Message kwargs for /premium and the ⭐ Premium menu button."""
+    async with AsyncSessionLocal() as db:
+        row = (
+            await db.execute(
+                select(User.subscription_plan, User.subscription_expires_at).where(
+                    User.telegram_id == user_id
+                )
+            )
+        ).first()
+    user = (
+        User(telegram_id=user_id, subscription_plan=row[0], subscription_expires_at=row[1])
+        if row
+        else None
+    )
+    active = user is not None and premium.is_premium(user)
+    return {"text": premium_text(user), "reply_markup": premium_keyboard(active)}
+
+
+@router.message(Command("premium"))
+async def cmd_premium(message: Message, bot: Bot) -> None:
+    if await _gate(message, bot):
+        await message.answer(**await premium_reply(message.from_user.id))
+
+
+@router.callback_query(Nav.filter(F.to == "premium"))
+async def cb_premium(callback: CallbackQuery, bot: Bot) -> None:
+    reply = await premium_reply(callback.from_user.id)
+    try:
+        await callback.message.edit_text(**reply)
+    except (TelegramBadRequest, AttributeError):
+        await bot.send_message(callback.from_user.id, **reply)
     await callback.answer()
 
 

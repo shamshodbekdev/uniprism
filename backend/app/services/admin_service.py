@@ -21,6 +21,7 @@ from app.models.referral import Referral, ReferralStatus
 from app.models.transaction import CoinTransaction
 from app.models.university import University
 from app.models.user import User
+from app.services.premium import PLAN_PREMIUM
 
 # Uzbekistan time (UTC+5, no DST) — "today" in stats means the local day.
 LOCAL_TZ = timezone(timedelta(hours=5))
@@ -60,6 +61,7 @@ class Stats:
     # largest first; plus users who haven't answered.
     referral_sources: tuple[tuple[str, int, int], ...] = ()
     source_unanswered: int = 0
+    premium_active: int = 0  # UniSpeak Premium, not yet expired
 
 
 async def get_stats() -> Stats:
@@ -80,6 +82,10 @@ async def get_stats() -> Stats:
                     func.count().filter(User.last_active_at >= week_ago),
                     func.count().filter(User.is_banned.is_(True)),
                     func.coalesce(func.sum(User.coin_balance), 0),
+                    func.count().filter(
+                        User.subscription_plan == PLAN_PREMIUM,
+                        User.subscription_expires_at > func.now(),
+                    ),
                 ).select_from(User)
             )
         ).one()
@@ -139,6 +145,7 @@ async def get_stats() -> Stats:
             universities=await scalar(select(func.count()).select_from(University)),
             referral_sources=tuple(sources),
             source_unanswered=unanswered,
+            premium_active=int(user_counts[6]),
         )
 
 

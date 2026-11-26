@@ -46,7 +46,7 @@ from app.core.config import settings
 from app.models.payment import PaymentRequest
 from app.models.promo import PromoCode
 from app.models.user import User
-from app.services import admin_service as svc, promo_service
+from app.services import admin_service as svc, premium, promo_service
 from app.services.payment_bot_service import (
     AlreadyReviewedError,
     approve_payment,
@@ -313,7 +313,8 @@ async def cb_stats(callback: CallbackQuery, state: FSMContext) -> None:
         f"🆕 New today: <b>{st.new_today:,}</b>\n"
         f"⚡️ Active today: <b>{st.active_today:,}</b>\n"
         f"📅 Active this week: <b>{st.active_week:,}</b>\n"
-        f"🚫 Banned: <b>{st.banned_users:,}</b>\n\n"
+        f"🚫 Banned: <b>{st.banned_users:,}</b>\n"
+        f"⭐️ Premium subscribers: <b>{st.premium_active:,}</b>\n\n"
         "<b>Coins & payments</b>\n"
         f"🪙 Total coins issued: <b>{st.coins_issued:,}</b>\n"
         f"👛 Coins in wallets: <b>{st.coins_in_wallets:,}</b>\n"
@@ -339,7 +340,8 @@ def payment_text(payment: PaymentRequest, user: User | None, header: str) -> str
         f"{header}\n\n"
         f"🧾 Request <b>#{payment.id}</b>\n"
         f"👤 {user_label(user, payment.telegram_id)}\n"
-        f"📦 Package: <b>{payment.coins} coins</b> — <b>{payment.amount_som:,} so'm</b>\n"
+        f"📦 Package: <b>{premium.package_label(payment.package_id, payment.coins)}</b> — "
+        f"<b>{payment.amount_som:,} so'm</b>\n"
         f"👛 Current balance: <b>{user.coin_balance if user else 0:,}</b>\n"
         f"🕒 Submitted: {fmt_dt(payment.created_at)}"
     )
@@ -415,15 +417,32 @@ async def cb_payment_approve(callback: CallbackQuery, callback_data: Pay, bot: B
         return
 
     user = await svc.get_user(payment.telegram_id)
-    balance = f"\nYour balance is now <b>{user.coin_balance:,} coins</b>." if user else ""
-    await notify(
-        bot,
-        payment.telegram_id,
-        f"✅ <b>Payment approved!</b>\n\n<b>+{payment.coins} coins</b> have been added to your wallet.{balance}\n\nThank you for supporting UniPrism 💛",
-        kb([btn("👛 Open wallet", web="/wallet", style="success")]),
-    )
+    is_premium = premium.is_premium_package(payment.package_id)
+    if is_premium:
+        until = (
+            f" until <b>{fmt_dt(user.subscription_expires_at)}</b>"
+            if user and user.subscription_expires_at
+            else ""
+        )
+        await notify(
+            bot,
+            payment.telegram_id,
+            f"✅ <b>Payment approved!</b>\n\n⭐️ <b>UniSpeak Premium</b> is active{until}.\n"
+            "Enjoy unlimited UniSpeak sessions every day.\n\nThank you for supporting UniPrism 💛",
+            kb([btn("🎤 Open UniSpeak", web="/unispeak", style="success")]),
+        )
+        credited = "Premium activated"
+    else:
+        balance = f"\nYour balance is now <b>{user.coin_balance:,} coins</b>." if user else ""
+        await notify(
+            bot,
+            payment.telegram_id,
+            f"✅ <b>Payment approved!</b>\n\n<b>+{payment.coins} coins</b> have been added to your wallet.{balance}\n\nThank you for supporting UniPrism 💛",
+            kb([btn("👛 Open wallet", web="/wallet", style="success")]),
+        )
+        credited = f"+{payment.coins} coins credited"
     logger.info("payment_approved", payment_id=payment.id, admin_id=callback.from_user.id)
-    await callback.answer(f"✅ Approved #{payment.id} — +{payment.coins} coins credited")
+    await callback.answer(f"✅ Approved #{payment.id} — {credited}")
     if callback_data.src == "p":
         await render_pending(callback, callback_data.i)
     else:
@@ -432,7 +451,7 @@ async def cb_payment_approve(callback: CallbackQuery, callback_data: Pay, bot: B
             bot,
             callback.message.chat.id,
             callback.message.message_id,
-            f"✅ Approved by {name} · +{payment.coins}",
+            f"✅ Approved by {name} · {'⭐ Premium' if is_premium else f'+{payment.coins}'}",
         )
 
 
@@ -507,7 +526,7 @@ async def do_reject(bot: Bot, admin_id: int, payment_id: int, reason: str) -> Pa
         bot,
         payment.telegram_id,
         f"❌ <b>Payment request #{payment.id} was declined</b>\n\n"
-        f"📦 {payment.coins} coins — {payment.amount_som:,} so'm\n"
+        f"📦 {premium.package_label(payment.package_id, payment.coins)} — {payment.amount_som:,} so'm\n"
         f"📝 Reason: <i>{esc(reason)}</i>\n\n"
         "If you believe this is a mistake, contact @uniprism_support with your receipt.",
         kb([btn("👛 Open wallet", web="/wallet", style="primary")]),
@@ -592,6 +611,15 @@ async def msg_payment_reason(message: Message, state: FSMContext, bot: Bot) -> N
 # ================================================================ users
 
 
+def plan_line(u: User) -> str:
+    """UniSpeak plan + expiry for the admin user card."""
+    if premium.is_premium(u):
+        return f"⭐️ Plan: <b>Premium</b> · until {fmt_dt(u.subscription_expires_at)}"
+    if u.subscription_plan == premium.PLAN_PREMIUM and u.subscription_expires_at:
+        return f"📦 Plan: Free · Premium expired {fmt_dt(u.subscription_expires_at)}"
+    return "📦 Plan: Free"
+
+
 def card_text(card: svc.UserCard) -> str:
     u = card.user
     badges = []
@@ -611,6 +639,7 @@ def card_text(card: svc.UserCard) -> str:
         f"🔥 Streak: {u.streak_count} days\n"
         f"🎁 Referrals: {card.referrals_invited} invited · {card.referrals_completed} completed\n"
         f"💳 Payments: {card.payments_approved} approved of {card.payments_total}\n"
+        f"{plan_line(u)}\n"
         f"⭐️ Rating: {rating}\n\n"
         f"🗓 Joined: {fmt_dt(u.created_at)}\n"
         f"🕒 Last active: {ago(u.last_active_at)}"
