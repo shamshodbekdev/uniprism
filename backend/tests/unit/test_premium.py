@@ -94,8 +94,10 @@ def test_extend_premium_new_active_and_expired():
 
 
 def test_package_label_and_price():
-    assert PREMIUM_PRICE_SOM == 40_000
+    assert PREMIUM_PRICE_SOM == 40_000 and PREMIUM_PACKAGE == "premium_40k"
     assert premium.package_label(PREMIUM_PACKAGE, 0) == "⭐ UniSpeak Premium · 30 days"
+    # Requests made by the first Premium release still read as Premium.
+    assert premium.plan_for_package("premium_month") == "premium"
     assert premium.package_label("pack_50", 50) == "50 coins"
 
 
@@ -271,13 +273,14 @@ def test_main_menu_has_premium_button():
 
 def test_premium_text_and_keyboard():
     text = commands.premium_text(None)
-    assert "UniSpeak Premium" in text and "Unlimited sessions, priority AI, and more." in text
+    assert "Premium" in text and "Unlimited sessions, priority AI." in text
     assert "40,000 UZS/month" in text and "Uzcard / Humo" in text
     from app.bot.keyboards.main import premium_keyboard
 
-    buy = premium_keyboard(active=False).inline_keyboard[0][0]
-    assert buy.text == "⭐ Buy Premium" and buy.web_app.url.endswith(PREMIUM_CHECKOUT_PATH)
-    assert premium_keyboard(active=True).inline_keyboard[0][0].text == "⭐ Extend Premium"
+    buy = premium_keyboard("free").inline_keyboard[0][0]
+    assert buy.text == "⭐ Premium - 40,000 UZS/month"
+    assert buy.web_app.url.endswith(PREMIUM_CHECKOUT_PATH)
+    assert premium_keyboard("premium").inline_keyboard[0][0].text.startswith("⭐ Extend Premium")
 
     active = User(
         telegram_id=1,
@@ -328,5 +331,7 @@ async def test_cmd_premium_replies(monkeypatch, db_session):
 
     msg = SimpleNamespace(from_user=SimpleNamespace(id=u.telegram_id), answer=answer)
     await commands.cmd_premium(msg, bot=None)
-    assert "UniSpeak Premium" in answers[0]["text"]
-    assert answers[0]["reply_markup"].inline_keyboard[0][0].text == "⭐ Buy Premium"
+    assert "Premium" in answers[0]["text"] and "VIP" in answers[0]["text"]
+    rows = answers[0]["reply_markup"].inline_keyboard
+    assert rows[0][0].text == "⭐ Premium - 40,000 UZS/month"
+    assert rows[1][0].text == "👑 VIP - 75,000 UZS/month"
