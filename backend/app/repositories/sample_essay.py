@@ -18,8 +18,12 @@ class SampleEssayRepository:
         search: str | None = None,
         offset: int = 0,
         limit: int = 20,
+        vip_only: bool = False,
     ) -> tuple[list[SampleEssay], int]:
-        stmt = select(SampleEssay).where(SampleEssay.is_published.is_(True))
+        """Public essays, or with ``vip_only`` the VIP exclusives."""
+        stmt = select(SampleEssay).where(
+            SampleEssay.is_published.is_(True), SampleEssay.vip_only.is_(vip_only)
+        )
 
         if category:
             stmt = stmt.where(SampleEssay.category == category)
@@ -38,11 +42,14 @@ class SampleEssayRepository:
         rows = (await self.db.execute(stmt)).scalars().all()
         return list(rows), total
 
-    async def get_by_id(self, essay_id: int) -> SampleEssay | None:
+    async def get_by_id(self, essay_id: int, *, vip: bool = False) -> SampleEssay | None:
+        """A published essay; VIP exclusives only when ``vip`` is set."""
         stmt = select(SampleEssay).where(
             SampleEssay.id == essay_id,
             SampleEssay.is_published.is_(True),
         )
+        if not vip:
+            stmt = stmt.where(SampleEssay.vip_only.is_(False))
         return (await self.db.execute(stmt)).scalar_one_or_none()
 
     async def increment_view(self, essay: SampleEssay) -> None:
@@ -52,7 +59,7 @@ class SampleEssayRepository:
     async def list_categories(self) -> list[str]:
         stmt = (
             select(SampleEssay.category)
-            .where(SampleEssay.is_published.is_(True))
+            .where(SampleEssay.is_published.is_(True), SampleEssay.vip_only.is_(False))
             .distinct()
             .order_by(SampleEssay.category)
         )
@@ -61,7 +68,7 @@ class SampleEssayRepository:
     async def list_universities(self) -> list[str]:
         stmt = (
             select(SampleEssay.university)
-            .where(SampleEssay.is_published.is_(True))
+            .where(SampleEssay.is_published.is_(True), SampleEssay.vip_only.is_(False))
             .distinct()
             .order_by(SampleEssay.university)
         )

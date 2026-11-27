@@ -79,6 +79,8 @@ class Settings(BaseSettings):
     # Public channel users must join (bot gate + referral qualification)
     telegram_channel_username: str = "@Uni_Prism"
     telegram_channel_url: str = "https://t.me/uni_prism"
+    # VIP 1-on-1 support: the admin / mentor chat VIP users are sent to.
+    vip_support_url: str = "https://t.me/uniprism_support"
 
     @property
     def admin_ids_list(self) -> list[int]:

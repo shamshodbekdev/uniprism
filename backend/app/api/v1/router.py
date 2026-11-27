@@ -24,6 +24,7 @@ from app.api.v1.endpoints import (
     social,
     upload,
     users,
+    vip,
     wallet,
 )
 
@@ -33,6 +34,7 @@ api_router.include_router(health.router, prefix="/health", tags=["Health"])
 api_router.include_router(auth.router, prefix="/auth", tags=["Auth"])
 api_router.include_router(users.router, prefix="/users", tags=["Users"])
 api_router.include_router(wallet.router, prefix="/wallet", tags=["Wallet"])
+api_router.include_router(vip.router, prefix="/vip", tags=["VIP"])
 api_router.include_router(referral.router, prefix="/referral", tags=["Referral"])
 api_router.include_router(leads.router, prefix="/leads", tags=["Leads"])
 api_router.include_router(quiz.router, prefix="/quiz", tags=["Quiz"])
