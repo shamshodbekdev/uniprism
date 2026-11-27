@@ -35,6 +35,7 @@ const AddFriend = lazy(() => import("@/pages/AddFriend"));
 const AIChat = lazy(() => import("@/pages/AIChat"));
 const FacultyConnect = lazy(() => import("@/pages/FacultyConnect"));
 const Referral = lazy(() => import("@/pages/Referral"));
+const Vip = lazy(() => import("@/pages/Vip"));
 
 export function AppRouter() {
   useFriendLinkCapture();
@@ -46,6 +47,7 @@ export function AppRouter() {
         <Route path={ROUTES.HOME} element={<AppShell><Home /></AppShell>} />
         <Route path={ROUTES.WALLET} element={<AppShell title="Wallet" showBack><Wallet /></AppShell>} />
         <Route path={ROUTES.SHOP} element={<AppShell title="Shop" showBack><Shop /></AppShell>} />
+        <Route path={ROUTES.VIP} element={<AppShell title="VIP Club" showBack><Vip /></AppShell>} />
         <Route path={ROUTES.ESSAY_AUDIT} element={<AppShell title="Essay Audit" showBack><EssayAudit /></AppShell>} />
         <Route path={ROUTES.MATCH_RATE} element={<AppShell title="Match Rate" showBack><MatchRate /></AppShell>} />
         <Route path={ROUTES.QUIZ} element={<AppShell title="Flash Quiz" showBack><Quiz /></AppShell>} />

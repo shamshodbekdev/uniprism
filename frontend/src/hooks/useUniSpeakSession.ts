@@ -80,6 +80,7 @@ type ServerMessage =
 const CLOSE_MESSAGES: Record<number, string> = {
   4400: "Could not start the session. Please try again.",
   4401: "Your login expired. Close and reopen UniPrism, then try again.",
+  4402: "Personal Mentor is a VIP feature. Get VIP to unlock it.",
   4403: "Your account has been suspended.",
   4409: "You already have a UniSpeak session open (maybe in another tab).",
   4429: "You've used all 5 free UniSpeak sessions for today. Come back tomorrow, or get Premium for unlimited sessions.",

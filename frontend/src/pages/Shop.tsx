@@ -9,7 +9,15 @@ import { useToastStore } from "@/store/toastStore";
 import { useUserStore } from "@/store/userStore";
 import { paymentService } from "@/services/paymentService";
 import { formatSom, formatRelative } from "@/lib/format";
-import { PREMIUM_PACKAGE_ID, type CoinPackage, type PaymentRequestPublic } from "@/types/payment";
+import {
+  PLAN_DAYS,
+  PLAN_PRICES,
+  PREMIUM_PACKAGE_ID,
+  VIP_PACKAGE_ID,
+  planForPackage,
+  type CoinPackage,
+  type PaymentRequestPublic,
+} from "@/types/payment";
 
 const PACKAGES: CoinPackage[] = [
   { id: "pack_10", coins: 10, price: 10_000, label: "STARTER", tier: "starter" },
@@ -17,20 +25,48 @@ const PACKAGES: CoinPackage[] = [
   { id: "pack_100", coins: 100, price: 75_000, label: "MAX", tier: "max" },
 ];
 
-// Keep in sync with backend PREMIUM_PRICE_SOM / PREMIUM_DAYS (core/constants.py).
 const PREMIUM: CoinPackage = {
   id: PREMIUM_PACKAGE_ID,
   coins: 0,
-  price: 40_000,
+  price: PLAN_PRICES.premium,
   label: "UNISPEAK PREMIUM",
   tier: "premium",
 };
-const PREMIUM_DAYS = 30;
+const VIP: CoinPackage = {
+  id: VIP_PACKAGE_ID,
+  coins: 0,
+  price: PLAN_PRICES.vip,
+  label: "UNISPEAK VIP",
+  tier: "vip",
+};
 
-const isPremium = (id: string) => id === PREMIUM_PACKAGE_ID;
-/** What a package / payment buys, e.g. "50 coins" or "UniSpeak Premium · 30 days". */
-const packageTitle = (id: string, coins: number) =>
-  isPremium(id) ? `UniSpeak Premium · ${PREMIUM_DAYS} days` : `${coins} coins`;
+const PLAN_CARDS = [
+  {
+    pkg: PREMIUM,
+    name: "Premium",
+    headline: "Unlimited sessions, priority AI",
+    perks: ["Unlimited UniSpeak sessions, all sections", "Priority AI: your scores come first"],
+    icon: "star-filled" as const,
+    className: "bg-gradient-to-br from-gold to-accent shadow-gold/30",
+  },
+  {
+    pkg: VIP,
+    name: "VIP",
+    headline: "Everything in Premium, plus",
+    perks: ["Personal AI Mentor", "Exclusive materials", "1-on-1 support", "Early access to new features"],
+    icon: "crown" as const,
+    className: "bg-gradient-to-br from-violet-600 to-fuchsia-600 shadow-fuchsia-500/30",
+  },
+];
+
+const isPlan = (id: string) => planForPackage(id) !== null;
+/** What a package / payment buys, e.g. "50 coins" or "UniSpeak VIP · 30 days". */
+const packageTitle = (id: string, coins: number) => {
+  const plan = planForPackage(id);
+  if (plan === "vip") return `UniSpeak VIP · ${PLAN_DAYS} days`;
+  if (plan === "premium") return `UniSpeak Premium · ${PLAN_DAYS} days`;
+  return `${coins} coins`;
+};
 
 function premiumUntil(iso: string | null | undefined): string | null {
   if (!iso) return null;
@@ -47,7 +83,8 @@ export default function Shop() {
   const showToast = useToastStore((s) => s.show);
   const user = useUserStore((s) => s.user);
   const [params, setParams] = useSearchParams();
-  const premiumActiveUntil = user?.is_premium ? premiumUntil(user.subscription_expires_at) : null;
+  const activePlan = user?.is_vip ? "vip" : user?.is_premium ? "premium" : "free";
+  const activeUntil = activePlan !== "free" ? premiumUntil(user?.subscription_expires_at) : null;
 
   const [selectedPkg, setSelectedPkg] = useState<CoinPackage | null>(null);
   const [stage, setStage] = useState<ModalStage>("instructions");
@@ -72,10 +109,11 @@ export default function Shop() {
     if (user) loadHistory();
   }, [user]);
 
-  // /shop?plan=premium (bot "Buy Premium" button, UniSpeak upsell) → open checkout.
+  // /shop?plan=premium|vip (bot /premium buttons, UniSpeak upsell) → open that checkout.
   useEffect(() => {
-    if (params.get("plan") === "premium") {
-      openModal(PREMIUM);
+    const plan = params.get("plan");
+    if (plan === "premium" || plan === "vip") {
+      openModal(plan === "vip" ? VIP : PREMIUM);
       setParams({}, { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -147,34 +185,72 @@ export default function Shop() {
         </Card>
       </motion.div>
 
-      {/* UniSpeak Premium */}
-      <motion.button
-        type="button"
-        onClick={() => openModal(PREMIUM)}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        whileTap={{ scale: 0.98 }}
-        className="relative w-full overflow-hidden rounded-3xl bg-gradient-to-br from-gold to-accent p-5 text-left text-white shadow-lg shadow-gold/30"
-      >
-        <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/15" />
-        <div className="relative flex items-center gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm">
-            <Icon name="star-filled" size={28} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-white/85">UniSpeak Premium</p>
-            <p className="mt-0.5 text-lg font-extrabold leading-tight">Unlimited speaking sessions</p>
-            <p className="mt-1 text-xs text-white/85">
-              {premiumActiveUntil
-                ? `Active until ${premiumActiveUntil} · tap to add ${PREMIUM_DAYS} days`
-                : `IELTS, CEFR & Daily Talk with no daily limit · ${formatSom(PREMIUM.price)}/month`}
-            </p>
-          </div>
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/25">
-            <Icon name="chevron-right" size={20} />
-          </div>
+      {/* Plans: Premium and VIP */}
+      <div>
+        <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-content-faint">UniSpeak plans</h2>
+        <div className="grid gap-3">
+          {PLAN_CARDS.map((card, i) => {
+            const tier = card.pkg.tier as "premium" | "vip";
+            const current = activePlan === tier;
+            // VIP already includes everything in Premium.
+            const included = tier === "premium" && activePlan === "vip";
+            const status = current
+              ? `Active until ${activeUntil} · tap to add ${PLAN_DAYS} days`
+              : included
+                ? "Included in your VIP plan"
+                : tier === "vip" && activePlan === "premium"
+                  ? "Upgrade: your Premium days left carry over"
+                  : `${formatSom(card.pkg.price)} / ${PLAN_DAYS} days`;
+            return (
+              <motion.button
+                key={card.pkg.id}
+                type="button"
+                onClick={() => openModal(card.pkg)}
+                disabled={included}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.08 }}
+                whileTap={included ? undefined : { scale: 0.98 }}
+                className={`relative w-full overflow-hidden rounded-3xl p-5 text-left text-white shadow-lg disabled:opacity-60 ${card.className}`}
+              >
+                <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/15" />
+                {current && (
+                  <span className="absolute right-3 top-3 rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                    Your plan
+                  </span>
+                )}
+                <div className="relative flex items-start gap-4">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm">
+                    <Icon name={card.icon} size={28} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-white/85">{card.name}</p>
+                    <p className="mt-0.5 text-lg font-extrabold leading-tight">
+                      {formatSom(card.pkg.price)}
+                      <span className="text-sm font-semibold text-white/80"> / month</span>
+                    </p>
+                    <p className="mt-1 text-xs font-semibold text-white/90">{card.headline}</p>
+                    <ul className="mt-1.5 space-y-0.5">
+                      {card.perks.map((perk) => (
+                        <li key={perk} className="flex items-center gap-1.5 text-xs text-white/90">
+                          <Icon name="check" size={12} strokeWidth={3} /> {perk}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-2 text-[11px] font-semibold text-white/80">{status}</p>
+                  </div>
+                  {!included && (
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center self-center rounded-full bg-white/25">
+                      <Icon name="chevron-right" size={20} />
+                    </div>
+                  )}
+                </div>
+              </motion.button>
+            );
+          })}
+          <p className="px-1 text-[11px] text-content-faint">Free plan: 5 UniSpeak sessions a day, all sections.</p>
         </div>
-      </motion.button>
+      </div>
 
       {/* Packages */}
       <div className="grid gap-3">
@@ -282,13 +358,17 @@ export default function Shop() {
               </button>
               <div className="flex-1">
                 <h2 className="text-base font-bold text-content-primary">
-                  {isPremium(selectedPkg.id) ? "Get UniSpeak Premium" : "Top Up Balance"}
+                  {planForPackage(selectedPkg.id) === "vip"
+                    ? "Get UniSpeak VIP"
+                    : isPlan(selectedPkg.id)
+                      ? "Get UniSpeak Premium"
+                      : "Top Up Balance"}
                 </h2>
                 <p className="text-xs text-content-muted">
                   {packageTitle(selectedPkg.id, selectedPkg.coins)} · {formatSom(selectedPkg.price)}
                 </p>
               </div>
-              {!isPremium(selectedPkg.id) && (
+              {!isPlan(selectedPkg.id) && (
                 <div className="rounded-full bg-gold-soft px-3 py-1.5 text-xs font-bold text-gold">
                   {user?.coin_balance ?? 0} coins
                 </div>
@@ -416,8 +496,10 @@ export default function Shop() {
                   <h3 className="mt-6 text-2xl font-bold text-content-primary">Request Submitted!</h3>
                   <p className="mt-3 max-w-xs text-sm text-content-muted">
                     Our admin will verify your payment within 1–2 hours.{" "}
-                    {isPremium(selectedPkg.id) ? (
-                      <>Once approved, <b className="text-content-primary">UniSpeak Premium</b> unlocks unlimited sessions for {PREMIUM_DAYS} days.</>
+                    {planForPackage(selectedPkg.id) === "vip" ? (
+                      <>Once approved, <b className="text-content-primary">UniSpeak VIP</b> unlocks unlimited sessions, your Personal Mentor, exclusive materials and 1-on-1 support for {PLAN_DAYS} days.</>
+                    ) : isPlan(selectedPkg.id) ? (
+                      <>Once approved, <b className="text-content-primary">UniSpeak Premium</b> unlocks unlimited sessions for {PLAN_DAYS} days.</>
                     ) : (
                       <>Once approved, <b className="text-content-primary">{selectedPkg.coins} coins</b> will be added to your balance.</>
                     )}

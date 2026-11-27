@@ -19,7 +19,12 @@ export interface Variant {
   flag?: string;
   /** Shown before and during the session (e.g. harsh-language roleplay). */
   warning?: string;
+  /** VIP plan only (backend Scenario.vip_only); the server closes with 4402 otherwise. */
+  vip?: boolean;
 }
+
+/** The VIP Personal Mentor scenario (Daily Talk section). */
+export const MENTOR_SCENARIO = "daily_mentor";
 
 export const ROLEPLAY_WARNING = "This is a roleplay. The AI may use harsh language. Do not take it personally.";
 
@@ -106,6 +111,14 @@ export const SECTIONS: Section[] = [
         warning: ROLEPLAY_WARNING,
       },
       { key: "daily_frustrated", title: "Frustrated", subtitle: "Tired, asks your advice", minutes: 10, emotion: "frustrated" },
+      {
+        key: MENTOR_SCENARIO,
+        title: "Personal Mentor",
+        subtitle: "VIP · knows your results, coaches your weak spots",
+        minutes: 10,
+        emotion: "happy",
+        vip: true,
+      },
     ],
     tips: [
       "Ask questions back. Real conversations go both ways.",
@@ -184,8 +197,10 @@ export interface Quota {
   used: number;
   remaining: number;
   resets_at: string;
-  /** UniSpeak Premium: no daily limit (limit/remaining are then placeholders). */
+  /** Premium or VIP: no daily limit (limit/remaining are then placeholders). */
   unlimited?: boolean;
+  /** Plan in force. */
+  plan?: "free" | "premium" | "vip";
 }
 
 export interface TranscriptTurn {

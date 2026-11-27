@@ -103,6 +103,7 @@ import {
   AwardIcon,
   HeadphonesIcon,
   HistoryIcon,
+  CrownIcon,
   MaximizeIcon,
   MinimizeIcon,
 } from "./misc";
@@ -215,6 +216,7 @@ const ICONS: Record<
   award: AwardIcon,
   headphones: HeadphonesIcon,
   history: HistoryIcon,
+  crown: CrownIcon,
 };
 
 export function Icon({ name, ...props }: IconPropsWithName) {

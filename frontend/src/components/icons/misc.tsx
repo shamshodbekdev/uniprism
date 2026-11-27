@@ -464,3 +464,12 @@ export function HistoryIcon({ size = 24, strokeWidth = 1.75, ...rest }: IconProp
     </svg>
   );
 }
+
+export function CrownIcon({ size = 24, strokeWidth = 2, ...rest }: IconProps) {
+  return (
+    <svg {...baseProps} width={size} height={size} strokeWidth={strokeWidth} {...rest}>
+      <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" />
+      <path d="M5 19h14" />
+    </svg>
+  );
+}

@@ -105,4 +105,5 @@ export type IconName =
   | "plane"
   | "award"
   | "headphones"
-  | "history";
+  | "history"
+  | "crown";

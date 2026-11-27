@@ -17,8 +17,10 @@ export const ROUTES = {
   HOME: "/",
   WALLET: "/wallet",
   SHOP: "/shop",
-  /** Shop with the UniSpeak Premium checkout already open. */
+  /** Shop with the Premium / VIP checkout already open. */
   PREMIUM_CHECKOUT: "/shop?plan=premium",
+  VIP_CHECKOUT: "/shop?plan=vip",
+  VIP: "/vip",
   ESSAY_AUDIT: "/essay-audit",
   MATCH_RATE: "/match-rate",
   QUIZ: "/quiz",

@@ -55,7 +55,15 @@ export default function UniSpeakHub() {
         </div>
         {quota?.unlimited && (
           <div className="relative mt-4 flex items-center gap-1.5 text-xs font-semibold">
-            <Icon name="star-filled" size={13} /> Premium · unlimited sessions
+            {quota.plan === "vip" ? (
+              <>
+                <Icon name="crown" size={13} /> VIP · unlimited sessions
+              </>
+            ) : (
+              <>
+                <Icon name="star-filled" size={13} /> Premium · unlimited sessions
+              </>
+            )}
           </div>
         )}
         {quota && !quota.unlimited && (
@@ -83,6 +91,25 @@ export default function UniSpeakHub() {
           </div>
         )}
       </motion.div>
+
+      {/* VIP Club */}
+      <Link
+        to={ROUTES.VIP}
+        className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 p-3.5 text-white shadow-sm active:scale-[0.99]"
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/20">
+          <Icon name="crown" size={22} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold">VIP Club</span>
+          <span className="block text-xs text-white/85">
+            {quota?.plan === "vip"
+              ? "Your mentor, exclusive materials and 1-on-1 support"
+              : "Personal Mentor, exclusive materials, 1-on-1 support"}
+          </span>
+        </span>
+        <Icon name="chevron-right" size={18} className="shrink-0 text-white/80" />
+      </Link>
 
       {/* Sections */}
       <motion.div variants={list} initial="hidden" animate="show" className="space-y-2.5">

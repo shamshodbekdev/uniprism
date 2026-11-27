@@ -20,9 +20,14 @@ export interface User {
   notify_deadlines: boolean;
   notify_email: boolean;
   /** UniSpeak Premium: unlimited UniSpeak sessions while active. */
-  subscription_plan?: "free" | "premium";
+  subscription_plan?: "free" | "premium" | "vip";
   subscription_expires_at?: string | null;
+  /** Plan in force ("free" once a paid plan expires). */
+  plan?: "free" | "premium" | "vip";
+  /** Premium benefits: unlimited UniSpeak, priority AI (VIP includes them). */
   is_premium?: boolean;
+  /** VIP-only features: Personal Mentor, exclusive materials, 1-on-1 support. */
+  is_vip?: boolean;
   created_at: string;
 }
 

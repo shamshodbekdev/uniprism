@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 
 import { Card } from "@/components/ui/Card";
@@ -74,11 +74,16 @@ function VariantPicker({
               role="radio"
               aria-checked={selected}
               onClick={() => onChange(v.key)}
-              className={`flex flex-col items-center rounded-2xl border p-3 text-center transition-colors ${
-                selected ? "border-accent bg-accent-soft" : "border-border bg-surface-elevated hover:border-accent/40"
-              }`}
+              className={`relative flex flex-col items-center rounded-2xl border p-3 text-center transition-colors ${
+                v.vip ? "col-span-2" : ""
+              } ${selected ? "border-accent bg-accent-soft" : "border-border bg-surface-elevated hover:border-accent/40"}`}
             >
-              <Avatar emotion={v.emotion ?? "neutral"} gender={gender} size={64} />
+              {v.vip && (
+                <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                  <Icon name="crown" size={11} /> VIP
+                </span>
+              )}
+              <Avatar emotion={v.emotion ?? "neutral"} gender={gender} glasses={v.vip} size={64} />
               <span className="mt-1 text-sm font-semibold text-content-primary">{v.title}</span>
               <span className="text-[11px] leading-tight text-content-muted">{v.subtitle}</span>
             </button>
@@ -203,9 +208,13 @@ function SectionFlow({ section }: { section: Section }) {
   const navigate = useNavigate();
   const live = useUniSpeakSession();
   const [prefs] = useState(loadPrefs);
-  const [variantKey, setVariantKey] = useState(
-    () => prefs.variants?.[section.id] ?? section.variants[0].key,
-  );
+  // ?v=<scenario> preselects a variant (e.g. the VIP page's "Start a mentor session").
+  const [params] = useSearchParams();
+  const [variantKey, setVariantKey] = useState(() => {
+    const wanted = params.get("v");
+    if (wanted && section.variants.some((v) => v.key === wanted)) return wanted;
+    return prefs.variants?.[section.id] ?? section.variants[0].key;
+  });
   const [voice, setVoice] = useState<Gender>(prefs.voice ?? "female");
   const [uzbek, setUzbek] = useState(prefs.uzbek ?? true);
   const [university, setUniversity] = useState(prefs.university ?? "");
@@ -227,10 +236,14 @@ function SectionFlow({ section }: { section: Section }) {
   }, [live.status]);
 
   const unlimited = live.quota?.unlimited === true;
+  const isVip = live.quota?.plan === "vip";
   const outOfSessions = !unlimited && live.quota?.remaining === 0;
+  const needsVip = variant.vip === true && live.quota !== null && !isVip;
   const quotaLabel = (q: NonNullable<typeof live.quota>, short: boolean) =>
     q.unlimited
-      ? "⭐ Premium · unlimited"
+      ? q.plan === "vip"
+        ? "👑 VIP · unlimited"
+        : "⭐ Premium · unlimited"
       : short
         ? `${q.remaining}/${q.limit} sessions left today`
         : `${q.remaining} of ${q.limit} sessions left today`;
@@ -341,7 +354,12 @@ function SectionFlow({ section }: { section: Section }) {
         </Card>
 
         <div className="space-y-2">
-          {outOfSessions ? (
+          {needsVip ? (
+            <Button fullWidth size="lg" onClick={() => navigate(ROUTES.VIP_CHECKOUT)}>
+              <Icon name="crown" size={18} />
+              VIP only · Get VIP
+            </Button>
+          ) : outOfSessions ? (
             <Button fullWidth size="lg" onClick={() => navigate(ROUTES.PREMIUM_CHECKOUT)}>
               <Icon name="star-filled" size={18} />
               Free sessions used · Get Premium
@@ -349,7 +367,7 @@ function SectionFlow({ section }: { section: Section }) {
           ) : (
             <Button fullWidth size="lg" onClick={begin} disabled={missingSchool}>
               <Icon name="mic" size={18} />
-              {unlimited ? "Start speaking · Premium" : "Start speaking · Free"}
+              {isVip ? "Start speaking · VIP" : unlimited ? "Start speaking · Premium" : "Start speaking · Free"}
             </Button>
           )}
           <p className="flex items-center justify-center gap-1.5 text-[11px] text-content-faint">
