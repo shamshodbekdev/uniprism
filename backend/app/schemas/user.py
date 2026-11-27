@@ -39,7 +39,7 @@ class UserPublic(BaseModel):
     notify_deadlines: bool = True
     notify_email: bool = False
 
-    # UniSpeak Premium (is_premium = plan "premium" and not yet expired)
+    # Paid plan as stored; `plan` is the one in force (an expired plan is "free").
     subscription_plan: str = "free"
     subscription_expires_at: datetime | None = None
 
@@ -47,8 +47,20 @@ class UserPublic(BaseModel):
 
     @computed_field  # type: ignore[prop-decorator]
     @property
+    def plan(self) -> str:
+        return premium.active_plan(self.subscription_plan, self.subscription_expires_at)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
     def is_premium(self) -> bool:
-        return premium.is_active(self.subscription_plan, self.subscription_expires_at)
+        """Premium benefits: unlimited sessions, priority AI (VIP includes them)."""
+        return self.plan != premium.PLAN_FREE
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def is_vip(self) -> bool:
+        """VIP-only features: Personal Mentor, exclusive materials, 1-on-1 support."""
+        return self.plan == premium.PLAN_VIP
 
 
 class UserUpdateMe(BaseModel):

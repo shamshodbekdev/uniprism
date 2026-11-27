@@ -17,7 +17,7 @@ from app.db.session import AsyncSessionLocal
 from app.models.payment import PaymentRequest
 from app.models.transaction import CoinTransaction
 from app.models.user import User
-from app.services.premium import extend_premium, is_premium_package
+from app.services.premium import extend_plan, plan_for_package
 
 
 class AlreadyReviewedError(Exception):
@@ -109,8 +109,9 @@ async def approve_payment(request_id: int, admin_id: int) -> PaymentRequest | No
         payment.status = "APPROVED"
         payment.reviewed_by = admin_id
         payment.reviewed_at = datetime.now(UTC).replace(tzinfo=None)
-        if user is not None and is_premium_package(payment.package_id):
-            extend_premium(user)
+        plan = plan_for_package(payment.package_id)
+        if user is not None and plan is not None:
+            extend_plan(user, plan)
         elif user is not None:
             user.coin_balance += payment.coins
             reason = f"PURCHASE_{payment.coins}"

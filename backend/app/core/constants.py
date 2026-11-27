@@ -83,11 +83,16 @@ COIN_PACKAGE_SIZES: dict[CoinPackage, int] = {
 }
 COST_MATCH_ASSESSMENT = COST_MATCH_RATE  # Match Rate endpoint
 
-# UniSpeak Premium: unlimited UniSpeak sessions, bought with the same manual
-# receipt flow as coins (payment_requests.package_id = PREMIUM_PACKAGE, coins 0).
-PREMIUM_PACKAGE = "premium_month"
+# Paid plans (app/services/premium.py), bought with the same manual receipt
+# flow as coins (payment_requests.package_id = a PLAN_PACKAGES key, coins 0).
+# Keep prices in sync with frontend/src/types/payment.ts.
+PLAN_DAYS = 30
 PREMIUM_PRICE_SOM = 40_000
-PREMIUM_DAYS = 30
+VIP_PRICE_SOM = 75_000
+PREMIUM_PACKAGE = "premium_40k"
+VIP_PACKAGE = "vip_75k"
+LEGACY_PREMIUM_PACKAGE = "premium_month"  # first Premium release (Nov 2026)
+PREMIUM_DAYS = PLAN_DAYS
 
 COST_SCHOLARSHIP_MATCH = 0  # free
 
