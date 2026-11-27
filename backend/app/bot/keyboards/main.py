@@ -6,6 +6,7 @@ from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 
 from app.bot.callbacks import Nav, Src
 from app.core.config import settings
+from app.core.constants import PREMIUM_PRICE_SOM, VIP_PRICE_SOM
 
 
 def webapp_url(path: str = "/") -> str:
@@ -85,17 +86,29 @@ def referral_source_keyboard() -> InlineKeyboardMarkup:
     return kb(b[0:2], b[2:4], b[4:6])
 
 
-# Mini App Shop opens the Premium checkout straight away with ?plan=premium.
+# Mini App Shop opens that plan's checkout straight away with ?plan=premium|vip.
 PREMIUM_CHECKOUT_PATH = "/shop?plan=premium"
+VIP_CHECKOUT_PATH = "/shop?plan=vip"
 
 
-def premium_keyboard(active: bool) -> InlineKeyboardMarkup:
-    label = "⭐ Extend Premium" if active else "⭐ Buy Premium"
-    return kb(
-        [btn(label, web=PREMIUM_CHECKOUT_PATH, style="success")],
-        [btn("🎤 Open UniSpeak", web="/unispeak")],
-        [btn("🏠 Main menu", cb=Nav(to="menu").pack())],
-    )
+def premium_keyboard(plan: str = "free") -> InlineKeyboardMarkup:
+    """/premium: one button per tier, each opening the Shop with that package."""
+    premium_label = f"⭐ Premium - {PREMIUM_PRICE_SOM:,} UZS/month"
+    vip_label = f"👑 VIP - {VIP_PRICE_SOM:,} UZS/month"
+    if plan == "premium":
+        premium_label = f"⭐ Extend Premium - {PREMIUM_PRICE_SOM:,} UZS"
+        vip_label = f"👑 Upgrade to VIP - {VIP_PRICE_SOM:,} UZS"
+    elif plan == "vip":
+        vip_label = f"👑 Extend VIP - {VIP_PRICE_SOM:,} UZS"
+    rows = [[btn(premium_label, web=PREMIUM_CHECKOUT_PATH, style="primary")]]
+    if plan == "vip":  # VIP already includes Premium
+        rows = []
+    rows.append([btn(vip_label, web=VIP_CHECKOUT_PATH, style="success")])
+    if plan == "vip":
+        rows.append([btn("👑 Open VIP Club", web="/vip")])
+    rows.append([btn("🎤 Open UniSpeak", web="/unispeak")])
+    rows.append([btn("🏠 Main menu", cb=Nav(to="menu").pack())])
+    return kb(*rows)
 
 
 def open_page_keyboard(label: str, path: str) -> InlineKeyboardMarkup:

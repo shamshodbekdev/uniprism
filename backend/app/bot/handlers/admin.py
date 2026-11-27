@@ -314,7 +314,8 @@ async def cb_stats(callback: CallbackQuery, state: FSMContext) -> None:
         f"⚡️ Active today: <b>{st.active_today:,}</b>\n"
         f"📅 Active this week: <b>{st.active_week:,}</b>\n"
         f"🚫 Banned: <b>{st.banned_users:,}</b>\n"
-        f"⭐️ Premium subscribers: <b>{st.premium_active:,}</b>\n\n"
+        f"⭐️ Premium subscribers: <b>{st.premium_active:,}</b>\n"
+        f"👑 VIP subscribers: <b>{st.vip_active:,}</b>\n\n"
         "<b>Coins & payments</b>\n"
         f"🪙 Total coins issued: <b>{st.coins_issued:,}</b>\n"
         f"👛 Coins in wallets: <b>{st.coins_in_wallets:,}</b>\n"
@@ -342,8 +343,12 @@ def payment_text(payment: PaymentRequest, user: User | None, header: str) -> str
         f"👤 {user_label(user, payment.telegram_id)}\n"
         f"📦 Package: <b>{premium.package_label(payment.package_id, payment.coins)}</b> — "
         f"<b>{payment.amount_som:,} so'm</b>\n"
-        f"👛 Current balance: <b>{user.coin_balance if user else 0:,}</b>\n"
-        f"🕒 Submitted: {fmt_dt(payment.created_at)}"
+        + (
+            f"{plan_line(user) if user else '📦 Plan: Free'}\n"
+            if premium.is_premium_package(payment.package_id)
+            else f"👛 Current balance: <b>{user.coin_balance if user else 0:,}</b>\n"
+        )
+        + f"🕒 Submitted: {fmt_dt(payment.created_at)}"
     )
 
 
@@ -417,21 +422,10 @@ async def cb_payment_approve(callback: CallbackQuery, callback_data: Pay, bot: B
         return
 
     user = await svc.get_user(payment.telegram_id)
-    is_premium = premium.is_premium_package(payment.package_id)
-    if is_premium:
-        until = (
-            f" until <b>{fmt_dt(user.subscription_expires_at)}</b>"
-            if user and user.subscription_expires_at
-            else ""
-        )
-        await notify(
-            bot,
-            payment.telegram_id,
-            f"✅ <b>Payment approved!</b>\n\n⭐️ <b>UniSpeak Premium</b> is active{until}.\n"
-            "Enjoy unlimited UniSpeak sessions every day.\n\nThank you for supporting UniPrism 💛",
-            kb([btn("🎤 Open UniSpeak", web="/unispeak", style="success")]),
-        )
-        credited = "Premium activated"
+    bought = premium.plan_for_package(payment.package_id)
+    if bought is not None:
+        await notify(bot, payment.telegram_id, *plan_approved_message(user))
+        credited = f"{premium.PLAN_LABELS[bought]} activated"
     else:
         balance = f"\nYour balance is now <b>{user.coin_balance:,} coins</b>." if user else ""
         await notify(
@@ -451,7 +445,8 @@ async def cb_payment_approve(callback: CallbackQuery, callback_data: Pay, bot: B
             bot,
             callback.message.chat.id,
             callback.message.message_id,
-            f"✅ Approved by {name} · {'⭐ Premium' if is_premium else f'+{payment.coins}'}",
+            f"✅ Approved by {name} · "
+            + (premium.PLAN_LABELS[bought] if bought else f"+{payment.coins}"),
         )
 
 
@@ -612,12 +607,44 @@ async def msg_payment_reason(message: Message, state: FSMContext, bot: Bot) -> N
 
 
 def plan_line(u: User) -> str:
-    """UniSpeak plan + expiry for the admin user card."""
-    if premium.is_premium(u):
+    """Plan + expiry for the admin user card."""
+    plan = premium.user_plan(u)
+    if plan == premium.PLAN_VIP:
+        return f"👑 Plan: <b>VIP</b> · until {fmt_dt(u.subscription_expires_at)}"
+    if plan == premium.PLAN_PREMIUM:
         return f"⭐️ Plan: <b>Premium</b> · until {fmt_dt(u.subscription_expires_at)}"
-    if u.subscription_plan == premium.PLAN_PREMIUM and u.subscription_expires_at:
-        return f"📦 Plan: Free · Premium expired {fmt_dt(u.subscription_expires_at)}"
+    if u.subscription_plan in premium.PAID_PLANS and u.subscription_expires_at:
+        label = "VIP" if u.subscription_plan == premium.PLAN_VIP else "Premium"
+        return f"📦 Plan: Free · {label} expired {fmt_dt(u.subscription_expires_at)}"
     return "📦 Plan: Free"
+
+
+def plan_approved_message(user: User | None) -> tuple[str, InlineKeyboardMarkup]:
+    """The user's "payment approved" note for a Premium / VIP payment."""
+    plan = premium.user_plan(user) if user else premium.PLAN_PREMIUM
+    until = (
+        f" until <b>{fmt_dt(user.subscription_expires_at)}</b>"
+        if user and user.subscription_expires_at
+        else ""
+    )
+    if plan == premium.PLAN_VIP:
+        text = (
+            f"✅ <b>Payment approved!</b>\n\n👑 <b>UniSpeak VIP</b> is active{until}.\n"
+            "Unlimited sessions, priority AI, your Personal Mentor, exclusive "
+            "materials and 1-on-1 support are all unlocked.\n\n"
+            "Thank you for supporting UniPrism 💛"
+        )
+        markup = kb(
+            [btn("👑 Open VIP Club", web="/vip", style="success")],
+            [btn("🎤 Open UniSpeak", web="/unispeak")],
+        )
+    else:
+        text = (
+            f"✅ <b>Payment approved!</b>\n\n⭐️ <b>UniSpeak Premium</b> is active{until}.\n"
+            "Enjoy unlimited UniSpeak sessions every day.\n\nThank you for supporting UniPrism 💛"
+        )
+        markup = kb([btn("🎤 Open UniSpeak", web="/unispeak", style="success")])
+    return text, markup
 
 
 def card_text(card: svc.UserCard) -> str:

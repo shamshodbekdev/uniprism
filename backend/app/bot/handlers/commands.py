@@ -24,7 +24,7 @@ from app.bot.keyboards.main import (
 )
 from app.bot.subscription import is_subscribed
 from app.core.app_state import is_admin
-from app.core.constants import PREMIUM_DAYS, PREMIUM_PRICE_SOM, REWARD_REFERRAL
+from app.core.constants import PLAN_DAYS, PREMIUM_PRICE_SOM, REWARD_REFERRAL, VIP_PRICE_SOM
 from app.db.session import AsyncSessionLocal
 from app.models.user import User
 from app.services import premium
@@ -41,7 +41,7 @@ HELP_TEXT = (
     "/wallet — coins and purchases\n"
     "/invite — invite friends and earn coins\n"
     "/live_chat — study together on video (2-4 people)\n"
-    "/premium — UniSpeak Premium: unlimited speaking sessions\n"
+    "/premium — Premium and VIP plans: unlimited speaking sessions and more\n"
     "/redeem <code>CODE</code> — redeem a promo code\n"
     "/help — this message\n\n"
     "<b>Coins</b>\n"
@@ -88,18 +88,23 @@ _TASHKENT = timezone(timedelta(hours=5))
 
 def premium_text(user: User | None) -> str:
     text = (
-        "⭐ <b>UniSpeak Premium</b>\n\n"
-        "Unlimited sessions, priority AI, and more.\n\n"
-        "🎤 Unlimited IELTS, CEFR and Daily Talk sessions (free plan: 5 a day)\n"
-        f"💵 Price: <b>{PREMIUM_PRICE_SOM:,} UZS/month</b>\n"
+        "💎 <b>UniSpeak plans</b>\n\n"
+        "🆓 <b>Free</b> — 5 sessions a day, all sections.\n\n"
+        f"⭐ <b>Premium</b> — <b>{PREMIUM_PRICE_SOM:,} UZS/month</b>\n"
+        "Unlimited sessions, priority AI.\n\n"
+        f"👑 <b>VIP</b> — <b>{VIP_PRICE_SOM:,} UZS/month</b>\n"
+        "Everything in Premium + personal mentor, exclusive materials, "
+        "1-on-1 support.\n\n"
         "💳 Pay via <b>Uzcard / Humo</b> and upload the receipt — "
         "we activate it within 1–2 hours."
     )
-    if user is not None and premium.is_premium(user) and user.subscription_expires_at:
+    plan = premium.user_plan(user) if user is not None else premium.PLAN_FREE
+    if plan != premium.PLAN_FREE and user is not None and user.subscription_expires_at:
         until = user.subscription_expires_at.astimezone(_TASHKENT).strftime("%d %b %Y")
+        name = "VIP" if plan == premium.PLAN_VIP else "Premium"
         text += (
-            f"\n\n✅ Your Premium is active until <b>{until}</b>. "
-            f"Paying again adds {PREMIUM_DAYS} more days."
+            f"\n\n✅ Your {name} is active until <b>{until}</b>. "
+            f"Paying again adds {PLAN_DAYS} more days."
         )
     return text
 
@@ -119,8 +124,8 @@ async def premium_reply(user_id: int) -> dict:
         if row
         else None
     )
-    active = user is not None and premium.is_premium(user)
-    return {"text": premium_text(user), "reply_markup": premium_keyboard(active)}
+    plan = premium.user_plan(user) if user is not None else premium.PLAN_FREE
+    return {"text": premium_text(user), "reply_markup": premium_keyboard(plan)}
 
 
 @router.message(Command("premium"))
