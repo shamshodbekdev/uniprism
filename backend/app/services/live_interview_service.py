@@ -59,10 +59,11 @@ from app.integrations.gemini.prompts.unispeak import (
     build_plan,
     help_cue,
     is_closing_line,
+    resolve_scenario,
 )
 from app.repositories.speaking import SpeakingSessionRepository
 from app.services.admin_service import local_day_start
-from app.services.premium import user_is_premium
+from app.services.premium import PLAN_FREE, plan_of
 from app.services.unispeak_scoring import (
     SpeechRecorder,
     classify_emotion,
@@ -117,7 +118,7 @@ def clean_field(value: object) -> str:
     return " ".join(str(value or "").split())[:MAX_FIELD_LEN]
 
 
-# Sent as limit/remaining for Premium users, so app builds that predate the
+# Sent as limit/remaining on paid plans, so app builds that predate the
 # `unlimited` flag (and only compare numbers) never block them.
 UNLIMITED_DISPLAY = 999
 
@@ -127,7 +128,8 @@ class Quota:
     limit: int
     used: int
     resets_at: datetime
-    unlimited: bool = False  # UniSpeak Premium
+    unlimited: bool = False  # a paid plan (Premium or VIP)
+    plan: str = PLAN_FREE  # plan in force: "free" | "premium" | "vip"
 
     @property
     def remaining(self) -> int:
@@ -142,15 +144,56 @@ class Quota:
             "remaining": self.remaining,
             "resets_at": self.resets_at.isoformat(),
             "unlimited": self.unlimited,
+            "plan": self.plan,
         }
 
 
 async def get_quota(db: AsyncSession, user_id: int, now: datetime | None = None) -> Quota:
-    """Today's sessions (Tashkent day): DAILY_SESSION_LIMIT, or unlimited with Premium."""
+    """Today's sessions (Tashkent day): DAILY_SESSION_LIMIT, or unlimited on a paid plan."""
     day_start = local_day_start(now)
     used = await SpeakingSessionRepository(db).count_since(user_id, day_start)
-    unlimited = await user_is_premium(db, user_id, now)
-    return Quota(DAILY_SESSION_LIMIT, used, day_start + timedelta(days=1), unlimited)
+    plan = await plan_of(db, user_id, now)
+    return Quota(
+        DAILY_SESSION_LIMIT, used, day_start + timedelta(days=1), plan != PLAN_FREE, plan
+    )
+
+
+MENTOR_HISTORY_SESSIONS = 5
+MENTOR_NOTE_ITEMS = 3
+
+
+async def mentor_notes(db: AsyncSession, user_id: int) -> str:
+    """What the Personal Mentor knows: the student's last scored sessions."""
+    rows = await SpeakingSessionRepository(db).list_for_user(user_id, limit=20)
+    lines: list[str] = []
+    for row in rows:
+        ev = row.evaluation
+        if not isinstance(ev, dict):
+            continue
+        scenario = resolve_scenario(row.persona)
+        when = row.created_at.strftime("%d %b") if row.created_at else ""
+        head = f"- {when} {scenario.title}: {row.score_label or 'scored'}"
+        if ev.get("estimated_cefr"):
+            head += f" (about CEFR {ev['estimated_cefr']})"
+        lines.append(clean_note(head))
+        for key, label in (("improvements", "to improve"), ("strengths", "strong")):
+            items = [clean_note(i) for i in (ev.get(key) or [])[:MENTOR_NOTE_ITEMS]]
+            if items:
+                lines.append(f"  {label}: " + "; ".join(i for i in items if i))
+        fixes = [
+            clean_note(f"'{c.get('original')}' -> '{c.get('better')}'")
+            for c in (ev.get("corrections") or [])[:2]
+            if isinstance(c, dict)
+        ]
+        if fixes:
+            lines.append("  mistakes: " + "; ".join(fixes))
+        if len([ln for ln in lines if ln.startswith("- ")]) >= MENTOR_HISTORY_SESSIONS:
+            break
+    return "\n".join(lines)
+
+
+def clean_note(text: object) -> str:
+    return " ".join(str(text or "").split())[:200]
 
 
 def stored_end_reason(reason: str, turns: list[dict[str, str]]) -> str:
@@ -226,6 +269,7 @@ class LiveInterviewSession:
         emotion_classifier: EmotionClassifier | None = None,
         transcriber: Transcriber | None = None,
         plan: SessionPlan | None = None,
+        notes: str = "",
     ) -> None:
         self._ws = websocket
         self._user_id = user_id
@@ -247,6 +291,7 @@ class LiveInterviewSession:
             university=clean_field(university),
             major=clean_field(major),
             uzbek=uzbek,
+            notes=notes,
         )
         self._client = client or GeminiLiveClient(
             api_key=settings.gemini_api_key,

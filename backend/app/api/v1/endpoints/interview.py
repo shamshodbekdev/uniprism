@@ -42,8 +42,10 @@ from app.services.live_interview_service import (
     clean_field,
     get_quota,
     is_counted,
+    mentor_notes,
     stored_end_reason,
 )
+from app.services.premium import PLAN_VIP, is_premium
 from app.services.unispeak_scoring import (
     MIN_WORDS_TO_SCORE,
     ScoringError,
@@ -137,10 +139,12 @@ async def evaluate_answer(
 # ---------- UniSpeak: live voice sessions (Gemini Live API) ----------
 
 AUTH_TIMEOUT_SECONDS = 10
-# Application close codes (4000-4999): 4400 bad handshake, 4401 auth, 4403 banned,
-# 4409 a session is already open, 4429 daily limit reached, 4503 maintenance.
+# Application close codes (4000-4999): 4400 bad handshake, 4401 auth, 4402 VIP-only
+# scenario, 4403 banned, 4409 a session is already open, 4429 daily limit reached,
+# 4503 maintenance.
 WS_BAD_REQUEST = 4400
 WS_UNAUTHORIZED = 4401
+WS_VIP_ONLY = 4402
 WS_FORBIDDEN = 4403
 WS_CONFLICT = 4409
 WS_DAILY_LIMIT = 4429
@@ -151,6 +155,11 @@ WS_UNAVAILABLE = 4503
 _scoring: dict[int, asyncio.Future[dict]] = {}
 # The history endpoint must answer before the proxy's 60 s timeout.
 HTTP_SCORING_WAIT_SECONDS = 50
+
+# "Priority AI": free-plan scoring jobs share this many slots and queue when
+# they are full; Premium and VIP jobs never wait for a slot.
+FREE_SCORING_SLOTS = 3
+_free_scoring = asyncio.Semaphore(FREE_SCORING_SLOTS)
 
 
 async def _authenticate_ws(token: object) -> int:
@@ -217,9 +226,13 @@ async def live_interview(websocket: WebSocket) -> None:
             # stops the same user from racing two connects past the limit.
             async with AsyncSessionLocal() as db, db.begin():
                 quota = await get_quota(db, user_id)
+                if scenario.vip_only and quota.plan != PLAN_VIP:
+                    await _close_quietly(websocket, WS_VIP_ONLY, "VIP only")
+                    return
                 if quota.remaining <= 0:
                     await _close_quietly(websocket, WS_DAILY_LIMIT, "Daily limit reached")
                     return
+                notes = await mentor_notes(db, user_id) if scenario.vip_only else ""
                 row = await SpeakingSessionRepository(db).create(
                     telegram_id=user_id,
                     mode=scenario.mode,
@@ -238,6 +251,7 @@ async def live_interview(websocket: WebSocket) -> None:
                 university=university or "",
                 major=major or "",
                 uzbek=uzbek,
+                notes=notes,
                 ready_info={
                     "session_id": session_id,
                     "quota": dataclasses.replace(quota, used=quota.used + 1).as_dict(),
@@ -268,6 +282,7 @@ async def live_interview(websocket: WebSocket) -> None:
             connected=reason != "client_disconnected",
             university=university,
             major=major,
+            priority=quota.unlimited,
         )
     await _close_quietly(websocket, 1000, "Session finished")
 
@@ -280,6 +295,7 @@ async def _score_live_session(
     connected: bool,
     university: str | None,
     major: str | None,
+    priority: bool = False,
 ) -> None:
     async def send(payload: dict) -> None:
         if connected:
@@ -299,6 +315,7 @@ async def _score_live_session(
             audio_wav=session.recorder.wav(),
             university=university,
             major=major,
+            priority=priority,
         )
     except ScoringError as exc:
         await send({"type": "evaluation_unavailable", "reason": exc.reason})
@@ -314,16 +331,19 @@ async def _score_once(
     audio_wav: bytes | None,
     university: str | None,
     major: str | None,
+    priority: bool = False,
 ) -> dict:
-    """Score and save a session, or join the job already scoring it."""
+    """Score and save a session, or join the job already scoring it.
+    Paid plans (``priority``) skip the free-plan scoring queue."""
     running = _scoring.get(session_id)
     if running is not None:
         return await asyncio.shield(running)
 
     async def job() -> dict:
-        result = await score_session(
-            scenario, turns, audio_wav=audio_wav, university=university, major=major
-        )
+        async with contextlib.nullcontext() if priority else _free_scoring:
+            result = await score_session(
+                scenario, turns, audio_wav=audio_wav, university=university, major=major
+            )
         async with AsyncSessionLocal() as db, db.begin():
             await SpeakingSessionRepository(db).save_evaluation(session_id, result)
         return result
@@ -424,6 +444,7 @@ async def evaluate_live_session(session_id: int, user: CurrentUser, db: DBSessio
                 audio_wav=None,
                 university=row.university,
                 major=row.major,
+                priority=is_premium(user),
             ),
             HTTP_SCORING_WAIT_SECONDS,
         )
