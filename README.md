@@ -417,3 +417,10 @@ Released under the [MIT License](LICENSE). Copyright © 2026 Shamshodbek Develop
 - Pricing update (15/25/free)
 - Faculty Connect optimization
 - Interview auth fix
+
+## Daily Log — December 14, 2026
+
+- Refined UniSpeak AI persona system (bilingual A1-C2 support).
+- Added 3-tier subscription: Free, Premium (40k UZS), VIP (75k UZS).
+- Added "How did you find us?" survey for Instagram/marketing analysis.
+- Verified CEFR 75-point scoring and real question bank.
