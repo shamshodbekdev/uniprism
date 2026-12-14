@@ -424,3 +424,8 @@ Released under the [MIT License](LICENSE). Copyright Â© 2026 Shamshodbek Develop
 - Added 3-tier subscription: Free, Premium (40k UZS), VIP (75k UZS).
 - Added "How did you find us?" survey for Instagram/marketing analysis.
 - Verified CEFR 75-point scoring and real question bank.
+## Daily Log — Dec 14, 2026
+- Refined UniSpeak AI persona system (A1-C2 bilingual).
+- Added 3-tier subscription: Free / Premium (40k) / VIP (75k).
+- Added 'How did you find us?' marketing survey.
+- Verified CEFR 75-point scoring and real question bank.
