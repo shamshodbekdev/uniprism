@@ -113,8 +113,6 @@ async def test_free_user_hits_limit_buys_vip_then_unlimited_and_vip_features(
     assert st["is_vip"] is False and st["support_url"] is None
 
     # Admin sees the plan on the pending request, then approves in the bot.
-    from app.models.payment import PaymentRequest
-
     pr = await db_session.get(PaymentRequest, body["id"])
     text = admin.payment_text(pr, user, "💳")
     assert "👑 UniSpeak VIP · 30 days" in text and "75,000 so'm" in text
