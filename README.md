@@ -76,18 +76,18 @@ backed by a single **FastAPI** service. The interface is bilingual (Uzbek / Engl
 | **Scholarship Matcher** | Pre-filters a curated scholarship database by level and country eligibility, then has Gemini rank the top candidates with reasons. | Free |
 | **Faculty Connect** | Finds professors working on a topic via OpenAlex, summarizes their latest paper, and drafts a personalized cold email. | Free |
 | **Extracurricular Architect** | Generates a tailored extracurricular activity plan. | Free |
-| **Interview Simulator** | Question bank plus AI-generated questions, voice answers with speech-to-text, and AI evaluation of the whole session. | Free |
+| **UniSpeak** | Live voice practice with an AI examiner: IELTS, CEFR, visa and university interviews, and Daily Talk lessons with help in Uzbek. Each session ends with a scored report. | 5 sessions a day free; unlimited with Premium or VIP |
 | **AI Admissions Chat** | Conversational assistant with topic guardrails that refuses off-topic requests before they reach the model. | Free |
 
 ### Research & Planning
 
-- **University Explorer**: 1,002 QS-ranked universities with search and filters, and full profiles (images, details) for the top 100.
+- **University Explorer**: 1,002 QS-ranked universities with search and filters, and full profiles (images, details).
 - **Sample Essays**: a library of successful essays, filterable by category and university.
 - **Deadlines & Portfolio**: curated application-deadline tracker and portfolio views.
 
 ### Community
 
-- **Live Video Chat**: a WebRTC room powered by a self-hosted **LiveKit** SFU. The backend authenticates the user and mints a short-lived, room-scoped LiveKit access token, and all media flows through the SFU.
+- **Study Together**: video rooms for up to 4 people, with friend invites, powered by a self-hosted **LiveKit** SFU. The backend authenticates the user and mints a short-lived, room-scoped LiveKit access token, and all media flows through the SFU.
 - **Friends & Direct Messages**: friend requests, a conversation list, message threads, read receipts, and unread counters.
 - **Public Profiles & Ratings**: view other students' profiles and rate live-chat partners from 1 to 5, with a running average shown on each profile.
 
@@ -96,12 +96,14 @@ backed by a single **FastAPI** service. The interface is bilingual (Uzbek / Engl
 - **Flash Quiz**: a 200-question bank. The first correct answer wins, enforced by an atomic Redis lock, so each question has exactly one winner. A server-side 24-hour cooldown applies.
 - **Referral Program**: invite links (`t.me/UniPrismBot?start=ref_<id>`) with anti-fraud rules: no self-referrals, no A→B→A loops, new accounts only, and a reward paid only after the invitee joins the official channel (verified via the Bot API). A daily per-inviter cap applies, and an atomic state transition guarantees the reward is paid exactly once.
 - **Wallet & Shop**: a coin balance with a full transaction ledger. Coin packages are purchased by uploading a payment receipt, which an admin approves or rejects from the bot.
+- **Premium & VIP**: 30-day plans (40,000 and 75,000 UZS) bought with the same receipt flow. Premium gives unlimited UniSpeak sessions and priority scoring; VIP adds a Personal Mentor, exclusive materials and 1-on-1 support.
 - **Settings**: profile and preference management, plus self-service account deletion.
 
 ### Telegram Bot
 
 - `/start`: onboarding with a mandatory channel subscription check and referral deep-link binding.
 - `/profile`, `/wallet`, `/invite`, `/live_chat`: shortcuts that open the matching Mini App screen (`/invite` also shows a shareable referral link).
+- `/premium`: compare the Premium and VIP plans and open the checkout.
 - `/redeem <CODE>`: redeem a promo code for coins.
 - `/help`: usage guide.
 - `/panel` (admins only, inline keyboard throughout):
@@ -377,12 +379,15 @@ uniprism/
 │       ├── store/            Zustand stores
 │       ├── hooks/            Telegram, theme, polling, user hooks
 │       └── data/             Static curated content
+├── docs/                     API, database, architecture and deployment guides
 ├── infra/                    Alternative compose stacks (dev / prod)
 ├── .github/workflows/        CI pipeline
 ├── docker-compose.yml        Production service definitions
 ├── livekit-compose.yml       Self-hosted LiveKit server
 └── Makefile                  Developer shortcuts
 ```
+
+Documentation: [API reference](docs/api.md) · [database schema](docs/database.md) · [architecture](docs/architecture.md) · [deployment](docs/deployment.md)
 
 Module-level guides: [backend](backend/README.md) · [frontend](frontend/README.md) · [infra](infra/README.md)
 
@@ -394,13 +399,13 @@ These items are planned or in progress, and are listed honestly so the current s
 
 - [ ] **Automated payments**: Click and Payme integration (configuration is in place; purchases currently use manual receipt approval)
 - [ ] **Background workers**: scheduled jobs such as deadline reminders and referral re-checks (`app/workers` is reserved for this)
-- [ ] **Live chat matching**: Live Chat currently uses a single shared room; topic- or interest-based rooms are planned
-- [ ] **LiveKit hardening**: dedicated production API keys and TURN configuration (the server currently runs in dev-key mode)
-- [ ] **Frontend type-check in CI**: `tsc --noEmit` is temporarily disabled in CI pending a path-alias fix, and mypy is currently non-blocking
+- [ ] **Study room matching**: topic- or interest-based rooms
+- [ ] **TURN for LiveKit**: relay media for users on restrictive networks
+- [ ] **Strict typing**: clear the remaining mypy errors and make the check blocking in CI
 - [ ] **Token refresh endpoint**: refresh tokens are issued at login, but no endpoint exchanges them yet
 - [ ] **Frontend tests**: component and end-to-end (Playwright) coverage
 - [ ] **Data-driven Deadlines & Portfolio**: move from static curated data to the API
-- [ ] **Expanded documentation**: API reference, database schema, architecture decision records
+- [ ] **Architecture decision records**
 
 ---
 
