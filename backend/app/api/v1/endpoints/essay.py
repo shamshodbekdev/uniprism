@@ -37,7 +37,7 @@ async def audit_essay(
     user: CurrentUser,
     db: DBSession,
 ) -> EssayAuditResponse:
-    """Analyze an essay. Costs 50 coins."""
+    """Analyze an essay. Costs COST_ESSAY_AUDIT coins."""
     ensure_affordable(user, COST_ESSAY_AUDIT)
 
     service = EssayService()

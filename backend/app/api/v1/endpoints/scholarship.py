@@ -40,7 +40,7 @@ async def match_scholarships(
     user: CurrentUser,
     db: DBSession,
 ) -> ScholarshipMatchResponse:
-    """Match student profile to scholarships. Costs 20 coins."""
+    """Match student profile to scholarships. Costs COST_SCHOLARSHIP_MATCH coins (currently free)."""
     ensure_affordable(user, COST_SCHOLARSHIP_MATCH)
 
     service = ScholarshipService()

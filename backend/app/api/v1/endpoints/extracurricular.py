@@ -32,7 +32,7 @@ async def design_projects(
     user: CurrentUser,
     db: DBSession,
 ) -> ExtracurricularResponse:
-    """Generate project ideas. Costs 15 coins."""
+    """Generate project ideas. Costs COST_EXTRACURRICULAR coins (currently free)."""
     ensure_affordable(user, COST_EXTRACURRICULAR)
 
     service = ExtracurricularService()
