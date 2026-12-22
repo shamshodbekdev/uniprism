@@ -6,7 +6,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class PaymentRequestCreate(BaseModel):
-    package_id: str = Field(..., pattern="^(pack_10|pack_50|pack_100|premium_40k|vip_75k|premium_month)$")
+    package_id: str = Field(
+        ..., pattern="^(pack_10|pack_50|pack_100|premium_40k|vip_75k|premium_month)$"
+    )
     receipt_url: str = Field(..., min_length=3, max_length=512)
 
 

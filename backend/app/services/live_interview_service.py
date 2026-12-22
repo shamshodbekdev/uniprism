@@ -153,9 +153,7 @@ async def get_quota(db: AsyncSession, user_id: int, now: datetime | None = None)
     day_start = local_day_start(now)
     used = await SpeakingSessionRepository(db).count_since(user_id, day_start)
     plan = await plan_of(db, user_id, now)
-    return Quota(
-        DAILY_SESSION_LIMIT, used, day_start + timedelta(days=1), plan != PLAN_FREE, plan
-    )
+    return Quota(DAILY_SESSION_LIMIT, used, day_start + timedelta(days=1), plan != PLAN_FREE, plan)
 
 
 MENTOR_HISTORY_SESSIONS = 5
