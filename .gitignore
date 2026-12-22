@@ -114,3 +114,6 @@ backups/
 
 # LiveKit server config (contains API secret)
 livekit.yaml
+
+# Third-party exam material, kept on the server only
+/cefr_data/
