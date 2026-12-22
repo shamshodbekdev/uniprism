@@ -74,8 +74,8 @@ jobs:
       - name: Run tests
         env:
           APP_ENV: development
-          APP_SECRET_KEY: test-secret-key-min-16-chars
-          JWT_SECRET_KEY: test-jwt-secret-min-16-chars
+          APP_SECRET_KEY: test-app-secret-key-of-at-least-32-bytes
+          JWT_SECRET_KEY: test-jwt-secret-key-of-at-least-32-bytes
           POSTGRES_HOST: localhost
           POSTGRES_PORT: 5432
           POSTGRES_USER: uniprism
