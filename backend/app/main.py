@@ -2,13 +2,15 @@
 UniPrism Backend — FastAPI entrypoint.
 """
 
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.base import RequestResponseEndpoint
 
 from app.api.v1.router import api_router
 from app.core.config import settings
@@ -21,7 +23,7 @@ logger = get_logger(__name__)
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Startup & shutdown lifecycle."""
     logger.info("🚀 Starting UniPrism backend", env=settings.app_env)
 
@@ -68,7 +70,7 @@ app.add_middleware(
 
 
 @app.middleware("http")
-async def add_request_id(request: Request, call_next):
+async def add_request_id(request: Request, call_next: RequestResponseEndpoint) -> Response:
     """Add request ID to every request."""
     import uuid
 
@@ -84,7 +86,7 @@ async def add_request_id(request: Request, call_next):
 
 
 @app.exception_handler(Exception)
-async def global_exception_handler(request: Request, exc: Exception):
+async def global_exception_handler(request: Request, exc: Exception) -> JSONResponse:
     logger.error(
         "Unhandled exception",
         path=request.url.path,
@@ -105,7 +107,7 @@ app.include_router(api_router, prefix="/api/v1")
 
 
 @app.get("/", tags=["Root"])
-async def root():
+async def root() -> dict[str, str | None]:
     """Root endpoint."""
     return {
         "app": settings.app_name,
@@ -116,6 +118,6 @@ async def root():
 
 
 @app.get("/health", tags=["Health"])
-async def health():
+async def health() -> dict[str, str]:
     """Health check."""
     return {"status": "ok", "app": settings.app_name}
