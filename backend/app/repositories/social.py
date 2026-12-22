@@ -9,7 +9,7 @@ from sqlalchemy import Float, and_, case, cast, delete, func, or_, select, updat
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import noload
+from sqlalchemy.orm import raiseload
 
 from app.models.social import DirectMessage, Friendship, FriendshipStatus, UserRating
 from app.models.user import User
@@ -48,7 +48,7 @@ class SocialRepository:
         stmt = (
             select(User)
             .where(User.telegram_id == telegram_id)
-            .options(noload(User.transactions), noload(User.leads))
+            .options(raiseload(User.transactions), raiseload(User.leads))
         )
         return (await self.db.execute(stmt)).scalar_one_or_none()
 
@@ -59,7 +59,7 @@ class SocialRepository:
         stmt = (
             select(User)
             .where(User.telegram_id.in_(ids))
-            .options(noload(User.transactions), noload(User.leads))
+            .options(raiseload(User.transactions), raiseload(User.leads))
         )
         return {u.telegram_id: u for u in (await self.db.execute(stmt)).scalars()}
 

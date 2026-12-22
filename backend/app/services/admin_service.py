@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, time, timedelta, timezone
 
 from sqlalchemy import func, or_, select, update
-from sqlalchemy.orm import noload
+from sqlalchemy.orm import raiseload
 
 from app.core.constants import TransactionReason
 from app.db.session import AsyncSessionLocal
@@ -31,7 +31,8 @@ ACTIVITY_WRITE_INTERVAL = timedelta(minutes=5)
 
 
 # The bot never reads these collections; skip User's eager "selectin" loads.
-NO_RELATIONS = (noload(User.transactions), noload(User.leads))
+# Touching one raises instead of silently returning an empty list.
+NO_RELATIONS = (raiseload(User.transactions), raiseload(User.leads))
 
 
 def local_day_start(now: datetime | None = None) -> datetime:
